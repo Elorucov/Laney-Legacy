@@ -489,7 +489,7 @@ namespace Elorucov.Laney.Services.Common {
         }
 
         public static bool UseLegacyMREBImplForModernWindows {
-            get { return adc.Values[messageRichEditBoxImpl] != null ? (bool)adc.Values[messageRichEditBoxImpl] : false; }
+            get { return adc.Values[messageRichEditBoxImpl] != null ? (bool)adc.Values[messageRichEditBoxImpl] : true; }
             set { adc.Values[messageRichEditBoxImpl] = value; }
         }
 

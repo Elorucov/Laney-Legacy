@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 using Windows.Storage.Streams;
 using Windows.UI.Core;
 using Windows.UI.Xaml;
+using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Media.Imaging;
 
 namespace Elorucov.Laney.Pages.Dialogs {
@@ -97,6 +98,7 @@ namespace Elorucov.Laney.Pages.Dialogs {
                                 await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () => {
                                     FirstPhase.Visibility = Visibility.Collapsed;
                                     SecondPhase.Visibility = Visibility.Visible;
+                                    OTPPhase.Visibility = Visibility.Collapsed;
                                 });
                                 break;
                             case 2:
@@ -112,7 +114,15 @@ namespace Elorucov.Laney.Pages.Dialogs {
                                 await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () => {
                                     FirstPhase.Visibility = Visibility.Collapsed;
                                     SecondPhase.Visibility = Visibility.Collapsed;
+                                    OTPPhase.Visibility = Visibility.Collapsed;
                                     ErrorPhase.Visibility = Visibility.Visible;
+                                });
+                                break;
+                            case 5:
+                                await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () => {
+                                    FirstPhase.Visibility = Visibility.Collapsed;
+                                    SecondPhase.Visibility = Visibility.Collapsed;
+                                    OTPPhase.Visibility = Visibility.Visible;
                                 });
                                 break;
                             default:
@@ -129,6 +139,26 @@ namespace Elorucov.Laney.Pages.Dialogs {
                     Log.Error($"A unhandled exception occured while requesting auth.checkAuthCode: {ex.Message}.");
                 }
             }
+        }
+
+        private void TryConfirmOTPCode(object sender, RoutedEventArgs e) {
+            new Action(async () => {
+                Button button = sender as Button;
+                button.IsEnabled = false;
+
+                var response = await Auth.ValidateAuthCode(_anonymToken, _authHash, OTPCodeTB.Text);
+                if (response is ValidateAuthCodeResponse resp) {
+                    if (resp.Status != 0) {
+                        Functions.ShowHandledErrorTip($"Server returns status \"{resp.Status}\"");
+                        button.IsEnabled = true;
+                        return;
+                    }
+                    button.Visibility = Visibility.Collapsed;
+                } else {
+                    Functions.ShowHandledErrorTip(response);
+                    button.IsEnabled = true;
+                }
+            })();
         }
     }
 }

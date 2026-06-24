@@ -36,6 +36,13 @@
             <TextBlock Margin="0,12,0,0" TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource SubtitleTextBlockStyle}" x:Uid="qr_auth_confirm"/>
             <TextBlock Margin="0,6,0,0" TextAlignment="Center" TextWrapping="Wrap" x:Uid="qr_auth_confirm_desc"/>
         </StackPanel>
+        <StackPanel x:Name="OTPPhase" Margin="32,0" Visibility="Collapsed" VerticalAlignment="Center">
+            <ctrls:FixedFontIcon Glyph="" FontSize="64" Margin="24" Foreground="{ThemeResource AccentFillColorTertiaryBrush}"/>
+            <TextBlock Margin="0,12,0,0" TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource SubtitleTextBlockStyle}" x:Uid="qr_auth_otp"/>
+            <TextBlock Margin="0,6,0,0" TextAlignment="Center" TextWrapping="Wrap" x:Uid="qr_auth_otp_desc"/>
+            <TextBox x:Name="OTPCodeTB" Margin="0,12,0,0" Width="160" HorizontalAlignment="Center" MaxLength="8"/>
+            <Button x:Name="OTPConfirmButton" Style="{StaticResource AccentButtonStyle}" Margin="0,12,0,0" Width="160" HorizontalAlignment="Center" x:Uid="passcheck_continue" Click="TryConfirmOTPCode"/>
+        </StackPanel>
         <StackPanel x:Name="ErrorPhase" Margin="32,0" Visibility="Collapsed" VerticalAlignment="Center">
             <ctrls:FixedFontIcon Glyph="" FontSize="64" Margin="24" Foreground="{ThemeResource SystemFillColorCriticalBrush}"/>
             <TextBlock Margin="0,12,0,0" TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource SubtitleTextBlockStyle}" x:Uid="load_error_xaml"/>

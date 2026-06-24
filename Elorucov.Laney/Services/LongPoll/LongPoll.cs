@@ -427,7 +427,7 @@ namespace Elorucov.Laney.Services.LongPoll {
                             DEBUGLongPollResponseReceived?.Invoke($"EVENT {lpevent} (msgflag reset): msgid={u[1]}, peer={(long)u[3]}, flag={u[2]}");
                             break;
                         case 10004:
-                            if (dontInvokeMessages) return;
+                            if (dontInvokeMessages) break;
                             var msgid = (long)u[4];
                             if (ChangedMinorIDs.ContainsKey(msgid)) {
                                 ChangedMinorIDs[msgid] = Convert.ToInt32(u[3]);

@@ -103,6 +103,17 @@ namespace Elorucov.VkAPI.Methods {
             return VKResponseHelper.ParseResponse<CheckAuthCodeResponse>(res);
         }
 
+        public static async Task<object> ValidateAuthCode(string anonymousToken, string hash, string validationCode) {
+            var reqs = new Dictionary<string, string> {
+                { "access_token", anonymousToken },
+                { "validation_code", validationCode },
+                { "auth_hash", hash },
+            };
+
+            var res = await API.SendRequestAsync("auth.validateAuthCode", reqs);
+            return VKResponseHelper.ParseResponse<ValidateAuthCodeResponse>(res);
+        }
+
         public static async Task<object> ProcessAuthCodeInfo(string accessToken, string lang, string authCode) {
             var reqs = new Dictionary<string, string> {
                 { "access_token", accessToken },

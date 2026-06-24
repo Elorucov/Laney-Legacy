@@ -3282,6 +3282,12 @@ Tab — открыть панель стикеров;
   <data name="qr_auth_confirm_desc.Text" xml:space="preserve">
     <value>Проверьте, что на экране отображаются данные вашего устройства, и нажмите кнопку «Продолжить»</value>
   </data>
+  <data name="qr_auth_otp.Text" xml:space="preserve">
+    <value>Введите код с устройства</value>
+  </data>
+  <data name="qr_auth_otp_desc.Text" xml:space="preserve">
+    <value>Он отобразится на экране</value>
+  </data>
   <data name="qr_auth_error.Text" xml:space="preserve">
     <value>Попробуйте ещё раз. Если не получится сейчас, то чуть позже.</value>
   </data>

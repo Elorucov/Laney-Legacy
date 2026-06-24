@@ -109,6 +109,11 @@ namespace Elorucov.VkAPI.Objects.Auth {
         public long ExpiresIn { get; private set; }
     }
 
+    public class ValidateAuthCodeResponse {
+        [JsonProperty("status")]
+        public byte Status { get; private set; } // 0 — success.
+    }
+
     public class CheckAuthCodeResponse {
         [JsonProperty("status")]
         public byte Status { get; private set; } // 2 — success.

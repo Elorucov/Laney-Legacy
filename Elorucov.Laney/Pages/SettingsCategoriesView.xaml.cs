@@ -22,7 +22,7 @@ namespace Elorucov.Laney.Pages {
                 new SettingPageEntry(typeof(General), Locale.Get("settings_general/Text"), ""),
                 new SettingPageEntry(typeof(Interface), Locale.Get("settings_appearance/Text"), ""),
                 new SettingPageEntry(typeof(Reactions), Locale.Get("settings_reactions/Text"), ""),
-                new SettingPageEntry(typeof(Notifications), Locale.Get("settings_notifications/Text"), ""),
+                // new SettingPageEntry(typeof(Notifications), Locale.Get("settings_notifications/Text"), ""),
                 new SettingPageEntry(typeof(Privacy), Locale.Get("settings_privacy/Text"), ""),
                 new SettingPageEntry(typeof(Blacklist), Locale.Get("settings_blacklist/Text"), ""),
                 new SettingPageEntry(typeof(About), Locale.Get("settings_about_app/Text"), ""),

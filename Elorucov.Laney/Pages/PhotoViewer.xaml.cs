@@ -252,12 +252,13 @@ namespace Elorucov.Laney.Pages {
                             await FileIO.WriteBytesAsync(imgf, barray);
                             path = imgf.Path;
                         }
+
+                        Tips.Show($"{Locale.Get(!isDoc ? "photoviewer_saved" : "downloaded")}", path);
                     } catch (Exception ex) { // strange, but someone experienced crash when getting PicturesLibrary, ignoring parent try-catch, lol.
                         Functions.ShowHandledErrorDialog(ex);
                     }
                 })();
 
-                Tips.Show($"{Locale.Get(!isDoc ? "photoviewer_saved" : "downloaded")}", path);
             } catch (Exception ex) {
                 Functions.ShowHandledErrorDialog(ex);
             }

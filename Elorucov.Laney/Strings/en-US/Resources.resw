@@ -3282,6 +3282,12 @@ your device's camera</value>
   <data name="qr_auth_confirm_desc.Text" xml:space="preserve">
     <value>Check that your device's data is shown on the screen and press "Continue"</value>
   </data>
+  <data name="qr_auth_otp.Text" xml:space="preserve">
+    <value>Enter the code from the device</value>
+  </data>
+  <data name="qr_auth_otp_desc.Text" xml:space="preserve">
+    <value>It will appear on the screen</value>
+  </data>
   <data name="qr_auth_error.Text" xml:space="preserve">
     <value>Please try again. If it still doesn't work, try again later.</value>
   </data>

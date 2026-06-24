@@ -3273,6 +3273,12 @@ Tab — відкрити панель стікерів;
   <data name="qr_auth_confirm_desc.Text" xml:space="preserve">
     <value>Переконайтеся, що на екрані відображаються дані вашого пристрою, і натисніть кнопку «Продовжити»</value>
   </data>
+  <data name="qr_auth_otp.Text" xml:space="preserve">
+    <value>Введіть код із пристрою</value>
+  </data>
+  <data name="qr_auth_otp_desc.Text" xml:space="preserve">
+    <value>Він відобразиться на екрані</value>
+  </data>
   <data name="qr_auth_error.Text" xml:space="preserve">
     <value>Спробуйте ще раз. Якщо не вийде зараз, то трохи пізніше.</value>
   </data>
