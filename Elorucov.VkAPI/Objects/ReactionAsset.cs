@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 
 namespace Elorucov.VkAPI.Objects {
-    public class ReactionAssetLinks {
+    public sealed class ReactionAssetLinks {
         [JsonProperty("big_animation")]
         public string BigAnimation { get; private set; }
 
@@ -12,7 +12,7 @@ namespace Elorucov.VkAPI.Objects {
         public string Static { get; private set; }
     }
 
-    public class ReactionAsset {
+    public sealed class ReactionAsset {
         [JsonProperty("reaction_id")]
         public int ReactionId { get; private set; }
 

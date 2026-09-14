@@ -31,14 +31,14 @@ namespace Elorucov.Laney.Models {
         }
     }
 
-    public class Entity : Entity<object> {
+    public sealed class Entity : Entity<object> {
         public Entity() : base() { }
 
         public Entity(long id, string title, string subtitle, Uri image = null) : base(id, title, subtitle, image) { }
     }
 
     // Required for properly bind from XAML.
-    public class ChatMemberEntity : Entity<ChatMember> {
+    public sealed class ChatMemberEntity : Entity<ChatMember> {
         public ChatMemberEntity(ChatMember obj, long id, string title, string subtitle, Uri image = null) : base(obj, id, title, subtitle, image) { }
     }
 }

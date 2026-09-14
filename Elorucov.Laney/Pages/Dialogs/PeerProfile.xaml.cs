@@ -347,7 +347,7 @@ namespace Elorucov.Laney.Pages.Dialogs {
                         PhotoViewer.Show(new Tuple<List<GalleryItem>, GalleryItem>(new List<GalleryItem> { gp }, gp));
                         break;
                     case AttachmentType.Video:
-                        new System.Action(async () => { await VideoPlayerView.Show(atch.MessageId, a.Video); })();
+                        new System.Action(async () => { await VideoPlayerView.Show(a.Video); })();
                         break;
                     case AttachmentType.Audio:
                         AudioPlayerViewModel.PlaySong(ViewModel.Audios.Items.Select(ca => ca.Attachment.Audio).ToList(), a.Audio, PeerName.Text);

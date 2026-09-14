@@ -2,7 +2,7 @@
 using System;
 
 namespace Elorucov.VkAPI.Objects {
-    public class AudioMessage : AttachmentBase {
+    public sealed class AudioMessage : AttachmentBase {
         [JsonIgnore]
         public override string ObjectType { get { return "doc"; } }
 

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class LongPollHistoryResponse {
+    public sealed class LongPollHistoryResponse {
         [JsonProperty("history")]
         public List<object[]> History { get; set; }
 

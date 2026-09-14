@@ -17,7 +17,7 @@ namespace Elorucov.VkAPI.Objects {
         Tile
     }
 
-    public class PollAnswer {
+    public sealed class PollAnswer {
         [JsonProperty("id")]
         public ulong Id { get; set; }
 
@@ -31,7 +31,7 @@ namespace Elorucov.VkAPI.Objects {
         public double Rate { get; set; }
     }
 
-    public class PollBackgroundGradientPosition {
+    public sealed class PollBackgroundGradientPosition {
         [JsonProperty("position")]
         public double Position { get; set; }
 
@@ -50,7 +50,7 @@ namespace Elorucov.VkAPI.Objects {
         }
     }
 
-    public class PollBackground {
+    public sealed class PollBackground {
         [JsonProperty("id")]
         public int Id { get; set; }
 
@@ -91,7 +91,7 @@ namespace Elorucov.VkAPI.Objects {
         public List<PollBackgroundGradientPosition> Points { get; set; }
     }
 
-    public class PollPhoto {
+    public sealed class PollPhoto {
         [JsonProperty("id")]
         public int Id { get; set; }
 
@@ -117,7 +117,7 @@ namespace Elorucov.VkAPI.Objects {
         public List<PhotoSizes> Images { get; set; }
     }
 
-    public class Poll : AttachmentBase {
+    public sealed class Poll : AttachmentBase {
         [JsonIgnore]
         public override string ObjectType { get { return "poll"; } }
 

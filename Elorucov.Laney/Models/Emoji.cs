@@ -15,7 +15,7 @@ using Windows.UI.Xaml.Media.Imaging;
 using Windows.Web.Http;
 
 namespace Elorucov.Laney.Models {
-    public class LocalizedWords {
+    public sealed class LocalizedWords {
         [JsonProperty("key")]
         public string Key { get; private set; }
 
@@ -23,7 +23,7 @@ namespace Elorucov.Laney.Models {
         public string Message { get; private set; }
     }
 
-    public class EmojiWebResponse {
+    public sealed class EmojiWebResponse {
         [JsonProperty("emoji")]
         public List<Emoji> Emoji { get; set; }
 
@@ -34,7 +34,7 @@ namespace Elorucov.Laney.Models {
         public List<LocalizedWords> SkinTones { get; set; }
     }
 
-    public class EmojiSkinTone {
+    public sealed class EmojiSkinTone {
         public string Hex { get; private set; }
         public string Name { get; private set; }
         public Color Color { get; private set; }
@@ -46,7 +46,7 @@ namespace Elorucov.Laney.Models {
         }
     }
 
-    public class Emoji : IAvatarCreatorItem {
+    public sealed class Emoji : IAvatarCreatorItem {
 
         [JsonProperty("category")]
         public string Category { get; set; }

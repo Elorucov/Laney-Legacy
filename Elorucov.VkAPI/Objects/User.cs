@@ -42,7 +42,7 @@ namespace Elorucov.VkAPI.Objects {
         University,
     }
 
-    public class UserLastSeen {
+    public sealed class UserLastSeen {
         [JsonProperty("time")]
         public long TimeUnix { get; set; }
 
@@ -53,7 +53,7 @@ namespace Elorucov.VkAPI.Objects {
         public int Platform { get; set; }
     }
 
-    public class UserCountry {
+    public sealed class UserCountry {
         [JsonProperty("id")]
         public int Id { get; set; }
 
@@ -61,7 +61,7 @@ namespace Elorucov.VkAPI.Objects {
         public string Title { get; set; }
     }
 
-    public class UserCareer {
+    public sealed class UserCareer {
         [JsonProperty("group_id")]
         public int GroupId { get; set; }
 
@@ -72,7 +72,7 @@ namespace Elorucov.VkAPI.Objects {
         public string Position { get; set; }
     }
 
-    public class UserOccupation {
+    public sealed class UserOccupation {
         [JsonProperty("type")]
         public UserOccupationType Type { get; set; }
 

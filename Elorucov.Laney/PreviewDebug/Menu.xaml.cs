@@ -43,7 +43,6 @@ namespace Elorucov.Laney.PreviewDebug {
                 new DebugMenuItem("LongPoll tests", typeof(Pages.LongPollTest)),
                 new DebugMenuItem("Message UI rendering test", typeof(Pages.MessageUITest)),
                 new DebugMenuItem("File uploader", typeof(Pages.FileUploader)),
-                new DebugMenuItem("XAML test", typeof(Pages.XAMLTest)),
                 new DebugMenuItem("Audio recorder tests", typeof(Pages.AudioRecorderTest)),
                 new DebugMenuItem("Check sessions", null, async () => await CheckSessionsAsync()),
                 new DebugMenuItem("Reset hints", null,  async () => await ResetHintsAsync())

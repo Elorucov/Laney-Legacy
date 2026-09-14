@@ -7,7 +7,7 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 
 namespace Elorucov.Laney.Models {
-    public class Kaomoji : IAvatarCreatorItem {
+    public sealed class Kaomoji : IAvatarCreatorItem {
         public static List<AvatarCreatorItemCollection> PrebuildKaomojiList { get { return GetPrebuiltKaomojiList(); } }
 
         public string Text { get; private set; }

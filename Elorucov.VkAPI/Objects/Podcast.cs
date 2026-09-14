@@ -2,12 +2,12 @@
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class PodcastCover {
+    public sealed class PodcastCover {
         [JsonProperty("sizes")]
         public List<PhotoSizes> Sizes { get; set; }
     }
 
-    public class PodcastInfo {
+    public sealed class PodcastInfo {
         [JsonProperty("description")]
         public string Description { get; set; }
 
@@ -18,7 +18,7 @@ namespace Elorucov.VkAPI.Objects {
         public PodcastCover Cover { get; set; } // Какой криворукий сотрудник ВК додумался впихнуть обложки как отдельный вложенный объект, блять?
     }
 
-    public class Podcast : Audio {
+    public sealed class Podcast : Audio {
         [JsonIgnore]
         public override string ObjectType { get { return "podcast"; } }
 

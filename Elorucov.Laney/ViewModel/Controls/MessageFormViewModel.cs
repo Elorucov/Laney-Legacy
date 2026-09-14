@@ -7,7 +7,6 @@ using Elorucov.Laney.Services.Logger;
 using Elorucov.Laney.Services.LongPoll;
 using Elorucov.Laney.Services.UI;
 using Elorucov.Toolkit.UWP.Controls;
-using Elorucov.VkAPI;
 using Elorucov.VkAPI.Methods;
 using Elorucov.VkAPI.Objects;
 using System;

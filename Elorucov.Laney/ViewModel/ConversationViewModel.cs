@@ -337,10 +337,10 @@ namespace Elorucov.Laney.ViewModel {
                 IsMessagesFromGroupAllowed = mhr.IsMessagesAllowed;
                 mhr.Messages?.Reverse();
                 if (mhr.Messages != null) foreach (Message rmsg in mhr.Messages) {
-                        LMessage msg = new LMessage(rmsg);
-                        FixState(msg);
-                        Messages.Insert(msg);
-                    }
+                    LMessage msg = new LMessage(rmsg);
+                    FixState(msg);
+                    Messages.Insert(msg);
+                }
             } else {
                 Functions.ShowHandledErrorDialog(resp);
             }

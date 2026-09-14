@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Runtime.Serialization;
 
 namespace Elorucov.VkAPI.Objects {
-    public class FeedList {
+    public sealed class FeedList {
         [JsonProperty("id")]
         public int Id { get; private set; }
 
@@ -12,7 +12,7 @@ namespace Elorucov.VkAPI.Objects {
         public string Title { get; private set; }
     }
 
-    public class WallPostCounter {
+    public sealed class WallPostCounter {
         [JsonProperty("count")]
         public int Count { get; set; }
 
@@ -23,7 +23,7 @@ namespace Elorucov.VkAPI.Objects {
         public bool CanView { get; set; }
     }
 
-    public class WallPostLikes {
+    public sealed class WallPostLikes {
         [JsonProperty("can_like")]
         public bool CanLike { get; set; }
 
@@ -37,7 +37,7 @@ namespace Elorucov.VkAPI.Objects {
         public bool RepostDisabled { get; set; }
     }
 
-    public class WallPostCopyright {
+    public sealed class WallPostCopyright {
         [JsonProperty("id")]
         public long Id { get; set; }
 
@@ -69,12 +69,12 @@ namespace Elorucov.VkAPI.Objects {
         Suggest,
     }
 
-    public class WallPostDonutPlaceholder {
+    public sealed class WallPostDonutPlaceholder {
         [JsonProperty("text")]
         public string Text { get; set; }
     }
 
-    public class WallPostDonut {
+    public sealed class WallPostDonut {
         [JsonProperty("is_donut")]
         public bool IsDonut { get; set; }
 
@@ -82,12 +82,12 @@ namespace Elorucov.VkAPI.Objects {
         public WallPostDonutPlaceholder Placeholder { get; set; }
     }
 
-    public class WallPostGeoPlace {
+    public sealed class WallPostGeoPlace {
         [JsonProperty("title")]
         public string Title { get; set; }
     }
 
-    public class WallPostGeo {
+    public sealed class WallPostGeo {
         [JsonProperty("coordinates")]
         public string Coordinates { get; set; }
 
@@ -95,22 +95,22 @@ namespace Elorucov.VkAPI.Objects {
         public WallPostGeoPlace Place { get; set; }
     }
 
-    public class WallPostHeaderSource {
+    public sealed class WallPostHeaderSource {
         [JsonProperty("source_id")]
         public long SourceId { get; set; }
     }
 
-    public class WallPostHeaderDescriptionText {
+    public sealed class WallPostHeaderDescriptionText {
         [JsonProperty("text")]
         public string Text { get; set; }
     }
 
-    public class WallPostHeaderDescription {
+    public sealed class WallPostHeaderDescription {
         [JsonProperty("text")]
         public WallPostHeaderDescriptionText Text { get; set; }
     }
 
-    public class WallPostHeader {
+    public sealed class WallPostHeader {
         [JsonProperty("photo")]
         public WallPostHeaderSource Photo { get; set; }
 
@@ -127,7 +127,7 @@ namespace Elorucov.VkAPI.Objects {
         public DateTime Date { get { return DateTimeOffset.FromUnixTimeSeconds(DateUnix).DateTime.ToLocalTime(); } }
     }
 
-    public class WallPost : AttachmentBase {
+    public sealed class WallPost : AttachmentBase {
         [JsonIgnore]
         public override string ObjectType { get { return "wall"; } }
 
@@ -207,7 +207,7 @@ namespace Elorucov.VkAPI.Objects {
         public bool ZoomText { get; set; }
     }
 
-    public class WallReply : AttachmentBase {
+    public sealed class WallReply : AttachmentBase {
         [JsonIgnore]
         public override string ObjectType { get { return "wall_reply"; } }
 
@@ -227,12 +227,12 @@ namespace Elorucov.VkAPI.Objects {
         public DateTime Date { get { return DateTimeOffset.FromUnixTimeSeconds(DateUnix).DateTime.ToLocalTime(); } }
     }
 
-    public class NewsfeedResponse : VKList<WallPost> {
+    public sealed class NewsfeedResponse : VKList<WallPost> {
         [JsonProperty("next_from")]
         public string NextFrom { get; set; }
     }
 
-    public class WallPostResponse {
+    public sealed class WallPostResponse {
         [JsonProperty("post_id")]
         public int PostId { get; private set; }
     }

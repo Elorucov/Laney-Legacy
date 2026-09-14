@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Runtime.Serialization;
 
 namespace Elorucov.VkAPI.Objects {
-    public class ConversationsResponse {
+    public sealed class ConversationsResponse {
         [JsonProperty("items")]
         public List<ConversationItem> Items { get; set; }
 
@@ -21,7 +21,7 @@ namespace Elorucov.VkAPI.Objects {
         public List<Contact> Contacts { get; set; }
     }
 
-    public class ConversationItem {
+    public sealed class ConversationItem {
         [JsonProperty("conversation")]
         public Conversation Conversation { get; set; }
 
@@ -74,7 +74,7 @@ namespace Elorucov.VkAPI.Objects {
         All,
     }
 
-    public class Peer {
+    public sealed class Peer {
         [JsonProperty("id")]
         public long Id { get; set; }
 
@@ -85,7 +85,7 @@ namespace Elorucov.VkAPI.Objects {
         public long LocalId { get; set; }
     }
 
-    public class PushSettings {
+    public sealed class PushSettings {
         [JsonProperty("disabled_until")]
         public int DisabledUntil { get; set; }
 
@@ -102,7 +102,7 @@ namespace Elorucov.VkAPI.Objects {
         public bool DisabledMassMentions { get; set; }
     }
 
-    public class CanWrite {
+    public sealed class CanWrite {
         [JsonProperty("allowed")]
         public bool Allowed { get; set; }
 
@@ -113,7 +113,7 @@ namespace Elorucov.VkAPI.Objects {
         public long Until { get; set; }
     }
 
-    public class WritingDisabledInfo {
+    public sealed class WritingDisabledInfo {
         [JsonProperty("value")]
         public bool Value { get; set; }
 
@@ -121,7 +121,7 @@ namespace Elorucov.VkAPI.Objects {
         public long UntilTS { get; set; }
     }
 
-    public class ChatPhoto {
+    public sealed class ChatPhoto {
         [JsonProperty("is_default_photo")]
         public bool IsDefaultPhoto { get; set; }
 
@@ -135,7 +135,7 @@ namespace Elorucov.VkAPI.Objects {
         public string Big { get; set; }
     }
 
-    public class ChatACL {
+    public sealed class ChatACL {
         [JsonProperty("can_change_info")]
         public bool CanChangeInfo { get; set; }
 
@@ -173,7 +173,7 @@ namespace Elorucov.VkAPI.Objects {
         public bool CanChangeOwner { get; set; }
     }
 
-    public class ChatPermissions {
+    public sealed class ChatPermissions {
         [JsonProperty("invite")]
         public ChatSettingsChangers Invite { get; set; }
 
@@ -199,7 +199,7 @@ namespace Elorucov.VkAPI.Objects {
         public ChatSettingsChangers ChangeStyle { get; set; }
     }
 
-    public class ChatSettings {
+    public sealed class ChatSettings {
         [JsonProperty("members_count")]
         public int MembersCount { get; set; }
 
@@ -255,7 +255,7 @@ namespace Elorucov.VkAPI.Objects {
         public WritingDisabledInfo WritingDisabled { get; set; }
     }
 
-    public class SortId {
+    public sealed class SortId {
         [JsonProperty("major_id")]
         public int MajorId { get; set; }
 
@@ -274,7 +274,7 @@ namespace Elorucov.VkAPI.Objects {
         }
     }
 
-    public class Conversation {
+    public sealed class Conversation {
 
         [JsonProperty("peer")]
         public Peer Peer { get; set; }
@@ -330,7 +330,7 @@ namespace Elorucov.VkAPI.Objects {
 
     // Chat
 
-    public class ChatMember {
+    public sealed class ChatMember {
         [JsonProperty("member_id")]
         public long MemberId { get; set; }
 
@@ -365,7 +365,7 @@ namespace Elorucov.VkAPI.Objects {
         public string Subtitle { get; set; }
     }
 
-    public class Chat {
+    public sealed class Chat {
         [JsonProperty("id")]
         public long Id { get; set; }
 
@@ -385,12 +385,12 @@ namespace Elorucov.VkAPI.Objects {
         public string Photo { get; set; }
     }
 
-    public class ChatLink {
+    public sealed class ChatLink {
         [JsonProperty("link")]
         public string Link { get; set; }
     }
 
-    public class MemberRestrictionResponse {
+    public sealed class MemberRestrictionResponse {
         [JsonProperty("failed_member_ids")]
         public List<long> FailedMemberIds { get; set; }
     }

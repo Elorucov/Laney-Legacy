@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class LongPollServerInfo {
+    public sealed class LongPollServerInfo {
         [JsonProperty("key")]
         public string Key { get; set; }
 
@@ -16,7 +16,7 @@ namespace Elorucov.VkAPI.Objects {
         public string PTS { get; set; }
     }
 
-    public class LongPollFail {
+    public sealed class LongPollFail {
         [JsonProperty("failed")]
         public int FailCode { get; set; }
 
@@ -24,7 +24,7 @@ namespace Elorucov.VkAPI.Objects {
         public string TS { get; set; }
     }
 
-    public class LongPollResponse {
+    public sealed class LongPollResponse {
         [JsonProperty("ts")]
         public string TS { get; set; }
 

@@ -13,7 +13,7 @@ namespace Elorucov.VkAPI.Objects.Auth {
         public string AccessToken { get; private set; }
     }
 
-    public class BanInfo {
+    public sealed class BanInfo {
         [JsonProperty("member_name")]
         public string MemberName { get; private set; }
 
@@ -21,7 +21,7 @@ namespace Elorucov.VkAPI.Objects.Auth {
         public string Message { get; private set; }
     }
 
-    public class DirectAuthResponse : OauthResponse {
+    public sealed class DirectAuthResponse : OauthResponse {
         [JsonProperty("error")]
         public string Error { get; private set; }
 
@@ -50,7 +50,7 @@ namespace Elorucov.VkAPI.Objects.Auth {
         public List<string> ExtendFields { get; private set; }
     }
 
-    public class RefreshTokensTokenResponse {
+    public sealed class RefreshTokensTokenResponse {
         [JsonProperty("token")]
         public string Token { get; private set; }
 
@@ -58,7 +58,7 @@ namespace Elorucov.VkAPI.Objects.Auth {
         public int ExpiresIn { get; private set; }
     }
 
-    public class RefreshTokensSuccessResponse {
+    public sealed class RefreshTokensSuccessResponse {
         [JsonProperty("user_id")]
         public long UserId { get; private set; }
 
@@ -69,12 +69,12 @@ namespace Elorucov.VkAPI.Objects.Auth {
         public RefreshTokensTokenResponse AccessToken { get; private set; }
     }
 
-    public class RefreshTokensResponse {
+    public sealed class RefreshTokensResponse {
         [JsonProperty("success")]
         public List<RefreshTokensSuccessResponse> Success { get; private set; }
     }
 
-    public class UserExchangeToken {
+    public sealed class UserExchangeToken {
         [JsonProperty("user_id")]
         public long UserId { get; private set; }
 
@@ -82,17 +82,17 @@ namespace Elorucov.VkAPI.Objects.Auth {
         public string CommonToken { get; private set; }
     }
 
-    public class ExchangeTokenResponseOld {
+    public sealed class ExchangeTokenResponseOld {
         [JsonProperty("token")]
         public string Token { get; private set; }
     }
 
-    public class ExchangeTokenResponse {
+    public sealed class ExchangeTokenResponse {
         [JsonProperty("users_exchange_tokens")]
         public List<UserExchangeToken> UsersExchangeTokens { get; private set; }
     }
 
-    public class GetAuthCodeResponse {
+    public sealed class GetAuthCodeResponse {
         [JsonProperty("auth_code")]
         public string AuthCode { get; private set; }
 
@@ -109,12 +109,12 @@ namespace Elorucov.VkAPI.Objects.Auth {
         public long ExpiresIn { get; private set; }
     }
 
-    public class ValidateAuthCodeResponse {
+    public sealed class ValidateAuthCodeResponse {
         [JsonProperty("status")]
         public byte Status { get; private set; } // 0 — success.
     }
 
-    public class CheckAuthCodeResponse {
+    public sealed class CheckAuthCodeResponse {
         [JsonProperty("status")]
         public byte Status { get; private set; } // 2 — success.
 
@@ -131,12 +131,12 @@ namespace Elorucov.VkAPI.Objects.Auth {
         public bool IsPartial { get; private set; }
     }
 
-    public class AuthInfo {
+    public sealed class AuthInfo {
         [JsonProperty("auth_id")]
         public string AuthId { get; private set; }
     }
 
-    public class ProcessAuthCodeResponse {
+    public sealed class ProcessAuthCodeResponse {
         [JsonProperty("profile")]
         public User Profile { get; private set; }
 

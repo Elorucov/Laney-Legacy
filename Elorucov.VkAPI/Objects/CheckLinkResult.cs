@@ -15,7 +15,7 @@ namespace Elorucov.VkAPI.Objects {
         [EnumMember(Value = "processing")]
         Processing
     }
-    public class CheckLinkResult {
+    public sealed class CheckLinkResult {
         [JsonProperty("status")]
         public CheckLinkStatus Status { get; set; }
 

@@ -1,7 +1,6 @@
 ﻿using Elorucov.Toolkit.UWP.Controls;
 using Elorucov.VkAPI.Objects;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
 
 // The Blank Page item template is documented at https://go.microsoft.com/fwlink/?LinkId=234238

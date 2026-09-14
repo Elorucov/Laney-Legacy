@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace Elorucov.Laney.Models {
-    public class Reaction : BaseViewModel {
+    public sealed class Reaction : BaseViewModel {
         public int Id { get; private set; }
         public Uri ImagePath { get { return GetImagePathById(Id); } }
 

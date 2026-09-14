@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 
 namespace Elorucov.VkAPI.Objects.Upload {
-    public class PhotoUploadServer : VkUploadServer {
+    public sealed class PhotoUploadServer : VkUploadServer {
         [JsonProperty("album_id")]
         public int AlbumId { get; set; }
 

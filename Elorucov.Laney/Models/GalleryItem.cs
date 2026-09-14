@@ -4,7 +4,7 @@ using System;
 using Windows.Foundation;
 
 namespace Elorucov.Laney.Models {
-    public class GalleryItem {
+    public sealed class GalleryItem {
         public long OwnerId { get; private set; }
         public string Description { get; private set; }
         public DateTime Date { get; private set; }

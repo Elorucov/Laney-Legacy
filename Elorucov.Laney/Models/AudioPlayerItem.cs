@@ -9,7 +9,7 @@ namespace Elorucov.Laney.Models {
         Audio, Podcast, VoiceMessage
     }
 
-    public class AudioPlayerItem {
+    public sealed class AudioPlayerItem {
         public AudioType Type { get; private set; }
         public long Id { get; private set; }
         public string Title { get; private set; }
@@ -25,7 +25,7 @@ namespace Elorucov.Laney.Models {
             Type = AudioType.Audio;
             Id = audio.Id;
             Title = audio.Title;
-            if (!string.IsNullOrEmpty(audio.Subtitle)) Title += $" ({audio.Subtitle})";
+            if (!String.IsNullOrEmpty(audio.Subtitle)) Title += $" ({audio.Subtitle})";
             Performer = audio.Artist;
             Duration = audio.DurationTime;
             Source = audio.Uri;

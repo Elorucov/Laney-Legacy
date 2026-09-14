@@ -2,7 +2,7 @@
 using Newtonsoft.Json.Serialization;
 
 namespace Elorucov.VkAPI.Objects {
-    public class PlaceCategory {
+    public sealed class PlaceCategory {
 
         [JsonProperty("id")]
         public int Id { get; set; }
@@ -11,7 +11,7 @@ namespace Elorucov.VkAPI.Objects {
         public string Title { get; set; }
     }
 
-    public class Place {
+    public sealed class Place {
 
         [JsonProperty("id")]
         public long Id { get; set; }
@@ -32,7 +32,7 @@ namespace Elorucov.VkAPI.Objects {
         public PlaceCategory Category { get; set; }
     }
 
-    public class PlaceSearchResponse {
+    public sealed class PlaceSearchResponse {
 
         [JsonProperty("distance")]
         public int Distance { get; set; }

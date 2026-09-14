@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Runtime.Serialization;
 
 namespace Elorucov.VkAPI.Objects {
-    public class StickerImage {
+    public sealed class StickerImage {
         [JsonProperty("url")]
         public string Url { get; set; }
 
@@ -21,7 +21,7 @@ namespace Elorucov.VkAPI.Objects {
         public string Theme { get; set; }
     }
 
-    public class StickerRender {
+    public sealed class StickerRender {
         [JsonProperty("id")]
         public string Id { get; set; }
 
@@ -35,7 +35,7 @@ namespace Elorucov.VkAPI.Objects {
         public bool IsRendering { get; set; }
     }
 
-    public class StickerVmoji {
+    public sealed class StickerVmoji {
         [JsonProperty("character_id")]
         public string CharacterId { get; set; }
     }
@@ -44,7 +44,7 @@ namespace Elorucov.VkAPI.Objects {
         List<StickerImage> Images { get; set; }
     }
 
-    public class Sticker : ISticker {
+    public sealed class Sticker : ISticker {
         [JsonProperty("animation_url")]
         public string AnimationUrl { get; set; }
 
@@ -91,7 +91,7 @@ namespace Elorucov.VkAPI.Objects {
         Rejected,
     }
 
-    public class UGCSticker : AttachmentBase, ISticker {
+    public sealed class UGCSticker : AttachmentBase, ISticker {
         [JsonIgnore]
         public override string ObjectType { get { return "ugc_sticker"; } }
 
@@ -120,7 +120,7 @@ namespace Elorucov.VkAPI.Objects {
         public bool IsClaimed { get; set; }
     }
 
-    public class StickerDictionary {
+    public sealed class StickerDictionary {
         [JsonProperty("words")]
         public List<string> Words { get; set; }
 
@@ -131,7 +131,7 @@ namespace Elorucov.VkAPI.Objects {
         public List<Sticker> PromotedStickers { get; set; }
     }
 
-    public class StickersKeywordsResponse {
+    public sealed class StickersKeywordsResponse {
         [JsonProperty("count")]
         public int Count { get; set; }
 
@@ -145,13 +145,13 @@ namespace Elorucov.VkAPI.Objects {
         public List<StickerDictionary> Dictionary { get; set; }
     }
 
-    public class StickerPreviewIcon {
+    public sealed class StickerPreviewIcon {
 
         [JsonProperty("base_url")]
         public string BaseUrl { get; set; }
     }
 
-    public class StickerPackPreview {
+    public sealed class StickerPackPreview {
 
         [JsonProperty("id")]
         public long Id { get; set; }
@@ -175,7 +175,7 @@ namespace Elorucov.VkAPI.Objects {
         public Uri Uri { get { return new Uri(Url); } }
     }
 
-    public class UGCStickerPack {
+    public sealed class UGCStickerPack {
         [JsonProperty("owner_id")]
         public ulong OwnerId { get; set; }
 

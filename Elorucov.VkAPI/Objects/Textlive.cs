@@ -2,7 +2,7 @@
 using System;
 
 namespace Elorucov.VkAPI.Objects {
-    public class Textlive {
+    public sealed class Textlive {
         [JsonProperty("attach_url")]
         public string Url { get; set; }
 

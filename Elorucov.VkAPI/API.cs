@@ -13,8 +13,8 @@ using Windows.UI.Xaml.Controls;
 
 namespace Elorucov.VkAPI {
     public class API {
-        public const string Version = "5.263";
-        private static string _api = "api.vk.me";
+        public const string Version = "5.269";
+        private static string _api = "api.vk.ru";
         public static string VkApiDomain { get { return _api; } private set { _api = value; } }
         private static string UserAgent;
         private static string _exchangeToken;

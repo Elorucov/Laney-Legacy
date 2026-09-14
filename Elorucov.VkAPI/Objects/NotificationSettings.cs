@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class NotificationSettings {
+    public sealed class NotificationSettings {
         [JsonProperty("msg")]
         public List<string> Message { get; set; }
 

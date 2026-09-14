@@ -16,12 +16,12 @@ namespace Elorucov.VkAPI.Objects {
         Unknown = 8
     }
 
-    public class DocumentPreview {
+    public sealed class DocumentPreview {
         [JsonProperty("photo")]
         public Photo Photo { get; set; }
     }
 
-    public class Document : AttachmentBase, IPreview {
+    public sealed class Document : AttachmentBase, IPreview {
         [JsonIgnore]
         public override string ObjectType { get { return "doc"; } }
 

@@ -11,7 +11,6 @@ namespace Elorucov.Laney.PreviewDebug.Pages {
     public sealed partial class APICall : Page {
         public APICall() {
             this.InitializeComponent();
-            wtcb.Visibility = Visibility.Visible;
         }
 
         private void Kcuf(object sender, RoutedEventArgs e) {

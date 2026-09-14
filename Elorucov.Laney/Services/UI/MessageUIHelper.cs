@@ -5,7 +5,6 @@ using Elorucov.Laney.Pages.Dialogs;
 using Elorucov.Laney.Services.Common;
 using Elorucov.Laney.Services.Network;
 using Elorucov.Laney.ViewModel;
-using Elorucov.VkAPI;
 using Elorucov.VkAPI.Methods;
 using Elorucov.VkAPI.Objects;
 using System;
@@ -23,13 +22,17 @@ using Windows.UI.Xaml.Media.Imaging;
 
 namespace Elorucov.Laney.Services.UI {
     public class MessageUIHelper {
+        const string SenderNameCC = "SenderName";
+        const string ReplyMessageButton = "ReplyMessage";
         const string MsgTextBlockControlName = "Text";
         const string StickerOrGraffitiControlName = "StickerOrGraffiti";
         const string GiftControlName = "Gift";
         const string PhotosContainerControlName = "Container";
         const string LocationControlName = "Location";
+        const string ForwardedMessageControlName = "ForwardedMessage";
         const string WallPostControlName = "Wallpost";
         const string WallReplyControlName = "Wallreply";
+        const string ChannelMessageControlName = "ChannelMessage";
         const string LinkControlName = "Link";
         const string PollControlName = "Poll";
         const string CallControlName = "Call";
@@ -83,8 +86,8 @@ namespace Elorucov.Laney.Services.UI {
 
         #region Text and attachments controls
 
-        public static RichTextBlock BuildTextBlock(TextParsingResult parsedTextInfo, bool isTimeInline = false, bool isEdit = false, bool isForOutgoingBubble = false) {
-            RichTextBlock rtb = new RichTextBlock { Name = MsgTextBlockControlName };
+        public static void SetupRichTextBlock(RichTextBlock rtb, TextParsingResult parsedTextInfo, bool isTimeInline = false, bool isEdit = false, bool isForOutgoingBubble = false, bool noChatTheme = false) {
+            rtb.Blocks.Clear();
             rtb.IsTextSelectionEnabled = AppParameters.IsTextSelectionEnabled;
             rtb.HorizontalAlignment = HorizontalAlignment.Left;
             rtb.FontSize = AppParameters.MessageFontSize;
@@ -95,7 +98,7 @@ namespace Elorucov.Laney.Services.UI {
             Paragraph p = new Paragraph();
             foreach (var inline in VKTextParser.GetInlines(parsedTextInfo, OnLinkClicked)) {
                 p.Inlines.Add(inline);
-                if (inline is Hyperlink hl) ChatThemeService.RegisterLink(rtb, hl, isForOutgoingBubble);
+                if (!noChatTheme && inline is Hyperlink hl) ChatThemeService.RegisterLink(rtb, hl, isForOutgoingBubble);
             }
             rtb.Blocks.Add(p);
 
@@ -110,6 +113,11 @@ namespace Elorucov.Laney.Services.UI {
                 iuc.Child = b;
                 p.Inlines.Add(iuc);
             }
+        }
+
+        public static RichTextBlock BuildTextBlock(TextParsingResult parsedTextInfo, bool isTimeInline = false, bool isEdit = false, bool isForOutgoingBubble = false) {
+            RichTextBlock rtb = new RichTextBlock { Name = MsgTextBlockControlName };
+            SetupRichTextBlock(rtb, parsedTextInfo, isTimeInline, isEdit, isForOutgoingBubble);
             return rtb;
         }
 
@@ -190,6 +198,7 @@ namespace Elorucov.Laney.Services.UI {
             Article article = null;
             MoneyRequest mr = null;
             MoneyTransfer mt = null;
+            ChannelMessage cmsg = null;
             List<AudioPlaylist> playlists = new List<AudioPlaylist>();
             List<MiniApp> apps = new List<MiniApp>();
             List<Attachment> unknown = new List<Attachment>();
@@ -233,6 +242,7 @@ namespace Elorucov.Laney.Services.UI {
                     case AttachmentType.Article: article = a.Article; break;
                     case AttachmentType.MoneyRequest: mr = a.MoneyRequest; break;
                     case AttachmentType.MoneyTransfer: mt = a.MoneyTransfer; break;
+                    case AttachmentType.ChannelMessage: cmsg = a.ChannelMessage; break;
                     default: unknown.Add(a); break;
                 }
             }
@@ -338,6 +348,25 @@ namespace Elorucov.Laney.Services.UI {
                 dac.Click += async (a, b) => await Launcher.LaunchUriAsync(new Uri($"https://vk.ru/wall{wr.OwnerId}_{wr.PostId}?reply={wr.Id}"));
                 sp.Children.Add(dac);
             }
+
+            // Channel message
+            if (cmsg != null) {
+                string content = string.IsNullOrEmpty(cmsg.Text) ? cmsg.ChannelInfo.Title : VKTextParser.GetOnlyParsedText(cmsg.Text);
+                string prefix = Locale.Get("atch_channel_message").Capitalize();
+                DefaultAttachmentControl dac = new DefaultAttachmentControl {
+                    Margin = new Thickness(0, 6, 0, 6),
+                    IconTemplate = (DataTemplate)Application.Current.Resources["Icon24Advertising"],
+                    Title = string.IsNullOrEmpty(cmsg.Text) ? prefix : $"{prefix} {cmsg.ChannelInfo.Title}",
+                    Description = content,
+                    Name = ChannelMessageControlName,
+                };
+                dac.Click += (a, b) => {
+                    WallPostModal wpm = new WallPostModal(cmsg);
+                    wpm.Show();
+                };
+                sp.Children.Add(dac);
+            }
+
 
             // Link
             foreach (Link lnk in links) {
@@ -784,7 +813,7 @@ namespace Elorucov.Laney.Services.UI {
                     thmb.Tag = t;
                     thmb.Click += (a, b) => ShowPhotoViewer(t);
                 } else if (preview is Video v) {
-                    thmb.Click += async (a, b) => await Pages.VideoPlayerView.Show(messageId, v);
+                    thmb.Click += async (a, b) => await Pages.VideoPlayerView.Show(v);
                 } else if (preview is Document d) {
                     GalleryItem gd = new GalleryItem(d);
                     Tuple<List<GalleryItem>, GalleryItem> t =
@@ -836,7 +865,7 @@ namespace Elorucov.Laney.Services.UI {
                 thmb.Tag = t;
                 thmb.Click += (a, b) => ShowPhotoViewer(t);
             } else if (preview is Video v) {
-                thmb.Click += async (a, b) => await Pages.VideoPlayerView.Show(objectId, v);
+                thmb.Click += async (a, b) => await Pages.VideoPlayerView.Show(v);
             } else if (preview is Document d) {
                 List<GalleryItem> photodocs = (from pd in previews
                                                where pd is Document && ((Document)pd).Preview != null

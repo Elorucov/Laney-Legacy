@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class LinkButtonAction {
+    public sealed class LinkButtonAction {
         [JsonProperty("url")]
         public string Url { get; set; }
 
@@ -11,7 +11,7 @@ namespace Elorucov.VkAPI.Objects {
         public Uri Uri { get { if (!String.IsNullOrEmpty(Url)) { return new Uri(Url); } else { return null; } } }
     }
 
-    public class LinkButton {
+    public sealed class LinkButton {
         [JsonProperty("title")]
         public string Title { get; set; }
 
@@ -19,7 +19,7 @@ namespace Elorucov.VkAPI.Objects {
         public LinkButtonAction Action { get; set; }
     }
 
-    public class Link {
+    public sealed class Link {
         [JsonProperty("url")]
         public string Url { get; set; }
 
@@ -60,7 +60,7 @@ namespace Elorucov.VkAPI.Objects {
         }
     }
 
-    public class DonutLinkDonors {
+    public sealed class DonutLinkDonors {
         [JsonProperty("count")]
         public int Count { get; set; }
 
@@ -71,7 +71,7 @@ namespace Elorucov.VkAPI.Objects {
         public List<long> Friends { get; set; }
     }
 
-    public class DonutLink {
+    public sealed class DonutLink {
         [JsonProperty("url")]
         public string Url { get; set; }
 

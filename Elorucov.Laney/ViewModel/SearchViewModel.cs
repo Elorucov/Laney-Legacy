@@ -4,7 +4,6 @@ using Elorucov.Laney.Services.Common;
 using Elorucov.Laney.ViewModel.Controls;
 using Elorucov.VkAPI.Methods;
 using Elorucov.VkAPI.Objects;
-using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;

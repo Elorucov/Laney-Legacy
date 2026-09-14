@@ -30,7 +30,6 @@
         </Grid>
         <StackPanel Margin="6" Grid.Row="1" HorizontalAlignment="Left" Orientation="Horizontal">
             <TextBox x:Name="APIVersion" Grid.Row="1" PlaceholderText="API version" Margin="6"/>
-            <CheckBox x:Name="wtcb" Visibility="Collapsed" Margin="6" Content="As official client"/>
         </StackPanel>
         <StackPanel Grid.Column="1" Margin="6" Grid.Row="1" HorizontalAlignment="Right" Orientation="Horizontal">
             <Button Margin="6" Content="Refresh" Click="Resend"/>

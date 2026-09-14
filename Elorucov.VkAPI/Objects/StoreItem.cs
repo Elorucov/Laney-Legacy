@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class StoreProduct {
+    public sealed class StoreProduct {
         [JsonProperty("id")]
         public long Id { get; set; }
 
@@ -22,7 +22,7 @@ namespace Elorucov.VkAPI.Objects {
         public string Url { get; set; }
     }
 
-    public class StockItem {
+    public sealed class StockItem {
         [JsonProperty("product")]
         public StoreProduct Product { get; set; }
 

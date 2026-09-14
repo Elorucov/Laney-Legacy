@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class CallParticipants {
+    public sealed class CallParticipants {
         [JsonProperty("list")]
         public List<long> List { get; set; }
 
@@ -11,7 +11,7 @@ namespace Elorucov.VkAPI.Objects {
         public int Count { get; set; }
     }
 
-    public class Call {
+    public sealed class Call {
         [JsonProperty("initiator_id")]
         public long InitiatorId { get; set; }
 
@@ -34,7 +34,7 @@ namespace Elorucov.VkAPI.Objects {
         public CallParticipants Participants { get; set; }
     }
 
-    public class GroupCallInProgress {
+    public sealed class GroupCallInProgress {
         [JsonProperty("initiator_id")]
         public long InitiatorId { get; set; }
 

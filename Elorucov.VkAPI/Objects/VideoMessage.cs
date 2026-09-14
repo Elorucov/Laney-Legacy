@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 
 namespace Elorucov.VkAPI.Objects {
-    public class VideoMessage : Video {
+    public sealed class VideoMessage : Video {
         [JsonIgnore]
         public override string ObjectType { get { return "video_message"; } }
 

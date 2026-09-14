@@ -2,13 +2,13 @@
 using System;
 
 namespace Elorucov.VkAPI.Objects {
-    public class MarketPrice {
+    public sealed class MarketPrice {
 
         [JsonProperty("text")]
         public string Text { get; set; }
     }
 
-    public class MarketCategory {
+    public sealed class MarketCategory {
         [JsonProperty("id")]
         public long Id { get; set; }
 
@@ -16,7 +16,7 @@ namespace Elorucov.VkAPI.Objects {
         public string Name { get; set; }
     }
 
-    public class Market : AttachmentBase {
+    public sealed class Market : AttachmentBase {
         [JsonIgnore]
         public override string ObjectType { get { return "market"; } }
 

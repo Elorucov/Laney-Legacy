@@ -4,7 +4,7 @@ using System.Linq;
 using Windows.UI.Xaml.Media;
 
 namespace Elorucov.Laney.Models {
-    public class FriendsGroup {
+    public sealed class FriendsGroup {
         public string Name { get; private set; }
         public string Icon { get; private set; }
         public FontFamily IconFontFamily { get; private set; }

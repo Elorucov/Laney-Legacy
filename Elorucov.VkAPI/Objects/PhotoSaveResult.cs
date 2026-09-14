@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class PhotoSaveResult {
+    public sealed class PhotoSaveResult {
         [JsonProperty("id")]
         public long Id { get; set; }
 

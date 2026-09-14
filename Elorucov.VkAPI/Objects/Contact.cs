@@ -2,7 +2,7 @@
 using System;
 
 namespace Elorucov.VkAPI.Objects {
-    public class Contact {
+    public sealed class Contact {
         [JsonProperty("id")]
         public long Id { get; set; }
 

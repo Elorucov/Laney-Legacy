@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class Curator {
+    public sealed class Curator {
         [JsonProperty("id")]
         public long Id { get; set; }
 

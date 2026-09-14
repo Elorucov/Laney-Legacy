@@ -153,7 +153,9 @@ namespace Elorucov.Laney.Pages.Dialogs {
                         button.IsEnabled = true;
                         return;
                     }
-                    button.Visibility = Visibility.Collapsed;
+                    // Для предотвращения прыжка UI мы делаем элемент прозрачным.
+                    button.Opacity = 0;
+                    button.IsHitTestVisible = false;
                 } else {
                     Functions.ShowHandledErrorTip(response);
                     button.IsEnabled = true;

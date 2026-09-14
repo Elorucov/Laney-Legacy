@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 
 namespace Elorucov.VkAPI.Objects {
-    public class Note : AttachmentBase {
+    public sealed class Note : AttachmentBase {
         [JsonIgnore]
         public override string ObjectType { get { return "note"; } }
 

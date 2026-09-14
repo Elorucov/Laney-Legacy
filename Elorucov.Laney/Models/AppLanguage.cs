@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 
 namespace Elorucov.Laney.Models {
-    public class AppLanguage {
+    public sealed class AppLanguage {
         public string DisplayName { get; set; }
         public string LanguageCode { get; set; }
 

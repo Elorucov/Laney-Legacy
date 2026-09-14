@@ -2,7 +2,6 @@
 using Elorucov.Laney.Models;
 using Elorucov.Laney.Services.Common;
 using Elorucov.VkAPI.Objects;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Windows.UI.ViewManagement;

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class CreateChatResponse {
+    public sealed class CreateChatResponse {
         [JsonProperty("chat_id")]
         public long ChatId { get; set; }
 

@@ -2,7 +2,7 @@
 using System;
 
 namespace Elorucov.VkAPI.Objects {
-    public class Graffiti : AttachmentBase {
+    public sealed class Graffiti : AttachmentBase {
         [JsonIgnore]
         public override string ObjectType { get { return "doc"; } }
 

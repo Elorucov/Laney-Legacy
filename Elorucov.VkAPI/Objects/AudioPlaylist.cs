@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class AudioPlaylist : AttachmentBase {
+    public sealed class AudioPlaylist : AttachmentBase {
         [JsonIgnore]
         public override string ObjectType { get { return "audio_playlist"; } }
 

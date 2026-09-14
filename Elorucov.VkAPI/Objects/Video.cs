@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using Windows.Foundation;
 
 namespace Elorucov.VkAPI.Objects {
-    public class VideoFiles {
+    public sealed class VideoFiles {
         [JsonProperty("external")]
         public string External { get; set; }
 

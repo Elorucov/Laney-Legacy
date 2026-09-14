@@ -2,7 +2,6 @@
 using Elorucov.Laney.Services;
 using Elorucov.Laney.Services.Common;
 using Elorucov.Toolkit.UWP.Controls;
-using Elorucov.VkAPI;
 using Elorucov.VkAPI.Methods;
 using Elorucov.VkAPI.Objects;
 using System;

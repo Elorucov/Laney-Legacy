@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class Artist {
+    public sealed class Artist {
         [JsonProperty("id")]
         public long Id { get; set; }
 

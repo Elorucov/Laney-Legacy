@@ -10,7 +10,7 @@ using Windows.UI.Xaml;
 
 namespace Elorucov.Laney.Models {
 
-    public class LConversation : BaseViewModel {
+    public sealed class LConversation : BaseViewModel {
         private long _id;
         private string _title;
         private Uri _photo;
@@ -72,12 +72,33 @@ namespace Elorucov.Laney.Models {
 
         public LConversation() {
             Title = "Unknown";
+            // RegisterPropertyChangedEvent();
         }
 
         public LConversation(Conversation c) {
             FromAPI = c;
+            // RegisterPropertyChangedEvent();
             Do(c);
         }
+
+        //private void RegisterPropertyChangedEvent() {
+        //    PropertyChanged += (a, b) => {
+        //        switch (b.PropertyName) {
+        //            case nameof(Mentions):
+        //                if (Mentions != null) {
+        //                    HasMention = Mentions.Count > 0;
+        //                    MentionIcon = VKUILibrary.GetIconTemplate(Mentions.Count > 0 ? VKIconName.Icon28MentionOutline : VKIconName.Icon28BombOutline);
+        //                    Mentions.CollectionChanged += (c, d) => {
+        //                        OnPropertyChanged(nameof(Mentions));
+        //                    };
+        //                } else {
+        //                    HasMention = false;
+        //                    MentionIcon = null;
+        //                }
+        //                break;
+        //        }
+        //    };
+        //}
 
         private void Do(Conversation c) {
             try {

@@ -233,8 +233,8 @@ namespace Elorucov.Laney.Services.Network {
             HttpRequestMessage hrm = new HttpRequestMessage(httpMethod, fixedUri);
             if (!string.IsNullOrEmpty(host)) hrm.Headers.Host = host;
             if (headers != null) foreach (var header in headers) {
-                    hrm.Headers.Add(header.Key, header.Value);
-                }
+                hrm.Headers.Add(header.Key, header.Value);
+            }
             if (parameters != null) hrm.Content = new FormUrlEncodedContent(parameters);
 
             TimeoutHandler thandler = new TimeoutHandler {

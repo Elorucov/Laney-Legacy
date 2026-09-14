@@ -5,7 +5,7 @@ using System.Linq;
 using Windows.Foundation;
 
 namespace Elorucov.VkAPI.Objects {
-    public class PhotoSizes {
+    public sealed class PhotoSizes {
         [JsonProperty("type")]
         public string Type { get; set; }
 
@@ -38,7 +38,7 @@ namespace Elorucov.VkAPI.Objects {
         public override string ToString() => $"{Type}:{Width}x{Height}";
     }
 
-    public class Photo : AttachmentBase, IPreview {
+    public sealed class Photo : AttachmentBase, IPreview {
         [JsonIgnore]
         public override string ObjectType { get { return "photo"; } }
 

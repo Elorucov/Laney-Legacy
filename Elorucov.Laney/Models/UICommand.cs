@@ -2,7 +2,7 @@
 using System;
 
 namespace Elorucov.Laney.Models {
-    public class UICommand {
+    public sealed class UICommand {
         public char Icon { get; set; }
         public string Label { get; set; }
         public bool IsDestructive { get; private set; }

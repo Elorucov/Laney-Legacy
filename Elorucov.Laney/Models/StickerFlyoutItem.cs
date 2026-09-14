@@ -9,7 +9,7 @@ namespace Elorucov.Laney.Models {
         GraffitiMenu, StickerPackView, UGCStickerPackView, EmojiPicker
     }
 
-    public class StickerFlyoutItem : INotifyPropertyChanged {
+    public sealed class StickerFlyoutItem : INotifyPropertyChanged {
         private string _title;
         private string _hint;
         private Uri _previewImage;

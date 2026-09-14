@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 
 namespace Elorucov.VkAPI.Objects.Auth {
-    public class AnonymToken {
+    public sealed class AnonymToken {
         [JsonProperty("expired_at")]
         public long ExpiresIn { get; private set; }
 

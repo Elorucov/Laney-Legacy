@@ -2,12 +2,12 @@
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class NarrativeCover {
+    public sealed class NarrativeCover {
         [JsonProperty("cropped_sizes")]
         public List<PhotoSizes> CroppedSizes { get; set; }
     }
 
-    public class Narrative : AttachmentBase {
+    public sealed class Narrative : AttachmentBase {
         [JsonIgnore]
         public override string ObjectType { get { return "narrative"; } }
 

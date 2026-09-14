@@ -1,7 +1,6 @@
 ﻿using Elorucov.Laney.Models;
 using Elorucov.Laney.Services;
 using Elorucov.Laney.Services.Common;
-using Elorucov.VkAPI;
 using Elorucov.VkAPI.Methods;
 using Elorucov.VkAPI.Objects;
 using System;

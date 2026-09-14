@@ -45,7 +45,7 @@ namespace Elorucov.VkAPI.Objects {
         OpenPhoto
     }
 
-    public class BotButtonAction {
+    public sealed class BotButtonAction {
         [JsonProperty("type")]
         public BotButtonType Type { get; set; }
 
@@ -71,7 +71,7 @@ namespace Elorucov.VkAPI.Objects {
         public Uri LinkUri { get { return new Uri(Link); } }
     }
 
-    public class BotButton {
+    public sealed class BotButton {
         [JsonProperty("color")]
         public BotButtonColor Color { get; set; }
 
@@ -79,7 +79,7 @@ namespace Elorucov.VkAPI.Objects {
         public BotButtonAction Action { get; set; }
     }
 
-    public class BotKeyboard {
+    public sealed class BotKeyboard {
         [JsonProperty("one_time")]
         public bool OneTime { get; set; }
 

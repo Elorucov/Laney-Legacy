@@ -25,14 +25,12 @@ namespace Elorucov.Laney.Pages.Dialogs.Dev {
             convoId = msg.PeerId;
             cmid = msg.ConversationMessageId;
             APIVersion.Text = VkAPI.API.Version;
-            wtcb.Visibility = Visibility.Visible;
         }
 
         public MessageJSONView(ViewModel.ConversationViewModel convo) {
             this.InitializeComponent();
             convoId = convo.ConversationId;
             APIVersion.Text = VkAPI.API.Version;
-            wtcb.Visibility = Visibility.Visible;
         }
 
         private void GetMessageJSON(object sender, RoutedEventArgs e) {

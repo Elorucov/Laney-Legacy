@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 
 namespace Elorucov.VkAPI.Objects {
-    public class Amount {
+    public sealed class Amount {
         [JsonProperty("amount")]
         public int Number { get; set; }
 
@@ -9,7 +9,7 @@ namespace Elorucov.VkAPI.Objects {
         public string Text { get; set; }
     }
 
-    public class MoneyRequest {
+    public sealed class MoneyRequest {
         [JsonProperty("id")]
         public int Id { get; set; }
 
@@ -44,7 +44,7 @@ namespace Elorucov.VkAPI.Objects {
         public int UsersCount { get; set; }
     }
 
-    public class MoneyTransfer {
+    public sealed class MoneyTransfer {
         [JsonProperty("id")]
         public int Id { get; set; }
 

@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 
 namespace Elorucov.VkAPI.Objects.Upload {
-    public class UploadError {
+    public sealed class UploadError {
         [JsonProperty("error")]
         public string Error { get; set; }
 

@@ -11,7 +11,7 @@ namespace Elorucov.VkAPI.Objects {
         Carousel,
     }
 
-    public class BotTemplate {
+    public sealed class BotTemplate {
         [JsonProperty("type")]
         public BotTemplateType Type { get; set; }
 

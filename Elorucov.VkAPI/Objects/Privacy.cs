@@ -3,12 +3,12 @@ using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
 
-    public class PrivacySettingValueOwners {
+    public sealed class PrivacySettingValueOwners {
         [JsonProperty("allowed")]
         public List<int> Allowed { get; set; }
     }
 
-    public class PrivacySettingValue {
+    public sealed class PrivacySettingValue {
         [JsonProperty("category")]
         public string Category { get; set; }
 
@@ -19,7 +19,7 @@ namespace Elorucov.VkAPI.Objects {
         public bool IsEnabled { get; set; }
     }
 
-    public class PrivacySetting {
+    public sealed class PrivacySetting {
         [JsonProperty("key")]
         public string Key { get; set; }
 
@@ -39,7 +39,7 @@ namespace Elorucov.VkAPI.Objects {
         public List<string> SupportedCategories { get; set; }
     }
 
-    public class PrivacySection {
+    public sealed class PrivacySection {
 
         [JsonProperty("name")]
         public string Name { get; set; }
@@ -51,7 +51,7 @@ namespace Elorucov.VkAPI.Objects {
         public string Description { get; set; }
     }
 
-    public class PrivacyCategory {
+    public sealed class PrivacyCategory {
         [JsonProperty("value")]
         public string Value { get; set; }
 
@@ -61,7 +61,7 @@ namespace Elorucov.VkAPI.Objects {
         public override string ToString() => Title;
     }
 
-    public class PrivacyResponse {
+    public sealed class PrivacyResponse {
         [JsonProperty("settings")]
         public List<PrivacySetting> Settings { get; set; }
 

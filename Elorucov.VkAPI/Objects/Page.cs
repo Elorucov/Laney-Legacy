@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 
 namespace Elorucov.VkAPI.Objects {
-    public class WikiPage {
+    public sealed class WikiPage {
         [JsonProperty("title")]
         public string Title { get; set; }
 

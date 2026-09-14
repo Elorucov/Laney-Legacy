@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class AudioRestrictionInfo {
+    public sealed class AudioRestrictionInfo {
 
         [JsonProperty("title")]
         public string Title { get; set; }

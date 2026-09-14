@@ -18,7 +18,7 @@ namespace Elorucov.Laney.Models {
         VKMessage, VKAction
     }
 
-    public class LMessage : BaseViewModel, IComparable {
+    public sealed class LMessage : BaseViewModel, IComparable {
         // private Message _fromAPI;
         private LMessageType _type;
         private int _id;
@@ -112,7 +112,7 @@ namespace Elorucov.Laney.Models {
                     SenderAvatar = g.Photo;
                 }
             }
-            if (string.IsNullOrEmpty(SenderName)) SenderName = "...";
+            if (String.IsNullOrEmpty(SenderName)) SenderName = "...";
 
             Id = msg.Id;
             ConversationMessageId = msg.ConversationMessageId;
@@ -141,7 +141,7 @@ namespace Elorucov.Laney.Models {
                 }
             }
 
-            HasOnlyEmojis = !string.IsNullOrEmpty(Text) && Functions.CheckEmoji(Text);
+            HasOnlyEmojis = !String.IsNullOrEmpty(Text) && Functions.CheckEmoji(Text);
 
             SelectedReactionId = msg.ReactionId;
             if (msg.Reactions != null && msg.Reactions.Count > 0) {
@@ -217,7 +217,8 @@ namespace Elorucov.Laney.Models {
                         case AttachmentType.Article:
                         case AttachmentType.VideoMessage:
                         case AttachmentType.MoneyRequest:
-                        case AttachmentType.MoneyTransfer: return Locale.Get($"atch_{type}").Capitalize();
+                        case AttachmentType.MoneyTransfer:
+                        case AttachmentType.ChannelMessage: return Locale.Get($"atch_{type}").Capitalize();
                         default: return $"{count} {Locale.GetDeclension(count, "attachment").ToLower()}";
                     }
                 } else {

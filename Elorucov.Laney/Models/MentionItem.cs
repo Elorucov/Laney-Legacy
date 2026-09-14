@@ -1,7 +1,7 @@
 ﻿using System;
 
 namespace Elorucov.Laney.Models {
-    public class MentionItem {
+    public sealed class MentionItem {
         public long Id { get; set; }
         public string Domain { get; private set; }
         public string Name { get; private set; }

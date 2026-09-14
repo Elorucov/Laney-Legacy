@@ -2,7 +2,7 @@
 using System;
 
 namespace Elorucov.VkAPI.Objects {
-    public class App {
+    public sealed class App {
 
         [JsonProperty("id")]
         public long Id { get; set; }
@@ -17,7 +17,7 @@ namespace Elorucov.VkAPI.Objects {
         public Uri Icon { get { return new Uri(IconUrl); } }
     }
 
-    public class MiniApp {
+    public sealed class MiniApp {
         [JsonProperty("title")]
         public string Title { get; set; }
 

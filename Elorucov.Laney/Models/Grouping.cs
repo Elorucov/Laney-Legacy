@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 
 namespace Elorucov.Laney.Models {
-    internal class Grouping<T> {
+    internal sealed class Grouping<T> {
         public char Icon { get; set; }
         public string Key { get; set; }
 

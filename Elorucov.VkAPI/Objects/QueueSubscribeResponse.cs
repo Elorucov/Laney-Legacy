@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class Queue {
+    public sealed class Queue {
         [JsonProperty("key")]
         public string Key { get; set; }
 
@@ -12,7 +12,7 @@ namespace Elorucov.VkAPI.Objects {
         public int Timestamp { get; set; }
     }
 
-    public class QueueSubscribeResponse {
+    public sealed class QueueSubscribeResponse {
         [JsonProperty("base_url")]
         public string BaseUrl { get; set; }
 
@@ -22,7 +22,7 @@ namespace Elorucov.VkAPI.Objects {
 
     // Base response from queue server
 
-    public class QueueResponse {
+    public sealed class QueueResponse {
         [JsonProperty("ts")]
         public string Timestamp { get; set; }
 
@@ -30,7 +30,7 @@ namespace Elorucov.VkAPI.Objects {
         public List<QueueEvent> Events { get; set; }
     }
 
-    public class QueueEvent {
+    public sealed class QueueEvent {
         [JsonProperty("entity_type")]
         public string EntityType { get; set; }
 
@@ -43,7 +43,7 @@ namespace Elorucov.VkAPI.Objects {
 
     // Response from queue server for "online"
 
-    public class OnlineQueueEvent {
+    public sealed class OnlineQueueEvent {
         [JsonProperty("user_id")]
         public long UserId { get; set; }
 

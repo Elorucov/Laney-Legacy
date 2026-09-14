@@ -33,7 +33,7 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
 
             try {
                 Duration.Text = Message.Duration >= 3600 ? Message.DurationTime.ToString("c") : Message.DurationTime.ToString(@"m\:ss");
-                TranscriptButton.Visibility = string.IsNullOrWhiteSpace(Message.Transcript) ? Visibility.Collapsed : Visibility.Visible;
+                TranscriptButton.Visibility = String.IsNullOrWhiteSpace(Message.Transcript) ? Visibility.Collapsed : Visibility.Visible;
 
                 string shapeRaw = "M216 108c0 59.647-48.353 108-108 108S0 167.647 0 108 48.353 0 108 0s108 48.353 108 108Z";
                 if (AppSession.VideoMessageShapes != null) {
@@ -86,7 +86,7 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
         }
 
         private void PlayVideo(object sender, RoutedEventArgs e) {
-            new System.Action(async () => { await VideoPlayerView.Show(0, Message); })();
+            new System.Action(async () => { await VideoPlayerView.Show(Message); })();
         }
     }
 }

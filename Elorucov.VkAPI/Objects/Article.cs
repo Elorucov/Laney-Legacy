@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 
 namespace Elorucov.VkAPI.Objects {
-    public class Article : AttachmentBase {
+    public sealed class Article : AttachmentBase {
         [JsonProperty("owner_name")]
         public string OwnerName { get; set; }
 

@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class MessagesHistoryResponse {
+    public sealed class MessagesHistoryResponse {
         [JsonProperty("items")]
         public List<Message> Items { get; set; }
 
@@ -26,7 +26,7 @@ namespace Elorucov.VkAPI.Objects {
 
     //
 
-    public class MessageSendResponse {
+    public sealed class MessageSendResponse {
         [JsonProperty("message_id")]
         public int MessageId { get; set; }
 
@@ -37,7 +37,7 @@ namespace Elorucov.VkAPI.Objects {
         public long PeerId { get; set; }
     }
 
-    public class MessageSendMultiResponse {
+    public sealed class MessageSendMultiResponse {
         [JsonProperty("message_id")]
         public int MessageId { get; set; }
 
@@ -48,14 +48,14 @@ namespace Elorucov.VkAPI.Objects {
         public long PeerId { get; set; }
     }
 
-    public class MarkAsImportantResponse {
+    public sealed class MarkAsImportantResponse {
         [JsonProperty("marked")]
         public List<MessageSendResponse> Marked { get; set; }
     }
 
     //
 
-    public class MessageReaction {
+    public sealed class MessageReaction {
         [JsonProperty("reaction_id")]
         public int ReactionId { get; set; }
 
@@ -66,7 +66,7 @@ namespace Elorucov.VkAPI.Objects {
         public List<long> UserIds { get; set; }
     }
 
-    public class GeoCoordinates {
+    public sealed class GeoCoordinates {
         [JsonProperty("latitude")]
         public double Latitude { get; set; }
 
@@ -74,7 +74,7 @@ namespace Elorucov.VkAPI.Objects {
         public double Longitude { get; set; }
     }
 
-    public class GeoPlace {
+    public sealed class GeoPlace {
         [JsonProperty("id")]
         public long Id { get; set; }
 
@@ -100,7 +100,7 @@ namespace Elorucov.VkAPI.Objects {
         public string City { get; set; }
     }
 
-    public class Geo {
+    public sealed class Geo {
         [JsonProperty("type")]
         public string Type { get; set; }
 
@@ -111,7 +111,7 @@ namespace Elorucov.VkAPI.Objects {
         public GeoPlace Place { get; set; }
     }
 
-    public class Action {
+    public sealed class Action {
         [JsonProperty("type")]
         public string Type { get; set; }
 
@@ -145,7 +145,7 @@ namespace Elorucov.VkAPI.Objects {
     }
 
 
-    public class MessageFormatDataItem {
+    public sealed class MessageFormatDataItem {
         [JsonProperty("offset")]
         public int Offset { get; set; }
 
@@ -162,7 +162,7 @@ namespace Elorucov.VkAPI.Objects {
         public bool IsInline { get; set; }
     }
 
-    public class MessageFormatData {
+    public sealed class MessageFormatData {
         [JsonProperty("version")]
         public int Version { get; set; }
 
@@ -170,7 +170,7 @@ namespace Elorucov.VkAPI.Objects {
         public List<MessageFormatDataItem> Items { get; set; }
     }
 
-    public class Message {
+    public sealed class Message {
         [JsonIgnore]
         public DateTime DateTime { get { return DateTimeOffset.FromUnixTimeSeconds(DateUnix).DateTime.ToLocalTime(); } }
 
@@ -360,7 +360,7 @@ namespace Elorucov.VkAPI.Objects {
         }
     }
 
-    public class SetChatPhotoResult {
+    public sealed class SetChatPhotoResult {
         [JsonProperty("message_id")]
         public int MessageId { get; set; }
     }

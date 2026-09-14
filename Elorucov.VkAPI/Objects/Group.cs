@@ -30,7 +30,7 @@ namespace Elorucov.VkAPI.Objects {
         Event
     }
 
-    public class GroupCoverImage {
+    public sealed class GroupCoverImage {
         [JsonProperty("url")]
         public string Url { get; set; }
 
@@ -44,7 +44,7 @@ namespace Elorucov.VkAPI.Objects {
         public int Height { get; set; }
     }
 
-    public class GroupCover {
+    public sealed class GroupCover {
         [JsonProperty("enabled")]
         public bool Enabled { get; set; }
 
@@ -52,7 +52,7 @@ namespace Elorucov.VkAPI.Objects {
         public List<GroupCoverImage> Images { get; set; }
     }
 
-    public class Donut {
+    public sealed class Donut {
         [JsonProperty("is_don")]
         public bool IsDon { get; set; }
     }
@@ -153,7 +153,7 @@ namespace Elorucov.VkAPI.Objects {
     }
 
     // Event object in messages attachments
-    public class Event {
+    public sealed class Event {
         [JsonProperty("id")]
         public long Id { get; set; }
 

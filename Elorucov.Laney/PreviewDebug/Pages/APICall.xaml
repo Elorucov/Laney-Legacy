@@ -75,11 +75,10 @@
             <TextBox x:Name="resp" IsReadOnly="True" Background="Transparent" TextWrapping="Wrap" BorderBrush="Transparent" BorderThickness="0" FontFamily="Lucida Console" FontSize="12" Text="Для использования метода &quot;execute&quot;, вы можете прописать код в текстовом поле, которое появляется при нажатии на кнопку &quot;Execute code&quot;"/>
         </Grid>
         <Grid Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="#3F7F7F7F">
-            <CheckBox x:Name="wtcb" Visibility="Collapsed" Margin="12" Content="As official client"/>
             <Button HorizontalAlignment="Right" Margin="12" Content="Execute code">
                 <Button.Flyout>
                     <Flyout>
-                        <TextBox x:Name="execode" MinHeight="296" Width="296" TextWrapping="Wrap" FontFamily="Lucida Console" FontSize="12" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"/>
+                        <TextBox x:Name="execode" MinHeight="296" Width="296" TextWrapping="Wrap" AcceptsReturn="True" FontFamily="Lucida Console" FontSize="12" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"/>
                     </Flyout>
                 </Button.Flyout>
             </Button>

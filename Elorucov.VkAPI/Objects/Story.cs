@@ -16,7 +16,7 @@ namespace Elorucov.VkAPI.Objects {
         Video
     }
 
-    public class StoryLink {
+    public sealed class StoryLink {
         [JsonProperty("text")]
         public string Text { get; set; }
 
@@ -27,7 +27,7 @@ namespace Elorucov.VkAPI.Objects {
         public Uri Uri { get { return new Uri(Url); } }
     }
 
-    public class ClickableSticker {
+    public sealed class ClickableSticker {
         [JsonProperty("id")]
         public long Id { get; set; }
 
@@ -77,7 +77,7 @@ namespace Elorucov.VkAPI.Objects {
         public List<Point> ClickableArea { get; set; }
     }
 
-    public class ClickableStickersInfo {
+    public sealed class ClickableStickersInfo {
         [JsonProperty("original_height")]
         public int OriginalHeight { get; set; }
 
@@ -88,7 +88,7 @@ namespace Elorucov.VkAPI.Objects {
         public List<ClickableSticker> ClickableStickers { get; set; }
     }
 
-    public class Story : AttachmentBase {
+    public sealed class Story : AttachmentBase {
         [JsonIgnore]
         public override string ObjectType { get { return "story"; } }
 

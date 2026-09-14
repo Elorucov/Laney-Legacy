@@ -2,12 +2,12 @@
 using System;
 
 namespace Elorucov.VkAPI.Objects {
-    public class AudioAlbumThumb {
+    public sealed class AudioAlbumThumb {
         [JsonProperty("photo_135")]
         public string Photo135 { get; set; }
     }
 
-    public class AudioAlbum {
+    public sealed class AudioAlbum {
         [JsonProperty("thumb")]
         public AudioAlbumThumb Thumb { get; set; }
     }

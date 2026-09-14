@@ -11,6 +11,9 @@
     mc:Ignorable="d" MaxWidth="540" CloseButtonVisibility="Visible" Padding="0" DropShadow="True">
 
     <ScrollViewer Margin="0,48,0,0">
-        <ctrls:PostUI x:Name="PostView" Margin="12,0,12,12"/>
+        <StackPanel>
+            <ctrls:PostUI x:Name="WallPostView" Margin="12,0,12,12" x:DeferLoadStrategy="Lazy"/>
+            <ctrls:ChannelMessageUI x:Name="ChannelPostView" Margin="12,0,12,12" x:DeferLoadStrategy="Lazy"/>
+        </StackPanel>
     </ScrollViewer>
 </elor:Modal>

@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 
 namespace Elorucov.VkAPI.Objects.Upload {
-    public class VideoUploadServer : VkUploadServer {
+    public sealed class VideoUploadServer : VkUploadServer {
         [JsonProperty("video_id")]
         public int VideoId { get; set; }
 

@@ -2,12 +2,12 @@
 using Newtonsoft.Json.Linq;
 
 namespace Elorucov.VkAPI.Objects {
-    public class Widget {
+    public sealed class Widget {
         [JsonProperty("item")]
         public WidgetItem Item { get; private set; }
     }
 
-    public class WidgetItem {
+    public sealed class WidgetItem {
         [JsonProperty("type")]
         public string Type { get; private set; }
 

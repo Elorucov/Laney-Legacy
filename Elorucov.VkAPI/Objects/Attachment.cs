@@ -119,7 +119,10 @@ namespace Elorucov.VkAPI.Objects {
         UGCSticker,
 
         [EnumMember(Value = "sticker_pack_preview")]
-        StickerPackPreview
+        StickerPackPreview,
+
+        [EnumMember(Value = "channel_message")]
+        ChannelMessage
     }
 
     public class AttachmentBase {
@@ -141,7 +144,7 @@ namespace Elorucov.VkAPI.Objects {
         }
     }
 
-    public class Attachment {
+    public sealed class Attachment {
         [JsonProperty("type")]
         public string TypeString { get; set; }
 
@@ -259,6 +262,9 @@ namespace Elorucov.VkAPI.Objects {
         [JsonProperty("money_transfer")]
         public MoneyTransfer MoneyTransfer { get; set; }
 
+        [JsonProperty("channel_message")]
+        public ChannelMessage ChannelMessage { get; set; }
+
         public static AttachmentType GetAttachmentEnum(string typeString) {
             switch (typeString) {
                 case "photo": return AttachmentType.Photo;
@@ -299,6 +305,7 @@ namespace Elorucov.VkAPI.Objects {
                 case "article": return AttachmentType.Article;
                 case "money_request": return AttachmentType.MoneyRequest;
                 case "money_transfer": return AttachmentType.MoneyTransfer;
+                case "channel_message": return AttachmentType.ChannelMessage;
                 default: return AttachmentType.Unknown;
             }
         }

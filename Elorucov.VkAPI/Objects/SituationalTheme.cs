@@ -2,7 +2,7 @@
 using System;
 
 namespace Elorucov.VkAPI.Objects {
-    public class SituationalTheme {
+    public sealed class SituationalTheme {
         [JsonProperty("link")]
         public string Link { get; set; }
 

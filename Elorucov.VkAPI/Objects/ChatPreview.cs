@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class ChatPreview {
+    public sealed class ChatPreview {
         [JsonProperty("admin_id")]
         public long AdminId { get; set; }
 
@@ -37,7 +37,7 @@ namespace Elorucov.VkAPI.Objects {
         public LinkButton Button { get; set; }
     }
 
-    public class ChatPreviewResponse {
+    public sealed class ChatPreviewResponse {
         [JsonProperty("preview")]
         public ChatPreview Preview { get; set; }
 

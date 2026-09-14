@@ -4,7 +4,7 @@ using Elorucov.VkAPI.Objects;
 using System;
 
 namespace Elorucov.Laney.Models {
-    public class FoundMessageItem {
+    public sealed class FoundMessageItem {
         public int Id { get; private set; }
         public long PeerId { get; private set; }
         public string PeerName { get; private set; }
@@ -17,7 +17,7 @@ namespace Elorucov.Laney.Models {
             LMessage msg = new LMessage(message);
             if (conversation.Peer.Type == PeerType.Chat) {
                 PeerName = conversation.ChatSettings.Title;
-                if (!string.IsNullOrEmpty(conversation.ChatSettings.Photo?.Medium)) PeerAvatar = new Uri(conversation.ChatSettings.Photo.Medium);
+                if (!String.IsNullOrEmpty(conversation.ChatSettings.Photo?.Medium)) PeerAvatar = new Uri(conversation.ChatSettings.Photo.Medium);
 
                 string sname;
                 if (message.FromId != AppParameters.UserID) {
@@ -32,7 +32,7 @@ namespace Elorucov.Laney.Models {
                 PeerName = String.Join(" ", new string[] { info.Item1, info.Item2 });
                 PeerAvatar = info.Item3;
 
-                string youSign = message.FromId == AppParameters.UserID ? $"{Locale.Get("you")}: " : string.Empty;
+                string youSign = message.FromId == AppParameters.UserID ? $"{Locale.Get("you")}: " : String.Empty;
                 Text = youSign + msg.ToString();
             }
 

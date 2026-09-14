@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 
 namespace Elorucov.VkAPI.Objects.Upload {
-    public class DocumentUploadResult {
+    public sealed class DocumentUploadResult {
         [JsonProperty("file")]
         public string File { get; set; }
 

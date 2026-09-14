@@ -198,6 +198,7 @@ namespace Elorucov.Laney.ViewModel {
                 } catch (Exception ex) {
                     sw1.Stop();
                     IsLoading = false;
+                    IsInSetupMode = false;
                     Placeholder = PlaceholderViewModel.GetForHandledError(ex, async () => await LoadMessagesAsync(firstCMID, lastCMID, messagesCount));
                     break;
                 }

@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 
 namespace Elorucov.VkAPI.Objects {
-    public class ConversationAttachment {
+    public sealed class ConversationAttachment {
         [JsonProperty("attachment")]
         public Attachment Attachment { get; set; }
 
@@ -12,7 +12,7 @@ namespace Elorucov.VkAPI.Objects {
         public long FromId { get; set; }
     }
 
-    public class ConversationAttachmentsResponse : VKList<ConversationAttachment> {
+    public sealed class ConversationAttachmentsResponse : VKList<ConversationAttachment> {
 
         [JsonProperty("cmid_next_from")]
         public string NextFrom { get; set; }

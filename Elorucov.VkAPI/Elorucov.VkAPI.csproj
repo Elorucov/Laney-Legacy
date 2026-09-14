@@ -148,6 +148,7 @@
     <Compile Include="Objects\BotTemplate.cs" />
     <Compile Include="Objects\Call.cs" />
     <Compile Include="Objects\CarouselElement.cs" />
+    <Compile Include="Objects\ChannelMessage.cs" />
     <Compile Include="Objects\ChatPreview.cs" />
     <Compile Include="Objects\CheckLinkResult.cs" />
     <Compile Include="Objects\Contact.cs" />
@@ -213,7 +214,7 @@
       <Version>6.2.14</Version>
     </PackageReference>
     <PackageReference Include="Newtonsoft.Json">
-      <Version>13.0.1</Version>
+      <Version>13.0.4</Version>
     </PackageReference>
   </ItemGroup>
   <ItemGroup>

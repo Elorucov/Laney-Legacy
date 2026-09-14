@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
 
-    public class VideoMessageShape {
+    public sealed class VideoMessageShape {
         [JsonProperty("id")]
         public int Id { get; set; }
 
@@ -11,7 +11,7 @@ namespace Elorucov.VkAPI.Objects {
         public string RawPath { get; set; }
     }
 
-    public class VideoMessageShapesResponse {
+    public sealed class VideoMessageShapesResponse {
         [JsonProperty("shape_orders")]
         public List<int> ShapeOrders { get; set; }
 

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class FolderCounters {
+    public sealed class FolderCounters {
         [JsonProperty("folder_id")]
         public int FolderId { get; set; }
 
@@ -13,7 +13,7 @@ namespace Elorucov.VkAPI.Objects {
         public int UnmutedCount { get; set; }
     }
 
-    public class Counters {
+    public sealed class Counters {
         [JsonProperty("messages")]
         public int Messages { get; set; }
 

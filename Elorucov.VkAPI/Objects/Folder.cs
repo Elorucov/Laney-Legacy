@@ -1,12 +1,12 @@
 ﻿using Newtonsoft.Json;
 
 namespace Elorucov.VkAPI.Objects {
-    public class FolderCreatedResponse {
+    public sealed class FolderCreatedResponse {
         [JsonProperty("folder_id")]
         public int FolderId { get; set; }
     }
 
-    public class Folder {
+    public sealed class Folder {
         [JsonProperty("id")]
         public int Id { get; set; }
 

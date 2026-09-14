@@ -17,7 +17,7 @@ using System.Threading.Tasks;
 using Windows.UI.Xaml;
 
 namespace Elorucov.Laney.Models {
-    public class ConversationsFolder : BaseViewModel {
+    public sealed class ConversationsFolder : BaseViewModel {
         const int ALL = 0;
         const int ARCHIVE = -1;
 
@@ -149,12 +149,12 @@ namespace Elorucov.Laney.Models {
 
         private void Conversations_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e) {
             if (e.OldItems != null) foreach (var conv in e.OldItems.Cast<ConversationViewModel>()) {
-                    conv.PropertyChanged -= Conv_PropertyChanged;
-                }
+                conv.PropertyChanged -= Conv_PropertyChanged;
+            }
 
             if (e.NewItems != null) foreach (var conv in e.NewItems.Cast<ConversationViewModel>()) {
-                    conv.PropertyChanged += Conv_PropertyChanged;
-                }
+                conv.PropertyChanged += Conv_PropertyChanged;
+            }
         }
 
         private void Conv_PropertyChanged(object sender, PropertyChangedEventArgs e) {

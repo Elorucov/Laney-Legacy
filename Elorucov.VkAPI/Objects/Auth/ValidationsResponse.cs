@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 
 namespace Elorucov.VkAPI.Objects.Auth {
-    public class ValidateLoginResponse {
+    public sealed class ValidateLoginResponse {
         [JsonProperty("result")]
         public string Result { get; private set; }
 
@@ -18,7 +18,7 @@ namespace Elorucov.VkAPI.Objects.Auth {
         public bool EmailRegAllowed { get; private set; }
     }
 
-    public class ValidatePhoneResponse {
+    public sealed class ValidatePhoneResponse {
         [JsonProperty("code_length")]
         public int CodeLength { get; private set; }
 
@@ -40,7 +40,7 @@ namespace Elorucov.VkAPI.Objects.Auth {
 
     //
 
-    public class ProfileLite {
+    public sealed class ProfileLite {
         [JsonProperty("first_name")]
         public string FirstName { get; private set; }
 
@@ -54,7 +54,7 @@ namespace Elorucov.VkAPI.Objects.Auth {
         public string Photo { get; private set; }
     }
 
-    public class ValidatePhoneConfirmResponse {
+    public sealed class ValidatePhoneConfirmResponse {
         [JsonProperty("sid")]
         public string SID { get; private set; }
 

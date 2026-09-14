@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 namespace Elorucov.VkAPI.Objects {
-    public class ReactedPeer {
+    public sealed class ReactedPeer {
         [JsonProperty("user_id")]
         public long UserId { get; set; }
 
@@ -10,7 +10,7 @@ namespace Elorucov.VkAPI.Objects {
         public int ReactionId { get; set; }
     }
 
-    public class GetReactedPeersResponse : VKList {
+    public sealed class GetReactedPeersResponse : VKList {
         [JsonProperty("cmid")]
         public int CMID { get; set; } // Нужет для execute.getReactedPeersMulti
 

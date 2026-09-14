@@ -14,7 +14,6 @@ using Windows.Foundation;
 using Windows.Graphics.Display;
 using Windows.System;
 using Windows.System.Profile;
-using Windows.UI.Popups;
 using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;

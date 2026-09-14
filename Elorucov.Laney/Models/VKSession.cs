@@ -2,7 +2,7 @@
 using System;
 
 namespace Elorucov.Laney.Models {
-    public class VKSession {
+    public sealed class VKSession {
         public long Id { get; private set; }
         public string Name { get; private set; }
         public string Avatar { get; private set; }

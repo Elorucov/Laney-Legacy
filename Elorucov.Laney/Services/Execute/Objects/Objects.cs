@@ -6,12 +6,12 @@ using System.Collections.Generic;
 using Action = Elorucov.VkAPI.Objects.Action;
 
 namespace Elorucov.Laney.Services.Execute.Objects {
-    public class UserOnlineInfoEx : UserOnlineInfo {
+    public sealed class UserOnlineInfoEx : UserOnlineInfo {
         [JsonProperty("app_name")]
         public string AppName { get; set; }
     }
 
-    public class MessagesHistoryResponseEx {
+    public sealed class MessagesHistoryResponseEx {
         [JsonProperty("conversation")]
         public Conversation Conversation { get; set; }
 
@@ -46,7 +46,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public UserOnlineInfoEx OnlineInfo { get; set; }
     }
 
-    public class ChatInfoEx {
+    public sealed class ChatInfoEx {
         [JsonProperty("chat_id")]
         public int ChatId { get; set; }
 
@@ -105,7 +105,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public bool DisableServiceMessages { get; set; }
     }
 
-    public class SpecialEvent {
+    public sealed class SpecialEvent {
         [JsonProperty("id")]
         public int Id { get; set; }
 
@@ -128,7 +128,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public bool NeedTooltip { get; set; }
     }
 
-    public class StartupInfo {
+    public sealed class StartupInfo {
         [JsonProperty("exchange_token")]
         public string ExchangeToken { get; set; }
 
@@ -175,7 +175,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public QueueSubscribeResponse QueueConfig { get; set; }
     }
 
-    public class RegisterDeviceResult {
+    public sealed class RegisterDeviceResult {
         [JsonProperty("unregistered")]
         public int Unregistered { get; set; }
 
@@ -183,7 +183,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public int Registered { get; set; }
     }
 
-    public class StickersFlyoutRecentItems {
+    public sealed class StickersFlyoutRecentItems {
         [JsonProperty("recent_stickers")]
         public List<Sticker> RecentStickers { get; set; }
 
@@ -194,7 +194,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public List<Document> Graffities { get; set; }
     }
 
-    public class UserEx : User {
+    public sealed class UserEx : User {
         [JsonProperty("friends_count")]
         public int FriendsCount { get; set; }
 
@@ -223,7 +223,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public Photo OriginalPhoto { get; set; }
     }
 
-    public class GroupEx : Group {
+    public sealed class GroupEx : Group {
         [JsonProperty("messages_count")]
         public int MessagesCount { get; set; }
 
@@ -237,7 +237,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public int LastCMID { get; set; }
     }
 
-    public class AddChatUserResponse {
+    public sealed class AddChatUserResponse {
         [JsonProperty("success")]
         public List<string> Success { get; set; }
 
@@ -245,7 +245,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public List<string> Failed { get; set; }
     }
 
-    public class AddVoteResponse {
+    public sealed class AddVoteResponse {
         [JsonProperty("success")]
         public bool Success { get; set; }
 
@@ -253,7 +253,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public Poll Poll { get; set; }
     }
 
-    public class AlbumLite {
+    public sealed class AlbumLite {
         [JsonProperty("id")]
         public long Id { get; set; }
 
@@ -270,7 +270,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public Uri ThumbUri => Uri.IsWellFormedUriString(Thumb, UriKind.Absolute) ? new Uri(Thumb) : null;
     }
 
-    public class ConvsAndCountersResponse {
+    public sealed class ConvsAndCountersResponse {
         [JsonProperty("folders")]
         public VKList<Folder> Folders { get; set; }
 
@@ -287,7 +287,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public VideoMessageShapesResponse VideoMessageShapes { get; set; }
     }
 
-    public class UGCStickerPacksResponse {
+    public sealed class UGCStickerPacksResponse {
         [JsonProperty("items")]
         public List<UGCStickerPack> Items { get; set; }
 
@@ -298,7 +298,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public bool IsKeyboardHidden { get; set; }
     }
 
-    public class CheckChatRightsResponse {
+    public sealed class CheckChatRightsResponse {
         [JsonProperty("writing_disabled")]
         public WritingDisabledInfo WritingDisabled { get; set; }
 
@@ -312,7 +312,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public ChatPermissions Permissions { get; set; }
     }
 
-    public class FeedSourcesResponse {
+    public sealed class FeedSourcesResponse {
         [JsonProperty("lists")]
         public List<FeedList> Lists { get; private set; }
 
@@ -335,7 +335,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public bool HasMoreAdminedGroups { get; private set; }
     }
 
-    public class UsersAndGroupsList {
+    public sealed class UsersAndGroupsList {
         [JsonProperty("users")]
         public List<User> Users { get; private set; }
 
@@ -343,7 +343,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public List<Group> Groups { get; private set; }
     }
 
-    public class StatsPrepareResponse {
+    public sealed class StatsPrepareResponse {
         [JsonProperty("name")]
         public string Name { get; set; }
 
@@ -369,7 +369,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public List<ReactionAsset> ReactionsAssets { get; set; }
     }
 
-    public class StatsRangeResponse {
+    public sealed class StatsRangeResponse {
         [JsonProperty("messages_count")]
         public int MessagesCount { get; set; }
 
@@ -380,7 +380,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public int LastCMID { get; set; }
     }
 
-    public class AudiosAndPlaylistsResponse {
+    public sealed class AudiosAndPlaylistsResponse {
         [JsonProperty("playlists")]
         public VKList<AudioPlaylist> Playlists { get; private set; }
 
@@ -389,7 +389,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
     }
 
     #region Need for message stats
-    public class VKListLite<T> {
+    public sealed class VKListLite<T> {
         [JsonProperty("count")]
         public int Count { get; set; }
 
@@ -406,7 +406,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public List<GroupLite> Groups { get; set; }
     }
 
-    public class MessageLite {
+    public sealed class MessageLite {
         [JsonIgnore]
         public DateTime DateTime { get { return DateTimeOffset.FromUnixTimeSeconds(DateUnix).DateTime.ToLocalTime(); } }
 
@@ -467,7 +467,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public int TTL { get; set; } // returned only in casper-chats, lol.
     }
 
-    public class AttachmentLite {
+    public sealed class AttachmentLite {
         [JsonProperty("type")]
         public string TypeString { get; set; }
 
@@ -490,7 +490,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         public Call Call { get; set; }
     }
 
-    public class UserLite {
+    public sealed class UserLite {
         [JsonProperty("id")]
         public long Id { get; set; }
 
@@ -519,7 +519,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         }
     }
 
-    public class GroupLite {
+    public sealed class GroupLite {
         [JsonProperty("id")]
         public long Id { get; set; }
 

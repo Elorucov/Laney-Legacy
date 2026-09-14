@@ -3,7 +3,6 @@ using Elorucov.Laney.Services.Execute.Objects;
 using Elorucov.VkAPI;
 using Elorucov.VkAPI.Helpers;
 using Elorucov.VkAPI.Objects;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -11,7 +10,7 @@ using Windows.Storage;
 using Windows.System.Profile;
 
 namespace Elorucov.Laney.Services.Execute {
-    public class Execute {
+    public static class Execute {
         private static async Task<string> GetCodeAsync(string fileName) {
             StorageFile file = await StorageFile.GetFileFromApplicationUriAsync(new Uri($"ms-appx:///Assets/Execute/{fileName}.js"));
             string text = await FileIO.ReadTextAsync(file);
