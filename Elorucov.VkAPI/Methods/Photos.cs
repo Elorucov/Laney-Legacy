@@ -57,7 +57,11 @@ namespace Elorucov.VkAPI.Methods {
         }
 
         public static async Task<object> GetMessagesUploadServer() {
-            var res = await API.SendRequestAsync("photos.getMessagesUploadServer", new Dictionary<string, string>());
+            var reqs = new Dictionary<string, string> {
+                { "upload_v2", "1" }
+            };
+
+            var res = await API.SendRequestAsync("photos.getMessagesUploadServer", reqs);
             return VKResponseHelper.ParseResponse<PhotoUploadServer>(res);
         }
 
@@ -71,29 +75,29 @@ namespace Elorucov.VkAPI.Methods {
         }
 
         public static async Task<object> GetWallUploadServer(long groupId = 0) {
-            var reqs = new Dictionary<string, string>();
+            var reqs = new Dictionary<string, string> {
+                { "upload_v2", "1" }
+            };
             if (groupId > 0) reqs.Add("group_id", groupId.ToString());
 
             var res = await API.SendRequestAsync("photos.getWallUploadServer", reqs);
             return VKResponseHelper.ParseResponse<PhotoUploadServer>(res);
         }
 
-        public static async Task<object> SaveMessagesPhoto(string photo, string server, string hash) {
+        public static async Task<object> SaveMessagesPhoto(string photo) {
             var reqs = new Dictionary<string, string> {
                 { "photo", photo },
-                { "server", server },
-                { "hash", hash }
+                { "upload_v2", "1" }
             };
 
             var res = await API.SendRequestAsync("photos.saveMessagesPhoto", reqs);
             return VKResponseHelper.ParseResponse<List<PhotoSaveResult>>(res);
         }
 
-        public static async Task<object> SaveWallPhoto(string photo, string server, string hash, long wallOwnerId = 0) {
+        public static async Task<object> SaveWallPhoto(string photo, long wallOwnerId = 0) {
             var reqs = new Dictionary<string, string> {
                 { "photo", photo },
-                { "server", server },
-                { "hash", hash }
+                { "upload_v2", "1" }
             };
             if (wallOwnerId > 0) reqs.Add("user_id", wallOwnerId.ToString());
             if (wallOwnerId < 0) reqs.Add("group_id", (-wallOwnerId).ToString());

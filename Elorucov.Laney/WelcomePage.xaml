@@ -38,7 +38,7 @@
 
         <StackPanel x:Name="NoSessionsView" Grid.Row="1" x:DeferLoadStrategy="Lazy">
             <TextBlock VerticalAlignment="Center" Margin="0,6" HorizontalAlignment="Center" TextAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" x:Uid="wlc"/>
-            <Button x:Name="MainAuthBtn" Style="{StaticResource AccentButtonStyle}" Margin="0,6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="Login">
+            <Button x:Name="MainAuthBtn" Visibility="Collapsed" Style="{StaticResource AccentButtonStyle}" Margin="0,6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="Login">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -87,7 +87,7 @@
                 </ListView.ItemTemplate>
             </ListView>
             <StackPanel x:Name="NewSessionButtons">
-                <Button Margin="0,12,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="Login">
+                <Button Margin="0,12,0,0" Visibility="Collapsed" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="Login">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>

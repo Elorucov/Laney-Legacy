@@ -405,12 +405,26 @@ namespace Elorucov.Laney.Pages {
             await image.SetUriSourceAsync(Story.Video.FirstFrameForStory.Uri);
 
             // Setup VideoStory
-            VideoFiles files = Story.Video.Files;
-            string url = files.MP4p240;
-            if (!string.IsNullOrEmpty(files.MP4p360)) url = files.MP4p360;
-            if (!string.IsNullOrEmpty(files.MP4p480)) url = files.MP4p480;
-            if (!string.IsNullOrEmpty(files.MP4p720)) url = files.MP4p720;
-            if (!string.IsNullOrEmpty(files.MP4p1080)) url = files.MP4p1080;
+            var files = Story.Video.Files;
+            string url = string.Empty;
+            bool success = files.TryGetValue("hls_ondemand", out url);
+            if (!success) success = files.TryGetValue("mp4_1080", out url);
+            if (!success) success = files.TryGetValue("mp4_720", out url);
+            if (!success) success = files.TryGetValue("mp4_480", out url);
+            if (!success) success = files.TryGetValue("mp4_360", out url);
+            if (!success) success = files.TryGetValue("mp4_240", out url);
+            if (!success) success = files.TryGetValue("mp4_144", out url);
+
+            if (string.IsNullOrEmpty(url)) {
+                await new ContentDialog {
+                    Title = Locale.Get("global_error"),
+                    Content = "VK returns no links to video files!",
+                    PrimaryButtonText = "OK"
+                }.ShowAsync();
+
+                await Close();
+                return;
+            }
 
             Player = new MediaPlayer();
 

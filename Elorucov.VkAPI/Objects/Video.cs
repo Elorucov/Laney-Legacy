@@ -1,38 +1,10 @@
-﻿using Newtonsoft.Json;
+﻿using Elorucov.VkAPI.Helpers;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using Windows.Foundation;
 
 namespace Elorucov.VkAPI.Objects {
-    public sealed class VideoFiles {
-        [JsonProperty("external")]
-        public string External { get; set; }
-
-        [JsonProperty("hls")]
-        public string HLS { get; set; }
-
-        [JsonProperty("hls_ondemand")]
-        public string HLSOndemand { get; set; }
-
-        [JsonProperty("mp4_144")]
-        public string MP4p144 { get; set; }
-
-        [JsonProperty("mp4_240")]
-        public string MP4p240 { get; set; }
-
-        [JsonProperty("mp4_360")]
-        public string MP4p360 { get; set; }
-
-        [JsonProperty("mp4_480")]
-        public string MP4p480 { get; set; }
-
-        [JsonProperty("mp4_720")]
-        public string MP4p720 { get; set; }
-
-        [JsonProperty("mp4_1080")]
-        public string MP4p1080 { get; set; }
-    }
-
     public class VideoRestrictionButton {
         [JsonProperty("title")]
         public string Title { get; set; }
@@ -108,7 +80,8 @@ namespace Elorucov.VkAPI.Objects {
         public DateTime AddingDate { get { return DateTimeOffset.FromUnixTimeSeconds(AddingDateUnix).DateTime.ToLocalTime(); } }
 
         [JsonProperty("files")]
-        public VideoFiles Files { get; set; }
+        [JsonConverter(typeof(DictionaryOrEmptyArrayConverter))]
+        public Dictionary<string, string> Files { get; set; }
 
         [JsonProperty("player")]
         public string Player { get; set; }

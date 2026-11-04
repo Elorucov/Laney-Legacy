@@ -5,6 +5,7 @@ using Elorucov.Laney.Services;
 using Elorucov.Laney.Services.Common;
 using Elorucov.Laney.Services.Logger;
 using Elorucov.Laney.Services.UI;
+using Elorucov.VkAPI;
 using Elorucov.VkAPI.Methods;
 using Elorucov.VkAPI.Objects;
 using Microsoft.UI.Xaml.Controls;
@@ -162,7 +163,7 @@ namespace Elorucov.Laney {
         byte num2 = 0;
         private void OnEClicked(object sender, RoutedEventArgs e) {
             num2++;
-            if (num2 >= 5) OpenLoginByTokenDialogAsync();
+            if (num2 >= 5) new System.Action(async () => await OpenLoginByTokenDialogAsync())();
         }
 
         private async Task OpenLoginByTokenDialogAsync() {
@@ -209,6 +210,8 @@ namespace Elorucov.Laney {
         private async Task<bool> CheckTokenAsync(string token, TextBlock err) {
             try {
                 err.Text = "Checking access to messages API...";
+                API.Initialize(token, Locale.Get("lang"), ApplicationInfo.UserAgent, AppParameters.ApplicationID, AppParameters.ApplicationSecret, AppParameters.VkApiDomain);
+
                 object response = await Messages.GetFolders();
                 if (response is VKList<Folder>) {
                     err.Text = "Getting user's ID...";

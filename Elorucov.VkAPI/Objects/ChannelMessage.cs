@@ -31,6 +31,9 @@ namespace Elorucov.VkAPI.Objects {
 
         [JsonProperty("counters")]
         public ChannelMessageCounters Counters { get; set; }
+
+        [JsonProperty("is_deleted")]
+        public bool IsDeleted { get; set; }
     }
 
     public sealed class ChannelMessage {

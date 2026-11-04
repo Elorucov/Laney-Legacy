@@ -280,26 +280,26 @@ namespace Elorucov.Laney.ViewModel.Controls {
                 switch (uploadFileType) {
                     case OutboundAttachmentUploadFileType.PhotoForWall:
                     case OutboundAttachmentUploadFileType.PhotoForMessage:
-                        var srp = uploadFileType == OutboundAttachmentUploadFileType.PhotoForWall ? await Photos.GetWallUploadServer(gid) : await Photos.GetMessagesUploadServer();
+                        bool forWall = uploadFileType == OutboundAttachmentUploadFileType.PhotoForWall;
+                        var srp = forWall ? await Photos.GetWallUploadServer(gid) : await Photos.GetMessagesUploadServer();
                         if (srp is PhotoUploadServer pus) {
-                            uploader = APIHelper.GetUploadMethod("photo", pus.Uri, file);
+                            uploader = APIHelper.GetUploadMethod("file1", pus.Uri, file);
                             uploader.UploadFailed += Uploader_UploadFailed;
                             uploader.ProgressChanged += Uploader_ProgressChanged;
                             var pr = await uploader.UploadAsync();
                             if (pr == null) throw new ArgumentNullException("Upload error, no response!");
                             UploadProgress = 100;
-                            PhotoUploadResult pur = JsonConvert.DeserializeObject<PhotoUploadResult>(pr);
-                            if (string.IsNullOrEmpty(pur.Photo)) throw new Exception($"{pur.Error}: {pur.ErrorDescription}");
-                            var presult = uploadFileType == OutboundAttachmentUploadFileType.PhotoForWall ? await Photos.SaveWallPhoto(pur.Photo, pur.Server, pur.Hash, peerId) : await Photos.SaveMessagesPhoto(pur.Photo, pur.Server, pur.Hash);
+                            var presult = forWall ? await Photos.SaveWallPhoto(pr, peerId) : await Photos.SaveMessagesPhoto(pr);
                             if (presult is List<PhotoSaveResult> lpsr) {
                                 PhotoSaveResult psr = lpsr.FirstOrDefault();
                                 SetUp(new Photo { Id = psr.Id, OwnerId = psr.OwnerId, AccessKey = psr.AccessKey, Sizes = psr.Sizes });
                                 _uploadStatusTimer?.Stop();
                             } else {
-                                throw new ArgumentException("photos.save response is incorrect!");
+                                string method = forWall ? "photos.saveWallPhoto" : "photos.saveMessagePhoto";
+                                throw new ArgumentException($"{method} response is incorrect!");
                             }
                         } else {
-                            string method = uploadFileType == OutboundAttachmentUploadFileType.PhotoForWall ? "photos.getWallUploadServer" : "photos.getMessagesUploadServer";
+                            string method = forWall ? "photos.getWallUploadServer" : "photos.getMessagesUploadServer";
                             throw new Exception($"{method} response is incorrect!");
                         }
                         break;

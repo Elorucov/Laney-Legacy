@@ -1178,7 +1178,7 @@
       <Version>13.0.4</Version>
     </PackageReference>
     <PackageReference Include="QRCoder">
-      <Version>1.8.0</Version>
+      <Version>1.8.1</Version>
     </PackageReference>
     <PackageReference Include="QueryString.NET">
       <Version>1.0.0</Version>

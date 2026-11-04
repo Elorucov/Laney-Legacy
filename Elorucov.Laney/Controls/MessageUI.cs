@@ -369,7 +369,7 @@ namespace Elorucov.Laney.Controls {
                     bubbleWidth - 8, new Thickness(4),
                     bubbleWidth - smargin, new Thickness(smargin / 2),
                     BubbleFixedWidth - 16, new Thickness(8),
-                    BubbleFixedWidth - 8, new Thickness(4),
+                    BubbleFixedWidth - 4, new Thickness(2),
                     msg.Geo, true, msg.SenderName, true);
 
             // Forwarded messages 
@@ -722,6 +722,7 @@ namespace Elorucov.Laney.Controls {
                     pc.CornerRadius = new CornerRadius(14);
                 }
                 if (el is Border map && map.Name == MessageUIConstants.LocationControlName) {
+                    map.Margin = new Thickness(map.Margin.Left, map.Margin.Top, map.Margin.Right, isLast ? 2 : 6);
                     map.CornerRadius = new CornerRadius(isFirst ? 14 : 4, isFirst ? 14 : 4, isLast ? 14 : 4, isLast ? 14 : 4);
                 }
                 if (el is DefaultAttachmentControl uc) {

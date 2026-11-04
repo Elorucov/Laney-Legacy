@@ -26,6 +26,7 @@ using Windows.UI.Xaml.Controls.Primitives;
 namespace Elorucov.Laney.ViewModel {
     public sealed class ConversationAttachmentsTabViewModel : ItemsViewModel<ConversationAttachment> {
         public bool End { get; set; } = false;
+        public string NextFrom { get; set; }
     }
 
     public sealed class ChatMembersTabViewModel : ItemsViewModel<ChatMemberEntity> {
@@ -1195,13 +1196,14 @@ namespace Elorucov.Laney.ViewModel {
             ivm.Placeholder = null;
             ivm.IsLoading = true;
 
-            object response = await Messages.GetHistoryAttachments(Id, type, _lastCmid, ivm.Items.Count, 60);
+            object response = await Messages.GetHistoryAttachments(Id, type, ivm.NextFrom, 60);
             if (response is ConversationAttachmentsResponse resp) {
                 AppSession.AddUsersToCache(resp.Profiles);
                 AppSession.AddGroupsToCache(resp.Groups);
                 foreach (var item in resp.Items) {
                     ivm.Items.Add(item);
                 }
+                ivm.NextFrom = resp.NextFrom;
                 if (resp.Items.Count < 60) ivm.End = true;
 
                 if (ivm.Items.Count == 0) {

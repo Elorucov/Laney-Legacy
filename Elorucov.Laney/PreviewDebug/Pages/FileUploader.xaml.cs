@@ -27,7 +27,7 @@ namespace Elorucov.Laney.PreviewDebug.Pages {
         int t = 0;
         IFileUploader vkfu;
 
-        PhotoUploadResult pur;
+        string pur;
         VideoUploadResult vur;
         DocumentUploadResult dur;
         string audioMsgUploadResult;
@@ -161,8 +161,8 @@ namespace Elorucov.Laney.PreviewDebug.Pages {
                 string resp = await vkfu.UploadAsync();
                 if (resp != null) {
                     UploadError err = JsonConvert.DeserializeObject<UploadError>(resp);
-                    pur = JsonConvert.DeserializeObject<PhotoUploadResult>(resp);
-                    res.Text = $"Success!\n\nServer: {pur.Server}\nPhoto:\n{pur.Photo}\n\nHash: {pur.Hash}\n\nAnd now press \"Save\" button.";
+                    pur = resp;
+                    res.Text = $"Success!\n\n{pur}\n\nAnd now press \"Save\" button.";
                 }
                 vkfu = null;
             }
@@ -267,7 +267,7 @@ namespace Elorucov.Laney.PreviewDebug.Pages {
         private void Save(object sender, RoutedEventArgs e) {
             new System.Action(async () => {
                 if (pur != null) {
-                    object r = await Photos.SaveMessagesPhoto(pur.Photo, pur.Server.ToString(), pur.Hash);
+                    object r = await Photos.SaveMessagesPhoto(pur);
                     if (r is List<PhotoSaveResult>) {
                         var rs = (r as List<PhotoSaveResult>)[0];
                         res.Text = $"Success!\n\nId: {rs.Id}\nAlbum id: {rs.AlbumId}\nPhoto id: {rs.PhotoId}\nOwner id: {rs.OwnerId}\nAccessKey: {rs.AccessKey}\n\nAttach: photo{rs.OwnerId}_{rs.Id}_{rs.AccessKey}";

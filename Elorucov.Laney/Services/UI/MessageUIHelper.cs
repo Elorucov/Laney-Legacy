@@ -22,14 +22,11 @@ using Windows.UI.Xaml.Media.Imaging;
 
 namespace Elorucov.Laney.Services.UI {
     public class MessageUIHelper {
-        const string SenderNameCC = "SenderName";
-        const string ReplyMessageButton = "ReplyMessage";
         const string MsgTextBlockControlName = "Text";
         const string StickerOrGraffitiControlName = "StickerOrGraffiti";
         const string GiftControlName = "Gift";
         const string PhotosContainerControlName = "Container";
         const string LocationControlName = "Location";
-        const string ForwardedMessageControlName = "ForwardedMessage";
         const string WallPostControlName = "Wallpost";
         const string WallReplyControlName = "Wallreply";
         const string ChannelMessageControlName = "ChannelMessage";
@@ -314,8 +311,9 @@ namespace Elorucov.Laney.Services.UI {
                 sp.Children.Add(new Border {
                     HorizontalAlignment = HorizontalAlignment.Left,
                     Width = geoControlWidth,
+                    Height = 240,
                     Margin = geoControlMargin,
-                    CornerRadius = new CornerRadius(8),
+                    CornerRadius = new CornerRadius(12),
                     Child = BuildGeoControl(geo),
                     Name = LocationControlName
                 });
@@ -360,10 +358,12 @@ namespace Elorucov.Laney.Services.UI {
                     Description = content,
                     Name = ChannelMessageControlName,
                 };
-                dac.Click += (a, b) => {
-                    WallPostModal wpm = new WallPostModal(cmsg);
-                    wpm.Show();
-                };
+                if (cmsg.Payload != null && !cmsg.Payload.IsDeleted) {
+                    dac.Click += (a, b) => {
+                        WallPostModal wpm = new WallPostModal(cmsg);
+                        wpm.Show();
+                    };
+                }
                 sp.Children.Add(dac);
             }
 
@@ -879,48 +879,14 @@ namespace Elorucov.Laney.Services.UI {
         }
 
         private static FrameworkElement BuildGeoControl(Geo geo) {
-            try {
-                MapControl m = new MapControl();
-                Geopoint g = new Geopoint(new BasicGeoposition { Latitude = geo.Coordinates.Latitude, Longitude = geo.Coordinates.Longitude });
-                m.ActualCamera.Location = g;
-                m.ActualCamera.Pitch = 0;
-                m.ActualCamera.Heading = 0;
-                m.Center = g;
-                m.MapServiceToken = "UiW7WOb2oHEe9yQSEVpg~53Z_RFeFeK1NCE1sIE_-Kw~Apg8QKsKCmrLWTa6BttNQVkUvaDQJjwCmgv8814SFKD2SmHWNIOJEUKpp8MDO-GP";
-                m.PanInteractionMode = MapPanInteractionMode.Disabled;
-                m.RotateInteractionMode = MapInteractionMode.Disabled;
-                m.TiltInteractionMode = MapInteractionMode.Disabled;
-                m.ZoomInteractionMode = MapInteractionMode.Disabled;
-                m.Height = 200;
-                m.ZoomLevel = 15;
+            string lati = geo.Coordinates.Latitude.ToString().Replace(',', '.');
+            string lon = geo.Coordinates.Longitude.ToString().Replace(',', '.');
 
-                return m;
-            } catch (Exception) { // В урезанных и г-сборках винды из-за отсутсвия служб, связанных с location, MapControl крашит приложение.
-                return new Border() {
-                    Background = new SolidColorBrush(Windows.UI.Color.FromArgb(64, 128, 128, 128)),
-                    Child = new TextBlock {
-                        VerticalAlignment = VerticalAlignment.Center,
-                        TextAlignment = TextAlignment.Center,
-                        Text = "Failed to initialize MapControl!"
-                    }
-                };
-            }
+            BitmapImage bimg = new BitmapImage {
+                UriSource = new Uri($"https://static-maps.yandex.ru/1.x/?ll={lon},{lati}&size=360,240&z=16&lang=ru_RU&l=pmap")
+            };
 
-            //string lati = geo.Coordinates.Latitude.ToString().Replace(',', '.');
-            //string lon = geo.Coordinates.Longitude.ToString().Replace(',', '.');
-
-            //BitmapImage bimg = new BitmapImage();
-            //bimg.UriSource = new Uri($"https://static-maps.yandex.ru/1.x/?ll={lon},{lati}&size=360,180&z=16&lang=ru_RU&l=pmap");
-
-            //Border m = new Border();
-            //m.MaxWidth = 480;
-            //m.Height = 240;
-            //m.Background = new SolidColorBrush(Color.FromArgb(128, 128, 128, 128));
-            //m.Child = new Image() { Source = bimg, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center };
-
-            //gr.Children.Add(m);
-            //Grid.SetColumn(m, 0);
-            //return gr;
+            return new Image() { Source = bimg, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center };
         }
 
         private static void AddCallInfoControl(StackPanel sp, Call call) {

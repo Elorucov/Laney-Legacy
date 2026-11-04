@@ -113,6 +113,7 @@
     </Compile>
     <Compile Include="DirectAuth.cs" />
     <Compile Include="Helpers\VKResponseHelper.cs" />
+    <Compile Include="Helpers\VKSkillIssueWorkarounds.cs" />
     <Compile Include="Methods\Account.cs" />
     <Compile Include="Methods\Apps.cs" />
     <Compile Include="Methods\Audios.cs" />

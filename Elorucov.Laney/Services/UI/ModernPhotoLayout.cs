@@ -1,4 +1,5 @@
-﻿using Elorucov.VkAPI.Objects;
+﻿using Elorucov.Laney.Services.Logger;
+using Elorucov.VkAPI.Objects;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +13,20 @@ namespace Elorucov.Laney.Services.UI {
             Size[] layoutItems = new Size[previews.Count];
             int i = 0;
             foreach (IPreview preview in previews) {
-                (double width, double height) = ResizeToMatchMinDimensions(preview.PreviewImageSize, 64);
+                Size size = new Size(256, 256); // 256 is fallback
+
+                if (preview.PreviewImageSize.Height == 0) {
+                    Log.Warn($"There are a photo with zero-height!");
+
+                    // Getting size from previous photo
+                    if (i > 0) {
+                        size = layoutItems[i - 1];
+                    }
+                } else {
+                    size = preview.PreviewImageSize;
+                }
+
+                (double width, double height) = ResizeToMatchMinDimensions(size, 64);
                 layoutItems[i] = new Size(width, height);
                 i++;
             }

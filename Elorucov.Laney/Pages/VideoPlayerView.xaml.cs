@@ -102,20 +102,21 @@ namespace Elorucov.Laney.Pages {
                 return;
             }
             bool needWebView = true;
-            if (String.IsNullOrEmpty(Video.Platform) || Video.Live == 0 || Video.Upcoming == 0) {
+            if (string.IsNullOrEmpty(Video.Platform) || Video.Live == 0 || Video.Upcoming == 0) {
                 if (Video.Files != null) {
-                    Uri videoUri = null;
+                    var files = Video.Files;
+                    string url = string.Empty;
 
-                    if (!String.IsNullOrEmpty(Video.Files.MP4p144)) videoUri = new Uri(Video.Files.MP4p144);
-                    if (!String.IsNullOrEmpty(Video.Files.MP4p240)) videoUri = new Uri(Video.Files.MP4p240);
-                    if (!String.IsNullOrEmpty(Video.Files.MP4p360)) videoUri = new Uri(Video.Files.MP4p360);
-                    if (!String.IsNullOrEmpty(Video.Files.MP4p480)) videoUri = new Uri(Video.Files.MP4p480);
-                    if (!String.IsNullOrEmpty(Video.Files.MP4p720)) videoUri = new Uri(Video.Files.MP4p720);
-                    if (!String.IsNullOrEmpty(Video.Files.MP4p1080)) videoUri = new Uri(Video.Files.MP4p1080);
-                    if (!String.IsNullOrEmpty(Video.Files.HLS)) videoUri = new Uri(Video.Files.HLS);
-                    if (!String.IsNullOrEmpty(Video.Files.HLSOndemand)) videoUri = new Uri(Video.Files.HLSOndemand);
+                    bool success = files.TryGetValue("hls_ondemand", out url);
+                    if (!success) success = files.TryGetValue("mp4_1080", out url);
+                    if (!success) success = files.TryGetValue("mp4_720", out url);
+                    if (!success) success = files.TryGetValue("mp4_480", out url);
+                    if (!success) success = files.TryGetValue("mp4_360", out url);
+                    if (!success) success = files.TryGetValue("mp4_240", out url);
+                    if (!success) success = files.TryGetValue("mp4_144", out url);
 
-                    if (videoUri != null) {
+                    if (!string.IsNullOrEmpty(url)) {
+                        Uri videoUri = new Uri(url);
                         needWebView = false;
                         LoadingPanel.Visibility = Visibility.Collapsed;
                         VKVideo.Visibility = Visibility.Visible;
@@ -123,7 +124,7 @@ namespace Elorucov.Laney.Pages {
                     }
                 }
             }
-            if (!String.IsNullOrEmpty(Video.Platform) || needWebView) {
+            if (!string.IsNullOrEmpty(Video.Platform) || needWebView) {
                 Web.DOMContentLoaded += Web_DOMContentLoaded;
                 Web.NavigationFailed += Web_NavigationFailed1;
                 Web.Navigate(Video.PlayerUri);
@@ -135,7 +136,7 @@ namespace Elorucov.Laney.Pages {
             Web.Visibility = Visibility.Collapsed;
             Log.Error($"Error in video player: {error}");
             ErrorInfo.Text = error;
-            ProgressText.Text = String.Empty;
+            ProgressText.Text = string.Empty;
         }
 
         #region Video from other platform (WebView)

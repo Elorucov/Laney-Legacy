@@ -90,7 +90,7 @@ namespace Elorucov.Laney.Controls {
             }
 
             // Counters
-            if (post.Payload?.Counters.Reactions == null && post.Payload?.Counters.Comments == null && post.Payload?.Counters.Views == null) return;
+            if (post.Payload?.Counters?.Reactions == null && post.Payload?.Counters?.Comments == null && post.Payload?.Counters?.Views == null) return;
 
             FindName(nameof(PostCounters));
 
