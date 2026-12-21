@@ -109,7 +109,7 @@
         </StackPanel>
         <local:BotKeyboardControl x:Name="botKeyboard" Grid.Row="5" Grid.ColumnSpan="3" MaxHeight="192" Padding="6,0,6,6" Visibility="{Binding IsChecked, ElementName=bkbdBtn}" Keyboard="{Binding Keyboard}" ButtonClicked="BotButtonClicked"/>
 
-        <muxc:ProgressBar Grid.ColumnSpan="5" Grid.Row="3" VerticalAlignment="Top" Background="Transparent" IsIndeterminate="{Binding IsProgressIndeterminate}" Foreground="{ThemeResource SystemControlBackgroundAccentBrush}"/>
+        <muxc:ProgressBar Grid.ColumnSpan="5" Grid.Row="3" VerticalAlignment="Top" Background="Transparent" IsIndeterminate="{Binding IsProgressIndeterminate}" Foreground="{ThemeResource AlternativeAccentBrush}"/>
         <local:AudioRecorderControl x:Name="audioRec" Grid.RowSpan="4" Grid.ColumnSpan="5" DoneButtonClicked="AttachAudioMessage" SendRecordingActivityRequested="AudioRec_SendRecordingActivityRequested"/>
     </Grid>
 </UserControl>
