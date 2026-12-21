@@ -11,11 +11,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Windows.Devices.Geolocation;
+using Windows.Foundation;
+using Windows.Graphics.Display;
 using Windows.System;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
-using Windows.UI.Xaml.Controls.Maps;
+using Windows.UI.Xaml.Data;
 using Windows.UI.Xaml.Documents;
 using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Media.Imaging;
@@ -40,20 +41,20 @@ namespace Elorucov.Laney.Services.UI {
         const string AudioAttachmentControlName = "Audio";
         const string StandartAttachmentControlName = "StandartAttachment";
 
-        private static double BubbleFixedWidth { get { return 292; } }
-
-        public static FrameworkElement Build(LMessage msg, LMessage prev, ScrollViewer parentScroll = null, bool nonBubbleView = false, bool showSendDay = false) {
+        public static FrameworkElement Build(LMessage msg, LMessage prev, ScrollViewer parentScroll = null, bool nonBubbleView = false, bool showSendDay = false, LMessage next = null, bool stickyAvatar = false) {
             FrameworkElement g = null;
             if (msg.Action != null) {
                 g = BuildActionMessage(msg, msg.SenderId);
             } else {
                 if (!msg.IsExpired) {
                     if (nonBubbleView) {
-                        g = new LegacyMessageUI(msg, showSendDay);
-                        g.Margin = new Thickness(12, 6, 12, 6);
+                        g = new LegacyMessageUI(msg, showSendDay) {
+                            Margin = new Thickness(12, 6, 12, 6)
+                        };
                     } else {
-                        bool hideAvatar = prev != null && prev.SenderId == msg.SenderId && prev.Date.Date == msg.Date.Date && prev.Action == null;
-                        g = new BubbleMessageUI(msg, parentScroll, hideAvatar);
+                        bool hideName = IsSameSenderGroup(prev, msg);
+                        bool hideAvatar = IsSameSenderGroup(msg, next);
+                        g = new BubbleMessageUI(msg, parentScroll, hideAvatar, hideName, stickyAvatar);
                     }
                 } else {
                     return BuildDisappearedMessageInfo();
@@ -62,8 +63,15 @@ namespace Elorucov.Laney.Services.UI {
             return g;
         }
 
+        public static bool IsSameSenderGroup(LMessage first, LMessage second) {
+            return first != null && second != null
+                && first.SenderId == second.SenderId && first.Date.Date == second.Date.Date
+                && first.Action == null && second.Action == null
+                && !first.IsExpired && !second.IsExpired;
+        }
+
         public static FrameworkElement BuildDisappearedMessageInfo() {
-            HyperlinkButton b = (HyperlinkButton)(Application.Current.Resources["DisappearedMessageTemplate"] as DataTemplate).LoadContent();
+            HyperlinkButton b = (HyperlinkButton)(Application.Current.Resources[App.LegoStyleEnabled ? "DisappearedMessageLegoTemplate" : "DisappearedMessageTemplate"] as DataTemplate).LoadContent();
             b.Click += async (a, c) => {
                 await new ContentDialog {
                     Title = Locale.Get("msg_disappeared_title"),
@@ -78,8 +86,154 @@ namespace Elorucov.Laney.Services.UI {
             var action = msg.Action;
 
             Photo p = msg.Attachments.Count == 1 ? msg.Attachments[0].Photo : null;
-            return APIHelper.GetActionMessageInfoUI(msg.Action, p);
+            return GetActionMessageInfoUI(msg.Action, p);
         }
+
+        public static FrameworkElement GetActionMessageInfoUI(VkAPI.Objects.Action msg, Photo p = null) {
+            ContentControl cc = new ContentControl {
+                Template = (ControlTemplate)Application.Current.Resources[App.LegoStyleEnabled ? "ActionMessageLegoTemplate" : "ActionMessageTemplate"],
+                HorizontalAlignment = HorizontalAlignment.Stretch
+            };
+
+            StackPanel sp = new StackPanel();
+            TextBlock serviceTextBlock;
+
+            string ActionUserName = "";
+            long ActionUserId = msg.FromId;
+            string MemberName = "";
+            string MemberNameGen = "";
+            long MemberId = 0;
+            Sex ActionUserSex = Sex.Male;
+            bool isNonUser = true;
+            bool isNonUserFrom = true;
+
+            if (msg.FromId.IsUser()) {
+                var u = AppSession.GetCachedUser(msg.FromId);
+                if (u == null) {
+                    ActionUserName = "...";
+                    ActionUserSex = Sex.Male;
+                } else {
+                    ActionUserName = $"{u.FirstName} {u.LastName}";
+                    ActionUserSex = u.Sex;
+                }
+                isNonUserFrom = false;
+            } else if (msg.FromId.IsGroup()) // Group
+            {
+                var u = AppSession.GetCachedGroup(msg.FromId * -1);
+                if (u == null) {
+                    ActionUserName = "...";
+                    ActionUserSex = Sex.Male;
+                } else {
+                    ActionUserName = u.Name;
+                }
+            }
+
+            MemberId = msg.MemberId;
+            if (msg.MemberId.IsUser()) {
+                var u = AppSession.GetCachedUser(msg.MemberId);
+                if (u == null) {
+                    MemberId = msg.MemberId;
+                    MemberName = "...";
+                    MemberNameGen = "...";
+                } else {
+                    MemberName = $"{u.FirstName} {u.LastName}";
+                    MemberNameGen = $"{u.FirstNameAcc} {u.LastNameAcc}";
+                    MemberId = u.Id;
+                    isNonUser = false;
+                }
+            } else if (msg.MemberId.IsGroup()) {
+                var g = AppSession.GetCachedGroup(msg.MemberId);
+                if (g == null) {
+                    MemberName = "...";
+                    MemberNameGen = "...";
+                } else {
+                    MemberName = g.Name;
+                    MemberNameGen = g.Name;
+                }
+            }
+
+            if (ActionUserSex == Sex.No) ActionUserSex = Sex.Male;
+
+            // Grammar
+            string create = Locale.Get($"ActionCreate{ActionUserSex}");
+            string invited = Locale.Get($"ActionInvited{ActionUserSex}");
+            string returned = Locale.Get($"ActionReturnedToConv{ActionUserSex}");
+            string invitedlink = Locale.Get($"ActionInvitedByLink{ActionUserSex}");
+            string left = Locale.Get($"ActionLeft{ActionUserSex}");
+            string kick = Locale.Get($"ActionKick{ActionUserSex}");
+            string changedowner = Locale.Get($"ActionOwnerChanged{ActionUserSex}");
+            string photoupd = Locale.Get($"ActionPhotoUpdate{ActionUserSex}");
+            string photorem = Locale.Get($"ActionPhotoRemove{ActionUserSex}");
+            string pin = Locale.Get($"ActionPin{ActionUserSex}");
+            string unpin = Locale.Get($"ActionUnPin{ActionUserSex}");
+            string rename = Locale.Get($"ActionRename2{ActionUserSex}");
+            string screenshot = Locale.Get($"ActionScreenshot{ActionUserSex}");
+            string inviteuserbycall = Locale.Get($"ActionInviteUserByCall{ActionUserSex}");
+            string inviteuserbycalljoinlink = Locale.Get($"ActionInviteUserByCallJoinLink{ActionUserSex}");
+            string acceptedmessagerequest = Locale.Get($"ActionAcceptedMessageRequest{ActionUserSex}");
+            string styleupdate = String.IsNullOrEmpty(msg.Style) ? $"{Locale.Get($"ActionStyleReset{ActionUserSex}")}." : $"{Locale.Get($"ActionStyleUpdate{ActionUserSex}")} «{ChatThemeService.GetLocalizedStyleName(msg.Style)}».";
+
+            var pinstrarr = pin.Split(' ').ToList();
+            string pinstrend = pinstrarr.Last();
+            pinstrarr.Remove(pinstrarr.Last());
+            string pinstr = String.Join(" ", pinstrarr);
+
+            string normalizedTitle = String.Empty;
+            switch (msg.Type) {
+                case "chat_create": normalizedTitle = Locale.Get("lang") == "en" ? $"\"{msg.Text}\"" : $"«{msg.Text}»"; break;
+                case "chat_title_update": normalizedTitle = Locale.Get("lang") == "en" ? $"\"{msg.OldText}\" → \"{msg.Text}\"" : $"«{msg.OldText}» → «{msg.Text}»"; break;
+            }
+
+            // Messages
+            switch (msg.Type) {
+                case "chat_create": serviceTextBlock = ActionMessageHelper.GenerateTextBlock(ActionUserName, ActionUserId, $"{create} {normalizedTitle}", null, 0, isNonUserFrom); break;
+                case "chat_invite_user": serviceTextBlock = msg.FromId == msg.MemberId ? ActionMessageHelper.GenerateTextBlock(MemberName, MemberId, returned) : ActionMessageHelper.GenerateTextBlock(ActionUserName, ActionUserId, invited, MemberNameGen, MemberId, isNonUserFrom, isNonUser); break;
+                case "chat_invite_user_by_link": serviceTextBlock = ActionMessageHelper.GenerateTextBlock(ActionUserName, ActionUserId, invitedlink); break;
+                case "chat_kick_user": serviceTextBlock = msg.FromId == msg.MemberId ? ActionMessageHelper.GenerateTextBlock(MemberName, MemberId, left) : ActionMessageHelper.GenerateTextBlock(ActionUserName, ActionUserId, kick, MemberNameGen, MemberId, isNonUserFrom, isNonUser); break;
+                case "chat_owner_changed": serviceTextBlock = ActionMessageHelper.GenerateTextBlock(ActionUserName, ActionUserId, changedowner, MemberNameGen, MemberId, isNonUserFrom, isNonUser); break;
+                case "chat_photo_remove": serviceTextBlock = ActionMessageHelper.GenerateTextBlock(ActionUserName, ActionUserId, photorem, null, 0, isNonUserFrom); break;
+                case "chat_photo_update": serviceTextBlock = ActionMessageHelper.GenerateTextBlock(ActionUserName, ActionUserId, photoupd, null, 0, isNonUserFrom); break;
+                case "chat_pin_message": serviceTextBlock = ActionMessageHelper.GenerateTextBlockForPinnedMessage(MemberName, MemberId, pinstr, msg, pinstrend, isNonUserFrom); break;
+                case "chat_title_update": serviceTextBlock = ActionMessageHelper.GenerateTextBlock(ActionUserName, ActionUserId, $"{rename} {normalizedTitle}", null, 0, isNonUserFrom); break;
+                case "chat_unpin_message": serviceTextBlock = ActionMessageHelper.GenerateTextBlock(MemberName, MemberId, unpin, null, 0, isNonUserFrom); break;
+                case "chat_screenshot": serviceTextBlock = ActionMessageHelper.GenerateTextBlock(MemberName, MemberId, screenshot, null, 0, isNonUserFrom); break;
+                case "chat_invite_user_by_call": serviceTextBlock = ActionMessageHelper.GenerateTextBlock(ActionUserName, ActionUserId, inviteuserbycall, MemberNameGen, MemberId, isNonUserFrom, isNonUser, Locale.Get($"ActionInviteUserByCall")); break;
+                case "chat_invite_user_by_call_join_link": serviceTextBlock = ActionMessageHelper.GenerateTextBlock(ActionUserName, ActionUserId, inviteuserbycalljoinlink, null, 0, isNonUserFrom); break;
+                case "accepted_message_request": serviceTextBlock = ActionMessageHelper.GenerateTextBlock(ActionUserName, ActionUserId, acceptedmessagerequest, null, 0, isNonUserFrom); break;
+                case "conversation_style_update": serviceTextBlock = ActionMessageHelper.GenerateTextBlock(ActionUserName, ActionUserId, styleupdate, null, 0, isNonUserFrom, isNonUserFrom, null); break;
+                case "custom": serviceTextBlock = ActionMessageHelper.GenerateTextBlock(msg.Message); break;
+                default: serviceTextBlock = ActionMessageHelper.GenerateTextBlock($"{Locale.Get("unknown_attachment")}: {msg.Type}"); break;
+            }
+
+            cc.Loaded += ContentControl_Loaded;
+
+            cc.Tag = serviceTextBlock;
+            cc.Content = serviceTextBlock;
+
+            sp.Children.Add(cc);
+            if (msg.Type == "chat_photo_update" && p != null) {
+                sp.Children.Add(ActionMessageHelper.GetConversationAvatarThumbnail(p));
+            }
+
+            return sp;
+        }
+
+        private static void ContentControl_Loaded(object sender, RoutedEventArgs e) {
+            ContentControl cc = sender as ContentControl;
+            cc.Loaded -= ContentControl_Loaded;
+
+            var conpres = cc.FindControlByName<ContentPresenter>("MainContentPresenter");
+            TextBlock serviceTextBlock = cc.Tag as TextBlock;
+
+            var binding = new Binding {
+                Source = conpres,
+                Path = new PropertyPath(nameof(Control.Foreground)),
+                Mode = BindingMode.OneWay
+            };
+
+            serviceTextBlock.SetBinding(Control.ForegroundProperty, binding);
+        }
+
 
         #region Text and attachments controls
 
@@ -257,9 +411,11 @@ namespace Elorucov.Laney.Services.UI {
 
             // Sticker
             foreach (ISticker sticker in stickers) {
-                StickerPresenter img = new StickerPresenter();
-                img.Name = StickerOrGraffitiControlName;
-                img.HorizontalAlignment = HorizontalAlignment.Left;
+                StickerPresenter img = new StickerPresenter {
+                    Name = StickerOrGraffitiControlName,
+                    HorizontalAlignment = HorizontalAlignment.Left
+                };
+                if (App.LegoStyleEnabled) img.IsDarkThemeForced = true;
                 img.Width = img.Height = stickerControlWidth;
                 img.Margin = stickerControlMargin;
                 img.Sticker = sticker;
@@ -385,7 +541,7 @@ namespace Elorucov.Laney.Services.UI {
                     DefaultAttachmentControl dac = new DefaultAttachmentControl {
                         Margin = new Thickness(0, 6, 0, 6),
                         IconTemplate = (DataTemplate)Application.Current.Resources["Icon24Link"],
-                        Title = !string.IsNullOrEmpty(lnk.Title) ? lnk.Title : Locale.Get("atch_link").Capitalize(),
+                        Title = !String.IsNullOrEmpty(lnk.Title) ? lnk.Title : Locale.Get("atch_link").Capitalize(),
                         Description = lnk.Caption ?? lnk.Uri.Host,
                         Name = LinkControlName
                     };
@@ -457,7 +613,7 @@ namespace Elorucov.Laney.Services.UI {
                     Name = LinkControlName,
                     Link = link,
                     Title = eg.Name,
-                    Caption = !string.IsNullOrEmpty(evt.Address) ? evt.Address : evt.Text,
+                    Caption = !String.IsNullOrEmpty(evt.Address) ? evt.Address : evt.Text,
                     Description = evt.Text,
                     Image = new PhotoSizes { Width = 80, Height = 80, Url = eg.Photo.AbsoluteUri },
                     Button = new LinkButton { Title = evt.ButtonText, Action = new LinkButtonAction { Url = link.AbsoluteUri } }
@@ -596,7 +752,7 @@ namespace Elorucov.Laney.Services.UI {
                 }
 
                 string link = $"https://vk.ru/music/album/{p.OwnerId}_{p.Id}";
-                if (!string.IsNullOrEmpty(p.AccessKey)) link += $"_{p.AccessKey}";
+                if (!String.IsNullOrEmpty(p.AccessKey)) link += $"_{p.AccessKey}";
                 eac.Link = new Uri(link);
                 eac.ButtonClick += async (a, b) => {
                     if (p.Audios.Count > 0) await TryPlayAudio(objectId, p.Audios, p.Audios.FirstOrDefault(), p.Title);
@@ -716,7 +872,7 @@ namespace Elorucov.Laney.Services.UI {
 
             // Money request
             if (mr != null) {
-                string title = string.Empty;
+                string title = String.Empty;
                 if (mr.TotalAmount?.Number > 0 && mr.HeldAmount?.Number > 0) {
                     title = String.Format(Locale.GetForFormat("money_request_limit_held"), mr.TransferredAmount.Text, mr.TotalAmount.Text, mr.HeldAmount.Text);
                 } else if (mr.TotalAmount?.Number > 0 && mr.HeldAmount?.Number == 0) {
@@ -767,7 +923,7 @@ namespace Elorucov.Laney.Services.UI {
         }
 
         private static async Task TryPlayAudio(long objectId, List<Audio> audios, Audio a, string atchsOwner) {
-            if (a.ContentRestricted > 0 || string.IsNullOrEmpty(a.Url)) {
+            if (a.ContentRestricted > 0 || String.IsNullOrEmpty(a.Url)) {
                 object r = await Audios.GetRestrictionPopup(a.Id);
                 if (r != null && r is AudioRestrictionInfo info) {
                     await new ContentDialog {
@@ -828,26 +984,26 @@ namespace Elorucov.Laney.Services.UI {
         }
 
         private static double AddThumbnailsToStackPanel(StackPanel photoLayoutRoot, List<IPreview> previews, double width, long objectId) {
-            var layout = ModernPhotoLayout.GeneratePhotoLayout(previews, width, width / 2 * 3, out double actualWidth);
+            var layout = MediaThumbnailLayout.Generate(previews, DisplayInformation.GetForCurrentView().RawPixelsPerViewPixel, width, out double actualWidth);
 
-            int i = 0;
             bool isFirstRow = true;
             foreach (var row in layout) {
                 StackPanel rowSP = new StackPanel {
                     Orientation = Orientation.Horizontal,
-                    Margin = new Thickness(0, isFirstRow ? 0 : ModernPhotoLayout.GAP, 0, 0)
+                    Margin = new Thickness(0, isFirstRow ? 0 : MediaThumbnailLayout.ITEM_GAP, 0, 0),
+                    MaxHeight = row.MaxHeight
                 };
                 bool firstCol = true;
-                foreach (var photo in row) {
-                    PhotoVideoThumbnail thmb = GenerateThumbnailControl(previews, previews[i], objectId, photo.Width, photo.Height);
-                    if (!firstCol) thmb.Margin = new Thickness(ModernPhotoLayout.GAP, 0, 0, 0);
+                foreach (var item in row.Items) {
+                    PhotoVideoThumbnail thmb = GenerateThumbnailControl(previews, item.Media, objectId, item.EstimatedSize.Width, item.EstimatedSize.Height);
+                    if (!firstCol) thmb.Margin = new Thickness(MediaThumbnailLayout.ITEM_GAP, 0, 0, 0);
                     firstCol = false;
                     rowSP.Children.Add(thmb);
-                    i++;
                 }
                 photoLayoutRoot.Children.Add(rowSP);
                 isFirstRow = false;
             }
+
             return actualWidth;
         }
 
@@ -891,7 +1047,7 @@ namespace Elorucov.Laney.Services.UI {
 
         private static void AddCallInfoControl(StackPanel sp, Call call) {
             string title = Locale.Get(call.InitiatorId == AppParameters.UserID ? "outgoing_call" : "incoming_call");
-            string subtitle = string.Empty;
+            string subtitle = String.Empty;
 
             if (call.Participants != null) {
                 int c = call.Participants.Count;
@@ -914,7 +1070,7 @@ namespace Elorucov.Laney.Services.UI {
         }
 
         private static void AddCallInfoControl(StackPanel sp, GroupCallInProgress call) {
-            string subtitle = string.Empty;
+            string subtitle = String.Empty;
 
             if (call.Participants != null) {
                 int c = call.Participants.Count;
@@ -991,7 +1147,7 @@ namespace Elorucov.Laney.Services.UI {
         }
 
         public static string GetNameOrDefaultString(long ownerId, string defaultStr = null) {
-            if (!string.IsNullOrEmpty(defaultStr)) return defaultStr;
+            if (!String.IsNullOrEmpty(defaultStr)) return defaultStr;
             string from = "";
             if (ownerId.IsUser()) {
                 VkAPI.Objects.User u = AppSession.GetCachedUser(ownerId);

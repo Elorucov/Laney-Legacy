@@ -1,36 +1,13 @@
 ﻿using Elorucov.Laney.Models;
 using Elorucov.Laney.Services.Common;
-using Elorucov.Laney.Services.UI;
 using Elorucov.VkAPI.Objects;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Runtime.Serialization;
-using System.Threading.Tasks;
-using Windows.UI.Xaml.Controls;
 
 namespace Elorucov.Laney.Services {
     public static class Extensions {
-
-        public static async Task ScrollIntoViewAsync(this ListView listView, object item, ScrollIntoViewAlignment alignment = ScrollIntoViewAlignment.Leading) {
-            var tcs = new TaskCompletionSource<object>();
-            var scrollViewer = listView.GetScrollViewerFromListView();
-
-            EventHandler<object> layoutUpdated = (s1, e1) => tcs.TrySetResult(null);
-            EventHandler<ScrollViewerViewChangedEventArgs> viewChanged = (s, e) => {
-                scrollViewer.LayoutUpdated += layoutUpdated;
-                scrollViewer.UpdateLayout();
-            };
-            try {
-                scrollViewer.ViewChanged += viewChanged;
-                listView.ScrollIntoView(item, alignment);
-                await tcs.Task;
-            } finally {
-                scrollViewer.ViewChanged -= viewChanged;
-                scrollViewer.LayoutUpdated -= layoutUpdated;
-            }
-        }
-
         public static string ToHumanizedDate(this DateTime dt) {
             dt = dt.ToLocalTime();
             DateTime dn = DateTime.Now;
@@ -93,10 +70,10 @@ namespace Elorucov.Laney.Services {
             if (data == null) data = string.Empty;
             return source.Replace("{{" + template + "}}", data);
         }
-        public static bool HasAttachments(this LMessage msg, bool ignoreReplyMessage = false) {
+        public static bool HasAttachments(this LMessage msg, bool ignoreReplyMessage = false, bool ignoreKeyboard = false) {
             if (msg.Attachments.Count == 1 && msg.Attachments[0].Type == AttachmentType.Sticker) return false;
             return msg.Attachments.Count > 0 || msg.ForwardedMessages.Count > 0 ||
-                msg.Geo != null || (!ignoreReplyMessage && msg.ReplyMessage != null) || (msg.Keyboard != null && msg.Keyboard.Inline);
+                msg.Geo != null || (!ignoreReplyMessage && msg.ReplyMessage != null) || (!ignoreKeyboard && msg.Keyboard != null && msg.Keyboard.Inline);
         }
 
         public static bool HasSticker(this LMessage msg) {

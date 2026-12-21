@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class Likes {
+    public static class Likes {
         public static async Task<object> Add(string type, long ownerId, long itemId, string accessKey = null) {
             Dictionary<string, string> p = new Dictionary<string, string> {
                 { "type", type },

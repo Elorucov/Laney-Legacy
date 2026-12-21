@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class Utils {
+    public static class Utils {
         public static async Task<object> CheckLink(string url) {
             var reqs = new Dictionary<string, string> {
                 { "url", url }

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class Photos {
+    public static class Photos {
         public static async Task<object> Get(long ownerId, long albumId, bool photoSizes, bool rev = true, int offset = 0, int count = 100) {
             var reqs = new Dictionary<string, string> {
                 { "owner_id", ownerId.ToString() },

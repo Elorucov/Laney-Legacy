@@ -20,10 +20,12 @@ using Windows.ApplicationModel.Core;
 using Windows.Foundation;
 using Windows.Foundation.Metadata;
 using Windows.Storage;
+using Windows.System.Profile;
 using Windows.UI.Notifications;
 using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
+using Windows.UI.Xaml.Documents;
 using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Media.Animation;
 using Windows.UI.Xaml.Navigation;
@@ -93,6 +95,8 @@ namespace Elorucov.Laney {
         public bool MainAppWindowDisplayed { get; private set; } = false;
         public static Timer OnlineTimer { get; set; }
         public static bool IsDefaultTheme { get; private set; } = true;
+        public static bool IsUpdateIsReadyToApply { get; private set; }
+        public static bool LegoStyleEnabled { get; private set; }
 
         private void ChangeTheme() {
             switch (AppParameters.Theme) {
@@ -129,7 +133,6 @@ namespace Elorucov.Laney {
         private async Task LaunchThis(IActivatedEventArgs args) {
             CoreApplication.UnhandledErrorDetected += CoreApplication_UnhandledErrorDetected;
             TaskScheduler.UnobservedTaskException += TaskScheduler_UnobservedTaskException;
-            // Windows.Storage.ApplicationData.Current.LocalSettings.Values["version"] = ApplicationInfo.GetVersion(true);
             Log.Info($"{GetType().Name} > LaunchThis: Activated args: Kind={args.Kind}; PrevExecState={args.PreviousExecutionState}.");
 
             // Emoji font
@@ -144,20 +147,33 @@ namespace Elorucov.Laney {
             //    Theme.ChangeAccentColor(AppParameters.Accent, true);
             //}
             FixStyles();
+            LegoStyleEnabled = AppParameters.LegoStyle;
 
-            // Migrating old id to long id
             string verstr = (string)ApplicationData.Current.LocalSettings.Values["version"];
-            if (!string.IsNullOrEmpty(verstr)) {
+            int minor = 0;
+            int build = 0;
+            if (!String.IsNullOrEmpty(verstr)) {
                 try {
-                    int minor = Convert.ToInt32(verstr.Split(".")[1]);
-                    int build = Convert.ToInt32(verstr.Split(".")[2]);
-                    if (minor < 17 && build < 146) {
-                        if (ApplicationData.Current.LocalSettings.Values["id"] != null && ApplicationData.Current.LocalSettings.Values["id"] is int oldId) {
-                            AppParameters.UserID = oldId;
-                        }
-                    }
+                    minor = Convert.ToInt32(verstr.Split(".")[1]);
+                    build = Convert.ToInt32(verstr.Split(".")[2]);
                 } catch { }
             }
+
+            // Migrating old id to long id
+            if (minor < 17 && build < 146) {
+                if (ApplicationData.Current.LocalSettings.Values["id"] != null && ApplicationData.Current.LocalSettings.Values["id"] is int oldId) {
+                    AppParameters.UserID = oldId;
+                }
+            }
+
+            // Auto-detect device type for blur effects
+            if (minor < 33 && build < 210) {
+                bool blurEffectsAvailableByDefault = AnalyticsInfo.VersionInfo.DeviceFamily != "Windows.Mobile";
+                AppParameters.BlurUnderMessages = blurEffectsAvailableByDefault;
+                AppParameters.ProgressiveBlurUnderTitleBar = blurEffectsAvailableByDefault;
+            }
+
+            ApplicationData.Current.LocalSettings.Values["version"] = ApplicationInfo.GetVersion(true);
 
             int state = 0;
             state = AppParameters.UserID != 0 && AppParameters.AccessToken != null ? 1 : 0;
@@ -189,6 +205,7 @@ namespace Elorucov.Laney {
             Window.Current.Activate();
             Window.Current.CoreWindow.ResizeCompleted += CoreWindow_ResizeCompleted;
             IsNarrowWindow = Window.Current.Bounds.Width < 420;
+            bool needToChangeTitlebarColor = true;
 
             if ((args.Kind == ActivationKind.Launch && args is LaunchActivatedEventArgs) ||
                 args.Kind == ActivationKind.ToastNotification && args is ToastNotificationActivatedEventArgs) {
@@ -209,6 +226,7 @@ namespace Elorucov.Laney {
                         case 1:
                             Log.Info($"{GetType().Name} > User logged: {AppParameters.UserID}");
                             CheckPasscode(rootFrame, () => {
+                                needToChangeTitlebarColor = false;
                                 IsUserLogged = true;
                                 MainAppWindowDisplayed = true;
                                 rootFrame.Navigate(typeof(Main), args);
@@ -265,7 +283,7 @@ namespace Elorucov.Laney {
                     var match = VKLinks._writeReg.Match(a.Uri.AbsolutePath);
                     if (match.Success) {
                         long id = 0;
-                        bool result = long.TryParse(match.Groups[1].Value, out id);
+                        bool result = Int64.TryParse(match.Groups[1].Value, out id);
                         if (!result) Exit();
                         Log.Info($"{GetType().Name} > Parsed \"write\" link to id {id}");
                         CheckPasscode(rootFrame, () => {
@@ -310,7 +328,9 @@ namespace Elorucov.Laney {
             // Вместо дефолтных вкшных аватарок отображать первые буквы.
             APIHelper.PlaceholderAvatars.ForEach(a => Avatar.AddUriForIgnore(a));
 
-            await Theme.UpdateTitleBarColors(App.UISettings);
+            if (needToChangeTitlebarColor) {
+                await Theme.UpdateTitleBarColors(App.UISettings);
+            }
             Launched = true;
         }
 
@@ -399,7 +419,7 @@ namespace Elorucov.Laney {
         }
 
         public static void CheckPasscode(Frame frame, Action afterCheck, bool logoutButtonVisibility) {
-            if (string.IsNullOrEmpty(AppParameters.Passcode)) {
+            if (String.IsNullOrEmpty(AppParameters.Passcode)) {
                 afterCheck.Invoke();
             } else {
                 frame.Navigate(typeof(Pages.EnterPasswordView), new Tuple<Action, bool>(afterCheck, logoutButtonVisibility));
@@ -407,12 +427,10 @@ namespace Elorucov.Laney {
         }
 
         private async Task<HttpResponseMessage> SendRequestToAPIViaLNetAsync(Uri uri, Dictionary<string, string> parameters, Dictionary<string, string> headers) {
-            // Кукисы отправляем только для запросов с веб-токеном, иначе будет ошибка 5 "another ip-address",
-            // а у обычного токена от Laney с кукисами возникает ошибка 3 у метода queue.subscribe (внутри execute.startup) ¯\_(ツ)_/¯
-            bool dontSendCookies = false;
-            if (headers.ContainsKey("Authorization")) dontSendCookies = headers["Authorization"].Substring(7) == AppParameters.AccessToken;
             headers.Add("X-Owner", "long");
-            return await LNet.PostAsync(uri, parameters, headers, dontSendCookies: dontSendCookies, throwExIfNonSuccessResponse: false);
+            if (App.LegoStyleEnabled) headers.Add("X-LEGO-REDESIGN", "1");
+
+            return await LNet.PostAsync(uri, parameters, headers, throwExIfNonSuccessResponse: false);
         }
 
         /// <summary>

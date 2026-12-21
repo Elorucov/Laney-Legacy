@@ -9,6 +9,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Windows.ApplicationModel.Core;
 using Windows.Foundation;
 using Windows.Foundation.Metadata;
 using Windows.Graphics.Display;
@@ -19,7 +20,9 @@ using Windows.Storage.Pickers;
 using Windows.Storage.Streams;
 using Windows.System;
 using Windows.System.Profile;
+using Windows.UI.Core;
 using Windows.UI.Popups;
+using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
@@ -287,6 +290,27 @@ namespace Elorucov.Laney.Services.Common {
                 flyout.ShowAt(target, new Windows.UI.Xaml.Controls.Primitives.FlyoutShowOptions { Position = pos });
             } else {
                 flyout.ShowAt(target);
+            }
+        }
+
+        public static async Task ShowAppRestartRequiredDialogAsync() {
+            bool restartApiAvailable = ApiInformation.IsApiContractPresent("Windows.Foundation.UniversalApiContract", 5);
+            string text = restartApiAvailable ? Locale.Get("restart_required") : $"{Locale.Get("restart_required")}\n\n{Locale.Get("close_app_manually")}";
+
+            var dialog = new ContentDialog {
+                Title = Locale.Get("restart_required_title"),
+                Content = text,
+                SecondaryButtonText = Locale.Get("later")
+            };
+
+            if (restartApiAvailable) dialog.PrimaryButtonText = Locale.Get("restart_now");
+
+            var result = await dialog.ShowAsync();
+            if (result == ContentDialogResult.Primary) {
+                if (restartApiAvailable) {
+                    var restartResult = await CoreApplication.RequestRestartAsync(string.Empty);
+                    Tips.Show($"Restart failure reason: {restartResult}");
+                }
             }
         }
     }

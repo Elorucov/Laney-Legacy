@@ -9,7 +9,7 @@ namespace Elorucov.Laney.Controls {
         public ulong Id { get; set; }
 
         public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
-           "Text", typeof(string), typeof(PollOptionControl), new PropertyMetadata(string.Empty));
+           "Text", typeof(string), typeof(PollOptionControl), new PropertyMetadata(String.Empty));
 
         public string Text {
             get { return (string)GetValue(TextProperty); }
@@ -74,7 +74,7 @@ namespace Elorucov.Laney.Controls {
 
         private void SetUp() {
             OptionText.Text = Text;
-            OptionVotes.Text = CanVote ? string.Empty : $" · {Votes}";
+            OptionVotes.Text = CanVote ? String.Empty : $" · {Votes}";
             Result.Visibility = CanVote ? Visibility.Collapsed : Visibility.Visible;
             ResultCheckIcon.Visibility = IsChecked ? Visibility.Visible : Visibility.Collapsed;
             ResultRate.Text = $"{Math.Round(Rate, 1)}%";

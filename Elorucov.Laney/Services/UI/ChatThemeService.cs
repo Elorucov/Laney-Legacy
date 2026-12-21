@@ -1,4 +1,5 @@
-﻿using Elorucov.Laney.Controls;
+﻿using Elorucov.Laney.Brushes;
+using Elorucov.Laney.Controls;
 using Elorucov.Laney.Models;
 using Elorucov.Laney.Models.UI;
 using Elorucov.Laney.Services.Common;
@@ -37,9 +38,14 @@ namespace Elorucov.Laney.Services.UI {
 
         #region Storage
 
+        public const string LegoPrebuildSimpleStyle = "lego_laney_simple";
+        public const string LegoFallbackStyleForOldStyles = "lego_sky";
         public const string ChatThemesCacheFolder = "ChatThemesCache";
-        private const string ctfilename = "chat_styles.json";
+        private const string ChatStylesLegacyTempFileName = "chat_styles.json";
+        private const string ChatStylesLegoTempFileName = "chat_styles_lego.json";
         private static ChatStylesConfig _config = null;
+
+        private static string ChatStylesTempFileName => App.LegoStyleEnabled ? ChatStylesLegoTempFileName : ChatStylesLegacyTempFileName;
 
         public static List<Appearance> Appearances { get { return _config?.Appearances; } }
         public static List<Background> Backgrounds { get { return _config?.Backgrounds; } }
@@ -59,7 +65,8 @@ namespace Elorucov.Laney.Services.UI {
 
                 if (string.IsNullOrEmpty(content)) {
                     Log.Info($"ChatThemeService.LoadLocalThemes: loading preinstalled themes");
-                    StorageFile file = await StorageFile.GetFileFromApplicationUriAsync(new Uri("ms-appx:///Assets/ChatBackgrounds/default.json"));
+                    string source = App.LegoStyleEnabled ? "ms-appx:///Assets/ChatBackgrounds/default_lego.json" : "ms-appx:///Assets/ChatBackgrounds/default.json";
+                    StorageFile file = await StorageFile.GetFileFromApplicationUriAsync(new Uri(source));
                     content = File.ReadAllText(file.Path);
                 }
                 ParseThemes(content);
@@ -93,11 +100,42 @@ namespace Elorucov.Laney.Services.UI {
         private static void ParseThemes(string content) {
             try {
                 _config = JsonConvert.DeserializeObject<ChatStylesConfig>(content);
-                PrebuiltStyles = new List<ChatStyle>();
+                PrebuiltStyles.Clear();
+
+                if (App.LegoStyleEnabled) {
+                    // Add simple theme with gradient background
+                    string appearanceId = _config.Styles.FirstOrDefault(a => a.Id == LegoFallbackStyleForOldStyles).AppearanceId;
+                    Appearance appearance = _config.Appearances.FirstOrDefault(a => a.Id == appearanceId);
+                    Background background = new Background {
+                        Id = LegoPrebuildSimpleStyle,
+                        Light = new BackgroundSources {
+                            Type = "vector",
+                            Vector = new VectorBackground {
+                                Gradient = new Gradient {
+                                    Colors = new List<string> { "#63739E", "#B7C7D9" },
+                                    Angle = 135
+                                }
+                            }
+                        },
+                        Dark = new BackgroundSources {
+                            Type = "vector",
+                            Vector = new VectorBackground {
+                                Gradient = new Gradient {
+                                    Colors = new List<string> { "#1B2133", "#252C3A" },
+                                    Angle = 135
+                                }
+                            }
+                        }
+                    };
+                    Backgrounds.Insert(0, background);
+                    PrebuiltStyles.Add(new ChatStyle(LegoPrebuildSimpleStyle, Locale.Get("sa_style_lego_simple"), appearance, background));
+                }
+
+                _config.Styles.Sort((o, n) => o.Sort.CompareTo(n.Sort));
 
                 foreach (var style in _config.Styles) {
-                    Appearance appearance = _config.Appearances.Where(a => a.Id == style.AppearanceId).FirstOrDefault();
-                    Background background = _config.Backgrounds.Where(b => b.Id == style.BackgroundId).FirstOrDefault();
+                    Appearance appearance = _config.Appearances.FirstOrDefault(a => a.Id == style.AppearanceId);
+                    Background background = _config.Backgrounds.FirstOrDefault(b => b.Id == style.BackgroundId);
                     string name = _config.Names[Locale.Get("lang")].Where(l => l.Id == style.Id).Select(l => l.Value).FirstOrDefault();
                     PrebuiltStyles.Add(new ChatStyle(style.Id, string.IsNullOrEmpty(name) ? style.Id : name, appearance, background));
                 }
@@ -109,7 +147,7 @@ namespace Elorucov.Laney.Services.UI {
         private static async Task<string> GetCachedThemes() {
             try {
                 StorageFolder ctf = await ApplicationData.Current.LocalFolder.CreateFolderAsync(ChatThemesCacheFolder, CreationCollisionOption.OpenIfExists);
-                return File.ReadAllText($"{ctf.Path}\\{ctfilename}");
+                return File.ReadAllText($"{ctf.Path}\\{ChatStylesTempFileName}");
             } catch (FileNotFoundException) {
                 Log.Warn($"ChatThemeService.GetCachedThemes: cached themes file is not found.");
             } catch (Exception ex) {
@@ -121,7 +159,7 @@ namespace Elorucov.Laney.Services.UI {
         private static async Task SaveThemesToCache(string content) {
             try {
                 StorageFolder ctf = await ApplicationData.Current.LocalFolder.CreateFolderAsync(ChatThemesCacheFolder, CreationCollisionOption.OpenIfExists);
-                File.WriteAllText($"{ctf.Path}\\{ctfilename}", content);
+                File.WriteAllText($"{ctf.Path}\\{ChatStylesTempFileName}", content);
             } catch (Exception ex) {
                 Log.Error($"ChatThemeService.SaveThemesToCache: cannot save cached themes file! 0x{ex.HResult.ToString("x8")}: {ex.Message}");
             }
@@ -141,19 +179,26 @@ namespace Elorucov.Laney.Services.UI {
                 return GetThemeBasedFromUserSettings();
             } else {
                 if (PrebuiltStyles == null) return null;
-                ChatStyle theme = PrebuiltStyles.Where(s => s.Id == styleId).FirstOrDefault();
+                ChatStyle theme = PrebuiltStyles.FirstOrDefault(s => s.Id == styleId);
                 return theme != null ? theme : GetThemeBasedFromUserSettings();
             }
         }
 
         public static ChatStyle GetThemeBasedFromUserSettings() {
             if (!string.IsNullOrEmpty(AppParameters.CTEStyle)) {
-                ChatStyle preinstalled = PrebuiltStyles.Where(t => t.Id == AppParameters.CTEStyle).FirstOrDefault();
+                ChatStyle preinstalled = PrebuiltStyles.FirstOrDefault(t => t.Id == AppParameters.CTEStyle);
                 if (preinstalled != null) return preinstalled;
             }
 
             Appearance appearance = null;
             Background background = null;
+
+            if (App.LegoStyleEnabled) {
+                // Нужно заюзать дефолтные фон и цвета лего
+                var defaultStyle = PrebuiltStyles.FirstOrDefault(t => t.Id == LegoFallbackStyleForOldStyles);
+                appearance = defaultStyle.Appearance;
+                background = defaultStyle.Background;
+            }
 
             string bkgnd = AppParameters.ChatBackground;
             if (!string.IsNullOrEmpty(bkgnd)) {
@@ -178,6 +223,19 @@ namespace Elorucov.Laney.Services.UI {
             string color = AppParameters.CTEAccent;
             if (!string.IsNullOrEmpty(color)) {
                 appearance = Appearances?.Where(a => a?.Id == color).FirstOrDefault();
+            } else if (App.LegoStyleEnabled && AppParameters.LegoOverlayColor != null) {
+                Color customColor = AppParameters.LegoOverlayColor.Value;
+                appearance = new Appearance {
+                    Id = "user",
+                    Light = new AppearanceColors {
+                        AccentColor = $"#{customColor.R:X2}{customColor.G:X2}{customColor.B:X2}",
+                        OverlayTint = $"#{customColor.R:X2}{customColor.G:X2}{customColor.B:X2}"
+                    },
+                    Dark = new AppearanceColors {
+                        AccentColor = $"#{customColor.R:X2}{customColor.G:X2}{customColor.B:X2}",
+                        OverlayTint = $"#{customColor.R:X2}{customColor.G:X2}{customColor.B:X2}"
+                    }
+                };
             }
 
             if (appearance != null || background != null) {
@@ -194,69 +252,91 @@ namespace Elorucov.Laney.Services.UI {
         #region Message ui theme & gradient
 
         private static Dictionary<Shape, ScrollViewer> RegisteredShapes = new Dictionary<Shape, ScrollViewer>();
-        private static List<FrameworkElement> RegisteredOutgoingMessageBubbles = new List<FrameworkElement>();
+        private static List<FrameworkElement> RegisteredIncomingMessageBubbles = new List<FrameworkElement>();
+        private static Dictionary<FrameworkElement, FrameworkElement> RegisteredOutgoingMessageBubbles = new Dictionary<FrameworkElement, FrameworkElement>();
         private static List<ChatBackgroundControl> RegisteredBackgroundElements = new List<ChatBackgroundControl>();
         private static List<FrameworkElement> RegisteredChatRootElements = new List<FrameworkElement>();
         private static Dictionary<Hyperlink, bool> RegisteredLinks = new Dictionary<Hyperlink, bool>();
         private static Dictionary<Hyperlink, FrameworkElement> RegisteredLinksParents = new Dictionary<Hyperlink, FrameworkElement>();
 
-        private static double oldScrollableHeight = -1;
-        private static double oldScrollHostWidth = -1;
-        private static double oldScrollHostHeight = -1;
-
-        public static void RegisterForGradientBackground(Shape shape, ScrollViewer scroll) {
-            if (!RegisteredShapes.ContainsKey(shape)) {
-                RegisteredShapes.Add(shape, scroll);
-                shape.SizeChanged += Shape_SizeChanged;
-                scroll.SizeChanged += ScrollEvent;
-                scroll.ViewChanging += ScrollEvent;
-                shape.Unloaded += (a, b) => {
-                    shape.SizeChanged -= Shape_SizeChanged;
-                    scroll.SizeChanged -= ScrollEvent;
-                    RegisteredShapes.Remove(shape);
-                };
-            }
+        private class GradientState {
+            public CompositionLinearGradientBrush Brush;
+            public double Angle;
+            public Vector2 Position, Size, Area;
         }
 
-        public static void RegisterOutgoingBubbleUI(FrameworkElement element) {
-            if (!RegisteredOutgoingMessageBubbles.Contains(element)) {
-                RegisteredOutgoingMessageBubbles.Add(element);
-                SetupOutgoingBubbles(element);
-                element.Unloaded += (a, b) => RegisteredOutgoingMessageBubbles.Remove(element);
-            }
+        private static Dictionary<Shape, GradientState> GradientStates = new Dictionary<Shape, GradientState>();
+
+        private static void Track(FrameworkElement element, System.Action add, System.Action remove) {
+            element.Loaded += (a, b) => add();
+            element.Unloaded += (a, b) => remove();
+            add();
+        }
+
+        public static void RegisterForGradientBackground(Shape shape, ScrollViewer scroll) {
+            if (RegisteredShapes.ContainsKey(shape)) return;
+
+            scroll.LayoutUpdated -= Scroll_LayoutUpdated;
+            scroll.LayoutUpdated += Scroll_LayoutUpdated;
+            scroll.ViewChanged -= Scroll_ViewChanged;
+            scroll.ViewChanged += Scroll_ViewChanged;
+
+            shape.SizeChanged += Shape_SizeChanged;
+            Track(shape, () => {
+                RegisteredShapes[shape] = scroll;
+                SetupGradientBackground(shape, scroll);
+            }, () => {
+                RegisteredShapes.Remove(shape);
+                GradientStates.Remove(shape);
+            });
+        }
+
+        public static void RegisterOutgoingBubbleUI(FrameworkElement element, FrameworkElement backgroundElement = null) {
+            if (RegisteredOutgoingMessageBubbles.ContainsKey(element)) return;
+            Track(element, () => {
+                RegisteredOutgoingMessageBubbles[element] = backgroundElement;
+                SetupOutgoingBubbles(element, backgroundElement);
+            }, () => RegisteredOutgoingMessageBubbles.Remove(element));
         }
 
         public static void RegisterBackgroundElement(ChatBackgroundControl element) {
-            if (!RegisteredBackgroundElements.Contains(element)) {
+            if (RegisteredBackgroundElements.Contains(element)) return;
+            Track(element, () => {
+                if (RegisteredBackgroundElements.Contains(element)) return;
                 RegisteredBackgroundElements.Add(element);
                 SetupBackground(element);
-                element.Unloaded += (a, b) => RegisteredBackgroundElements.Remove(element);
-            }
+            }, () => RegisteredBackgroundElements.Remove(element));
         }
 
         public static void RegisterChatRootElement(FrameworkElement element) {
-            if (!RegisteredChatRootElements.Contains(element)) {
+            if (RegisteredChatRootElements.Contains(element)) return;
+            Track(element, () => {
+                if (RegisteredChatRootElements.Contains(element)) return;
                 RegisteredChatRootElements.Add(element);
-                SetThemeStyles(element);
-                element.Unloaded += (a, b) => RegisteredChatRootElements.Remove(element);
-            }
+
+                if (App.LegoStyleEnabled) {
+                    SetThemeStylesLego(element);
+                } else {
+                    SetThemeStylesLegacy(element);
+                }
+            }, () => RegisteredChatRootElements.Remove(element));
         }
 
         public static void RegisterLink(FrameworkElement parent, Hyperlink link, bool isForOutgoing) {
-            if (!RegisteredLinks.ContainsKey(link)) {
-                RegisteredLinks.Add(link, isForOutgoing);
-                RegisteredLinksParents.Add(link, parent);
+            if (RegisteredLinks.ContainsKey(link)) return;
+            Track(parent, () => {
+                RegisteredLinks[link] = isForOutgoing;
+                RegisteredLinksParents[link] = parent;
                 SetupLink(link, isForOutgoing);
-                parent.Unloaded += (a, b) => {
-                    RegisteredLinks.Remove(link);
-                    RegisteredLinksParents.Remove(link);
-                };
-            }
+            }, () => {
+                RegisteredLinks.Remove(link);
+                RegisteredLinksParents.Remove(link);
+            });
         }
 
         public static void UpdateTheme() {
             foreach (var oel in RegisteredOutgoingMessageBubbles) {
-                SetupOutgoingBubbles(oel);
+                SetupOutgoingBubbles(oel.Key, oel.Value);
             }
 
             foreach (var rs in RegisteredShapes) {
@@ -272,39 +352,101 @@ namespace Elorucov.Laney.Services.UI {
             }
 
             foreach (var r in RegisteredChatRootElements) {
-                SetThemeStyles(r);
+                if (App.LegoStyleEnabled) {
+                    SetThemeStylesLego(r);
+                } else {
+                    SetThemeStylesLegacy(r);
+                }
             }
         }
 
-        private static void SetupOutgoingBubbles(FrameworkElement el) {
+
+        #region Outgoing bubbles
+
+        private class OutgoingBackground {
+            public Brush Original;    // оригинальный фон из разметки
+            public Brush Applied;     // фон из стилей
+        }
+
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FrameworkElement, OutgoingBackground> OutgoingBackgrounds
+            = new System.Runtime.CompilerServices.ConditionalWeakTable<FrameworkElement, OutgoingBackground>();
+
+        private static void SetupOutgoingBubbles(FrameworkElement el, FrameworkElement backgroundElement) {
             try {
-                bool isUserSettings = el.DataContext is LMessage msg && msg.PeerId == long.MaxValue;
+                bool legoEnabled = App.LegoStyleEnabled;
+                bool isUserSettings = el.DataContext is LMessage msg && msg.PeerId == Int64.MaxValue;
                 var theme = !isUserSettings ? GetCurrentChatTheme() : GetThemeBasedFromUserSettings();
                 bool isDark = Theme.IsDarkTheme();
-
-                if (el.Resources.ThemeDictionaries.ContainsKey("Default")) el.Resources.ThemeDictionaries.Remove("Default");
-                el.RequestedTheme = ElementTheme.Default;
                 var appearance = isDark ? theme?.Appearance?.Dark : theme?.Appearance?.Light;
 
-                if (appearance != null && appearance?.BubbleGradient?.Colors?.Count > 0) {
-                    // Don't apply dark theme for standart theme in light mode
-                    if (theme.Appearance.Id == "mable" && !isDark) return;
+                // Для стандартной темы в светлом режиме тёмное оформление не применяем.
+                bool useCte = appearance?.BubbleGradient?.Colors?.Count > 0
+                    && !(theme.Appearance.Id == "mable" && !isDark);
 
-                    ResourceDictionary resources = new ResourceDictionary() {
-                        Source = new Uri("ms-appx:///Themes/CTE/CTEBrushesOutgoing.xaml")
-                    };
-                    el.Resources.ThemeDictionaries.Add("Default", resources);
-                    el.RequestedTheme = ElementTheme.Dark;
+                SetOutgoingBubbleTheme(el, useCte, legoEnabled);
+                if (legoEnabled && backgroundElement != null) {
+                    SetOutgoingBubbleBackground(backgroundElement, useCte, appearance?.OverlayTint);
                 }
             } catch (Exception ex) {
                 Log.Error($"ChatThemeService.SetupOutgoingBubbles failed!!! 0x{ex.HResult.ToString("x8")}: {ex.Message}");
             }
         }
 
+        // Тёмная тема внутри облачка и словарь с кистями нужны только пока применён стиль с градиентом в milkshake.
+        // Содержимое словаря от настроек темы не зависит, поэтому трогаем элемент только при смене состояния:
+        // повторный вызов (смена темы приложения, UpdateTheme) ничего не пересоздаёт.
+        private static void SetOutgoingBubbleTheme(FrameworkElement el, bool useCte, bool legoEnabled) {
+            var themes = el.Resources.ThemeDictionaries;
+            bool hasDictionary = themes.ContainsKey(DarkThemeKey);
+
+            if (useCte) {
+                if (!hasDictionary) {
+                    string resName = legoEnabled ? "CTEBrushesOutgoingLego" : "CTEBrushesOutgoing";
+                    themes.Add(DarkThemeKey, new ResourceDictionary { Source = new Uri($"ms-appx:///Themes/CTE/{resName}.xaml") });
+                }
+                if (el.RequestedTheme != ElementTheme.Dark) el.RequestedTheme = ElementTheme.Dark;
+            } else {
+                if (hasDictionary) themes.Remove(DarkThemeKey);
+                if (el.RequestedTheme != ElementTheme.Default) el.RequestedTheme = ElementTheme.Default;
+            }
+        }
+
+        private static void SetOutgoingBubbleBackground(FrameworkElement target, bool useCte, string overlayTint) {
+            var control = target as Control;
+            var shape = target as Shape;
+            if (control == null && shape == null) return;
+            Brush current = control != null ? control.Background : shape.Fill;
+
+            var state = OutgoingBackgrounds.GetOrCreateValue(target);
+            if (useCte) {
+                var backdrop = state.Applied as BackdropBrush;
+                if (backdrop == null || current != backdrop) {
+                    if (state.Applied == null) state.Original = current;
+                    backdrop = new BackdropBrush();
+                    state.Applied = backdrop;
+                    if (control != null) control.Background = backdrop; else shape.Fill = backdrop;
+                }
+
+                string c = string.IsNullOrEmpty(overlayTint) ? "2f2f2f" : overlayTint.Substring(1); // without #.
+                backdrop.BlurAmount = 12;
+                backdrop.TintOpacity = 0.86;
+                backdrop.TintColor = ParseHex("#" + c);
+                backdrop.FallbackColor = WithAlpha(0xDB, c);
+            } else if (state.Applied != null) {
+                if (current == state.Applied) {
+                    if (control != null) control.Background = state.Original; else shape.Fill = state.Original;
+                }
+                state.Applied = null;
+                state.Original = null;
+            }
+        }
+
+        #endregion
+
         private static void SetupBackground(ChatBackgroundControl element) {
             var theme = GetCurrentChatTheme(element.DataContext as ViewModel.ConversationViewModel);
             if (theme != null && theme.Background != null) {
-                string old = element.ChatBackground != null ? element.ChatBackground.Id : string.Empty;
+                string old = element.ChatBackground != null ? element.ChatBackground.Id : String.Empty;
                 element.ChatBackground = theme.Background;
             } else {
                 element.ChatBackground = null;
@@ -315,131 +457,153 @@ namespace Elorucov.Laney.Services.UI {
             bool isDark = Theme.IsDarkTheme();
 
             FrameworkElement el = RegisteredLinksParents[link];
-            bool isUserSettings = el.DataContext is LMessage msg && msg.PeerId == long.MaxValue;
+            bool isUserSettings = el.DataContext is LMessage msg && msg.PeerId == Int64.MaxValue;
             var theme = !isUserSettings ? GetCurrentChatTheme() : GetThemeBasedFromUserSettings();
             var appearance = isDark ? theme?.Appearance?.Dark : theme?.Appearance?.Light;
             if (theme?.Id != "mable" && appearance?.HeaderTint != null) {
                 link.Foreground = new SolidColorBrush(isForOutgoing ? Color.FromArgb(255, 255, 255, 255) : ParseHex(appearance.AccentColor));
             } else {
                 SolidColorBrush accent = (SolidColorBrush)Application.Current.Resources["AlternativeAccentBrush"];
-                link.Foreground = accent;
+                link.ClearValue(Hyperlink.ForegroundProperty);
             }
         }
 
         private static void Shape_SizeChanged(object sender, SizeChangedEventArgs e) {
             Shape shape = sender as Shape;
-            ScrollViewer scroll = RegisteredShapes[shape];
-            SetupGradientBackground(shape, scroll);
+            if (RegisteredShapes.TryGetValue(shape, out ScrollViewer scroll)) SetupGradientBackground(shape, scroll);
         }
 
-        private static void ScrollEvent(object sender, object e) {
-            ScrollViewer scroll = sender as ScrollViewer;
-            if (oldScrollableHeight == scroll.ScrollableHeight &&
-                oldScrollHostWidth == scroll.ActualWidth &&
-                oldScrollHostHeight == scroll.ActualHeight) return;
+        // "Виртуализация" в list view двигает сообщения и без изменения высоты списка, поэтому проверяем позиции после каждого layout.
+        private static void Scroll_LayoutUpdated(object sender, object e) {
+            UpdateGradientPositions();
+        }
 
-            Debug.WriteLine($"CTE Gradient: Old SH: {oldScrollableHeight}; New SH: {scroll.ScrollableHeight}");
-            var shapesInThisScroll = RegisteredShapes.Where(rs => rs.Value == scroll);
-            foreach (var rs in shapesInThisScroll) {
-                SetupGradientBackground(rs.Key, rs.Value);
+        private static void Scroll_ViewChanged(object sender, ScrollViewerViewChangedEventArgs e) {
+            if (!e.IsIntermediate) UpdateGradientPositions();
+        }
+
+        private static void UpdateGradientPositions() {
+            foreach (var gs in GradientStates) {
+                if (gs.Key.Dispatcher.HasThreadAccess && RegisteredShapes.TryGetValue(gs.Key, out ScrollViewer scroll))
+                    PositionGradient(gs.Key, scroll, gs.Value);
             }
-            oldScrollableHeight = scroll.ScrollableHeight;
-            oldScrollHostWidth = scroll.ActualWidth;
-            oldScrollHostHeight = scroll.ActualHeight;
         }
 
         private static void SetupGradientBackground(Shape shape, ScrollViewer scroll) {
             var theme = GetCurrentChatTheme(scroll.DataContext as ViewModel.ConversationViewModel);
             bool isDark = Theme.IsDarkTheme();
             var appearance = isDark ? theme?.Appearance?.Dark : theme?.Appearance?.Light;
+            var gradient = appearance?.BubbleGradient;
 
-            if (appearance == null || appearance?.BubbleGradient?.Colors == null || appearance?.BubbleGradient?.Colors?.Count == 0) {
+            if (gradient?.Colors == null || gradient.Colors.Count == 0) {
+                GradientStates.Remove(shape);
                 ElementCompositionPreview.SetElementChildVisual(shape, null);
                 return;
             }
 
-            CompositionPropertySet scrollProp = ElementCompositionPreview.GetScrollViewerManipulationPropertySet(scroll);
+            if (AppParameters.CTEBubbleGradientDebug) {
+                gradient.Colors = new List<string> { "#0000FF", "#FFFF00", "#0000FF", "#FFFF00", "#0000FF", "#FFFF00", "#0000FF", "#FFFF00", "#0000FF" };
+            }
 
-            GeneralTransform gt = shape.TransformToVisual(scroll);
-            Point p = gt.TransformPoint(new Point(0, 0));
-            float offsetx = (float)(p.X + scroll.HorizontalOffset);
-            float offsety = (float)(p.Y + scroll.VerticalOffset);
+            float width = (float)shape.ActualWidth;
+            float height = (float)shape.ActualHeight;
+            if (width <= 0 || height <= 0) return; // размеры придут в SizeChanged
 
-            Compositor _compositor;
-            SpriteVisual _maskVisual;
-            CompositionSurfaceBrush _surfBrush;
-            CompositionMaskBrush _maskBrush;
-            CompositionBrush _brush = null;
+            Compositor compositor = Window.Current.Compositor;
 
-            _compositor = Window.Current.Compositor;
-            _surfBrush = (CompositionSurfaceBrush)shape.GetAlphaMask();
-            _maskBrush = _compositor.CreateMaskBrush();
-            _maskBrush.Mask = _surfBrush;
+            // Reuse visual and brushes
+            var visual = ElementCompositionPreview.GetElementChildVisual(shape) as SpriteVisual;
+            if (visual == null) {
+                visual = compositor.CreateSpriteVisual();
+                visual.Brush = compositor.CreateMaskBrush();
+                ElementCompositionPreview.SetElementChildVisual(shape, visual);
+            }
+            visual.Size = new Vector2(width, height);
 
-            if (IsGradientSupported) {
-                var gb = _compositor.CreateLinearGradientBrush();
-                ParseGradientColors(appearance.BubbleGradient, _compositor, gb);
-                gb.StartPoint = new Vector2(0f, 0f);
-                gb.EndPoint = new Vector2(1f, 1f);
-                _brush = gb;
+            var mask = (CompositionMaskBrush)visual.Brush;
+            mask.Mask = shape.GetAlphaMask();
+
+            if (!IsGradientSupported) {
+                GradientStates.Remove(shape);
+                mask.Source = compositor.CreateColorBrush(ParseHex(appearance.AccentColor));
+                return;
+            }
+
+            var brush = mask.Source as CompositionLinearGradientBrush;
+            if (brush == null) mask.Source = brush = compositor.CreateLinearGradientBrush();
+            brush.ColorStops.Clear();
+            ParseGradientColors(gradient, compositor, brush);
+
+            // Новое состояние с пустой геометрией заставляет пересчитать точки.
+            var state = new GradientState { Brush = brush, Angle = gradient.Angle };
+            GradientStates[shape] = state;
+            PositionGradient(shape, scroll, state);
+        }
+
+        private static void PositionGradient(Shape shape, ScrollViewer scroll, GradientState state) {
+            var size = new Vector2((float)shape.ActualWidth, (float)shape.ActualHeight);
+            var area = new Vector2((float)scroll.ActualWidth, (float)scroll.ActualHeight);
+            if (size.X <= 0 || size.Y <= 0 || !(scroll.Content is UIElement content)) return;
+
+            // Позиция внутри содержимого списка не зависит от текущего смещения скролла.
+            Point inContent, origin;
+            try {
+                inContent = shape.TransformToVisual(content).TransformPoint(new Point(0, 0));
+                origin = content.TransformToVisual(scroll).TransformPoint(new Point(0, 0));
+            } catch (Exception) {
+                return; // элемент уже не в дереве, а Unloaded ещё не пришёл
+            }
+
+            // Смещение самого содержимого по Y важно, только когда список короче окна и не скроллится.
+            var position = new Vector2(
+                (float)(inContent.X + origin.X + scroll.HorizontalOffset),
+                (float)(inContent.Y + (scroll.ScrollableHeight > 0 ? 0 : origin.Y)));
+
+            if (size == state.Size && area == state.Area && Vector2.Distance(position, state.Position) < 0.5f) return;
+            state.Position = position;
+            state.Size = size;
+            state.Area = area;
+
+            // Угол как в CSS linear-gradient: 0 — снизу вверх, 90 — слева направо, 135 — вправо и вниз.
+            double radians = state.Angle * Math.PI / 180d;
+            var direction = new Vector2((float)Math.Sin(radians), -(float)Math.Cos(radians));
+
+            // Градиент строится по всей видимой области списка: крайние углы получают крайние цвета.
+            float length = Math.Abs(area.X * direction.X) + Math.Abs(area.Y * direction.Y);
+            if (length <= 0) return;
+            Vector2 start = area / 2f - direction * (length / 2f);
+
+            var brush = state.Brush;
+            Vector2 unit, delta;
+            if (ApiInformation.IsPropertyPresent("Windows.UI.Composition.CompositionGradientBrush", "MappingMode")) {
+                // Координаты кисти в пикселях облачка.
+                brush.MappingMode = CompositionMappingMode.Absolute;
+                unit = Vector2.One;
+                delta = direction * length;
             } else {
-                var cb = _compositor.CreateColorBrush(ParseHex(appearance.AccentColor));
-                _brush = cb;
+                // Старые системы: координаты в долях облачка. Компенсируем растяжение, чтобы угол не зависел от пропорций.
+                unit = new Vector2(1f / size.X, 1f / size.Y);
+                var g = new Vector2(size.X * direction.X, size.Y * direction.Y) / length;
+                delta = g / g.LengthSquared();
             }
 
-            _maskBrush.Source = _brush;
+            Vector2 localStart = (start - position) * unit;
+            var scrollProp = ElementCompositionPreview.GetScrollViewerManipulationPropertySet(scroll);
+            AnimateGradientPoint(brush, "StartPoint", scrollProp, localStart, unit);
+            AnimateGradientPoint(brush, "EndPoint", scrollProp, localStart + delta, unit);
+        }
 
-            _maskVisual = _compositor.CreateSpriteVisual();
-            _maskVisual.Brush = _maskBrush;
-            _maskVisual.Size = new Vector2((float)shape.ActualWidth, (float)shape.ActualHeight);
-
-            ElementCompositionPreview.SetElementChildVisual(shape, _maskVisual);
-
-            if (IsGradientSupported) {
-                float xdiff = 1f / _maskVisual.Size.X;
-                float xdiffw = (float)scroll.ActualWidth * xdiff;
-                float xdiffo = offsetx * xdiff;
-
-                float ydiff = 1f / _maskVisual.Size.Y;
-                float ydiffh = (float)scroll.ActualHeight * ydiff;
-                float ydiffo = (float)offsety * ydiff;
-
-                ExpressionAnimation expl = _compositor.CreateExpressionAnimation();
-                expl.SetReferenceParameter("Scroll", scrollProp);
-                expl.SetScalarParameter("diff", xdiff);
-                expl.SetScalarParameter("diffw", xdiffw);
-                expl.SetScalarParameter("diffo", xdiffo);
-                expl.Expression = "Min((-Scroll.Translation.X * diff) - diffo, ((-Scroll.Translation.X * diff) - diffo) + (diffw + (444 * diff)))";
-
-                ExpressionAnimation expr = _compositor.CreateExpressionAnimation();
-                expr.SetReferenceParameter("Scroll", scrollProp);
-                expr.SetScalarParameter("diff", xdiff);
-                expr.SetScalarParameter("diffw", xdiffw);
-                expr.SetScalarParameter("diffo", xdiffo);
-                expr.Expression = "((-Scroll.Translation.X * diff) - diffo) + diffw";
-
-                ExpressionAnimation expt = _compositor.CreateExpressionAnimation();
-                expt.SetReferenceParameter("Scroll", scrollProp);
-                expt.SetScalarParameter("diff", ydiff);
-                expt.SetScalarParameter("diffo", ydiffo);
-                expt.Expression = "(-Scroll.Translation.Y * diff) - diffo";
-
-                ExpressionAnimation expb = _compositor.CreateExpressionAnimation();
-                expb.SetReferenceParameter("Scroll", scrollProp);
-                expb.SetScalarParameter("diff", ydiff);
-                expb.SetScalarParameter("diffh", ydiffh);
-                expb.SetScalarParameter("diffo", ydiffo);
-                expb.Expression = "((-Scroll.Translation.Y * diff) - diffo) + diffh";
-
-                _brush.StartAnimation("StartPoint.X", expl);
-                _brush.StartAnimation("EndPoint.X", expr);
-                _brush.StartAnimation("StartPoint.Y", expt);
-                _brush.StartAnimation("EndPoint.Y", expb);
-            }
+        // Держит градиент неподвижным относительно списка, пока облачко скроллится.
+        private static void AnimateGradientPoint(CompositionObject brush, string property, CompositionPropertySet scrollProp, Vector2 origin, Vector2 unit) {
+            var animation = brush.Compositor.CreateExpressionAnimation("origin - Vector2(scroll.Translation.X, scroll.Translation.Y) * unit");
+            animation.SetReferenceParameter("scroll", scrollProp);
+            animation.SetVector2Parameter("origin", origin);
+            animation.SetVector2Parameter("unit", unit);
+            brush.StartAnimation(property, animation);
         }
 
         private static void ParseGradientColors(Gradient g, Compositor compositor, CompositionLinearGradientBrush gradient) {
-            float diff = 1f / (g.Colors.Count - 1);
+            float diff = g.Colors.Count > 1 ? 1f / (g.Colors.Count - 1) : 0f;
             for (int i = 0; i < g.Colors.Count; i++) {
                 float stop = i * diff;
                 gradient.ColorStops.Add(compositor.CreateColorGradientStop(stop, ParseHex(g.Colors[i])));
@@ -448,122 +612,275 @@ namespace Elorucov.Laney.Services.UI {
 
         #endregion
 
-        public static void SetThemeStyles(FrameworkElement root) {
-            var theme = GetCurrentChatTheme(root.DataContext as ViewModel.ConversationViewModel);
-            var resources = root.Resources.ThemeDictionaries;
+        #region Brushes of the chat root element
+
+        // Система смены цвета прямо в ресурсах ThemeDictionaries,
+        // раньше при смены стиля чата все ресурсы пересоздавались,
+        // а цвета обновлялись путём переключения темы корневого элемента (свойство RequestedTheme),
+        // только вот этот способ работало нестабильно.
+
+        // Важно: Кисти нужно создать ДО того, как корень попадёт в визуальное дерево (см. RegisterChatRootElement).
+
+        private const string DarkThemeKey = "Default";
+        private const string LightThemeKey = "Light";
+
+        // Дефолтные значния кистей из ресурсов приложения
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Brush, System.Action> BrushResets
+            = new System.Runtime.CompilerServices.ConditionalWeakTable<Brush, System.Action>();
+
+        private static object FindAppResource(string themeKey, string key) {
             try {
-                if (resources.ContainsKey("Default")) resources.Remove("Default");
-                if (resources.ContainsKey("Light")) resources.Remove("Light");
+                return FindResource(Application.Current.Resources, themeKey, key);
             } catch (Exception ex) {
-                Log.Error($"Some f**king error when clearing theme dictionaries on ChatThemeService.SetThemeStyles! 0x{ex.HResult.ToString("x8")}");
+                Log.Error($"ChatThemeService.FindAppResource({themeKey}, {key}) failed. 0x{ex.HResult.ToString("x8")}");
+                return null;
             }
-            if (theme?.Appearance != null) {
-                string laccent = theme.Appearance.Light.AccentColor;
-                string daccent = theme.Appearance.Dark.AccentColor;
-                string laltaccent = theme.Appearance.Light.AccentColor;
-                string daltaccent = theme.Appearance.Dark.AccentColor;
+        }
 
-                string AlternativeAccentDark = theme.Appearance.Id == "mable" ?
-                    string.Empty : $@"<SolidColorBrush x:Key=""AlternativeAccentBrush"" Color=""{daltaccent}""/>";
-                string AlternativeAccentLight = theme.Appearance.Id == "mable" ?
-                    string.Empty : $@"<SolidColorBrush x:Key=""AlternativeAccentBrush"" Color=""{laltaccent}""/>";
-                string AlternativeMessageControlForegroundAccentDark = theme.Appearance.Id == "mable" ?
-                    string.Empty : $@"<SolidColorBrush x:Key=""AlternativeMessageControlForegroundAccentBrush"" Color=""{daltaccent}""/>";
-                string AlternativeMessageControlForegroundAccentLight = theme.Appearance.Id == "mable" ?
-                    string.Empty : $@"<SolidColorBrush x:Key=""AlternativeMessageControlForegroundAccentBrush"" Color=""{laltaccent}""/>";
-                string SystemControlBackgroundAccentDark = theme.Appearance.Id == "mable" ?
-                    string.Empty : $@"<SolidColorBrush x:Key=""SystemControlBackgroundAccentBrush"" Color=""{daccent}""/>";
-                string SystemControlBackgroundAccentLight = theme.Appearance.Id == "mable" ?
-                    string.Empty : $@"<SolidColorBrush x:Key=""SystemControlBackgroundAccentBrush"" Color=""{laccent}""/>";
-                string SystemControlForegroundAccentDark = theme.Appearance.Id == "mable" ?
-                    string.Empty : $@"<SolidColorBrush x:Key=""SystemControlForegroundAccentBrush"" Color=""{daccent}""/>";
-                string SystemControlForegroundAccentLight = theme.Appearance.Id == "mable" ?
-                    string.Empty : $@"<SolidColorBrush x:Key=""SystemControlForegroundAccentBrush"" Color=""{laccent}""/>";
+        private static object FindResource(ResourceDictionary dict, string themeKey, string key) {
+            if (themeKey != null && dict.ThemeDictionaries.TryGetValue(themeKey, out object td) && td is ResourceDictionary trd) {
+                var r = FindResource(trd, null, key);
+                if (r != null) return r;
+            }
+            if (dict.TryGetValue(key, out object value)) return value;
+            foreach (var merged in dict.MergedDictionaries) {
+                var r = FindResource(merged, themeKey, key);
+                if (r != null) return r;
+            }
+            return null;
+        }
 
-                string ConvViewHeaderForegroundDark = theme.Appearance.Id == "mable" ?
-                    string.Empty : $@"<SolidColorBrush x:Key=""ConvViewHeaderForegroundBrush"" Color=""{theme.Appearance.Dark.HeaderTint}""/>";
-                string ConvViewHeaderForegroundLight = theme.Appearance.Id == "mable" ?
-                    string.Empty : $@"<SolidColorBrush x:Key=""ConvViewHeaderForegroundBrush"" Color=""{theme.Appearance.Light.HeaderTint}""/>";
-                string ConvViewHeaderTextForegroundLight = theme.Appearance.Id == "mable" ?
-                    string.Empty : $@"<SolidColorBrush x:Key=""ConvViewHeaderTextForegroundBrush"" Color=""{theme.Appearance.Light.HeaderTint}""/>";
-                string WriteBarIconDark = theme.Appearance.Id == "mable" ?
-                    string.Empty : $@"<SolidColorBrush x:Key=""WriteBarIconBrush"" Color=""{theme.Appearance.Dark.WriteBarTint}""/>";
-                string WriteBarIconLight = theme.Appearance.Id == "mable" ?
-                    string.Empty : $@"<SolidColorBrush x:Key=""WriteBarIconBrush"" Color=""{theme.Appearance.Light.WriteBarTint}""/>";
+        private static Color GetAppColor(string key, Color fallback) {
+            return FindAppResource(null, key) is Color c ? c : fallback;
+        }
 
-                string BubbleIncoming = theme.Background == null ?
-                    string.Empty : $@"<SolidColorBrush x:Key=""VKImBubbleIncomingBrush"" Color=""#FFF""/>";
-                string TransparentLight = theme.Background == null ?
-                    string.Empty : $@"<SolidColorBrush x:Key=""TransparentBubbleBrush"" Color=""#FFF""/>";
-                string TransparentDark = theme.Background == null ?
-                    string.Empty : $@"<SolidColorBrush x:Key=""TransparentBubbleBrush"" Color=""#2C2D2E""/>";
+        private static T FindBrush<T>(FrameworkElement root, string themeKey, string key) where T : Brush {
+            var themes = root.Resources.ThemeDictionaries;
+            if (themes.TryGetValue(themeKey, out object td) && td is ResourceDictionary rd && rd.TryGetValue(key, out object b)) return b as T;
+            return null;
+        }
 
-                string dxaml = $@"
-<ResourceDictionary x:Key=""Default""
-    xmlns=""http://schemas.microsoft.com/winfx/2006/xaml/presentation"" 
-    xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml"">
-    {AlternativeAccentDark}
-    {AlternativeMessageControlForegroundAccentDark}
-    {SystemControlBackgroundAccentDark}
-    {SystemControlForegroundAccentDark}
-    {ConvViewHeaderForegroundDark}
-    {WriteBarIconDark}
-    {TransparentDark}
-</ResourceDictionary>
-";
-                string lxaml = $@"
-<ResourceDictionary x:Key=""Light""
-    xmlns=""http://schemas.microsoft.com/winfx/2006/xaml/presentation"" 
-    xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml"">
-    {AlternativeAccentLight}
-    {AlternativeMessageControlForegroundAccentLight}
-    {SystemControlBackgroundAccentLight}
-    {SystemControlForegroundAccentLight}
-    {ConvViewHeaderForegroundLight}
-    {ConvViewHeaderTextForegroundLight}
-    {WriteBarIconLight}
-    {BubbleIncoming}
-    {TransparentLight}
-</ResourceDictionary>
-";
-                ResourceDictionary dark = XamlReader.Load(dxaml) as ResourceDictionary;
-                ResourceDictionary light = XamlReader.Load(lxaml) as ResourceDictionary;
-                resources.Add("Default", dark);
-                resources.Add("Light", light);
-            } else if (theme?.Background != null) {
-                string dxaml = $@"
-<ResourceDictionary x:Key=""Default""
-    xmlns=""http://schemas.microsoft.com/winfx/2006/xaml/presentation"" 
-    xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml"">
-    <SolidColorBrush x:Key=""VKImBubbleIncomingBrush"" Color=""{{StaticResource VKGray800Color}}""/>
-    <SolidColorBrush x:Key=""TransparentBubbleBrush"" Color=""#2C2D2E""/>
-</ResourceDictionary>
-";
+        // Возвращает кисть корня. Если её ещё нет, создаёт копию кисти из ресурсов приложения.
+        private static T GetOrCreateBrush<T>(FrameworkElement root, string themeKey, string key, Func<T> createEmpty) where T : Brush {
+            var existing = FindBrush<T>(root, themeKey, key);
+            if (existing != null) return existing;
 
-                string lxaml = $@"
-<ResourceDictionary x:Key=""Light""
-    xmlns=""http://schemas.microsoft.com/winfx/2006/xaml/presentation"" 
-    xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml"">
-    <SolidColorBrush x:Key=""VKImBubbleIncomingBrush"" Color=""#FFF""/>
-    <SolidColorBrush x:Key=""TransparentBubbleBrush"" Color=""#FFF""/>
-</ResourceDictionary>
-";
-                ResourceDictionary dark = XamlReader.Load(dxaml) as ResourceDictionary;
-                ResourceDictionary light = XamlReader.Load(lxaml) as ResourceDictionary;
-                resources.Add("Default", dark);
-                resources.Add("Light", light);
+            var themes = root.Resources.ThemeDictionaries;
+            ResourceDictionary dict;
+            if (themes.TryGetValue(themeKey, out object td) && td is ResourceDictionary found) {
+                dict = found;
+            } else {
+                dict = new ResourceDictionary();
+                themes[themeKey] = dict;
             }
 
-            root.RequestedTheme = Application.Current.RequestedTheme == ApplicationTheme.Light ?
-                ElementTheme.Dark : ElementTheme.Light;
-            root.RequestedTheme = ElementTheme.Default;
+            T brush = null;
+            System.Action reset = null;
+            if (FindAppResource(themeKey, key) is T source) {
+                brush = CloneBrush(source, out reset);
+            }
+            if (brush == null) brush = createEmpty();
+
+            if (reset != null) BrushResets.Add(brush, reset);
+            dict[key] = brush;
+            return brush;
+        }
+
+        private static T CloneBrush<T>(T source, out System.Action reset) where T : Brush {
+            reset = null;
+            if (source is SolidColorBrush sb) {
+                var copy = new SolidColorBrush(sb.Color) { Opacity = sb.Opacity };
+                Color def = sb.Color;
+                reset = () => copy.Color = def;
+                return copy as T;
+            }
+            if (source is LinearGradientBrush lb) {
+                var copy = new LinearGradientBrush { StartPoint = lb.StartPoint, EndPoint = lb.EndPoint, Opacity = lb.Opacity };
+                var defaults = new List<Color>();
+                foreach (var stop in lb.GradientStops) {
+                    copy.GradientStops.Add(new GradientStop { Offset = stop.Offset, Color = stop.Color });
+                    defaults.Add(stop.Color);
+                }
+                reset = () => {
+                    for (int i = 0; i < copy.GradientStops.Count && i < defaults.Count; i++) copy.GradientStops[i].Color = defaults[i];
+                };
+                return copy as T;
+            }
+            if (source is BackdropBrush bd) {
+                var copy = new BackdropBrush { BlurAmount = bd.BlurAmount, TintOpacity = bd.TintOpacity, TintColor = bd.TintColor, FallbackColor = bd.FallbackColor };
+                var (blur, opacity, tint, fallback) = (bd.BlurAmount, bd.TintOpacity, bd.TintColor, bd.FallbackColor);
+                reset = () => {
+                    copy.BlurAmount = blur;
+                    copy.TintOpacity = opacity;
+                    copy.TintColor = tint;
+                    copy.FallbackColor = fallback;
+                };
+                return copy as T;
+            }
+            return null;
+        }
+
+        // с помощью null возвращаем то, что в ресурсах приложения.
+        private static void ApplySolid(FrameworkElement root, string themeKey, string key, Color? color) {
+            if (color == null) {
+                ResetBrush(root, themeKey, key);
+                return;
+            }
+            GetOrCreateBrush(root, themeKey, key, () => new SolidColorBrush()).Color = color.Value;
+        }
+
+        private static void ApplyHeaderGradient(FrameworkElement root, string themeKey, string key, Color? overlay, byte alpha) {
+            if (overlay == null) {
+                ResetBrush(root, themeKey, key);
+                return;
+            }
+            var brush = GetOrCreateBrush(root, themeKey, key, () => new LinearGradientBrush {
+                StartPoint = new Point(0, 0), EndPoint = new Point(0, 1)
+            });
+            if (brush.GradientStops.Count != 2) {
+                brush.GradientStops.Clear();
+                brush.GradientStops.Add(new GradientStop { Offset = 0 });
+                brush.GradientStops.Add(new GradientStop { Offset = 1 });
+            }
+            Color c = overlay.Value;
+            brush.GradientStops[0].Color = Color.FromArgb(alpha, c.R, c.G, c.B);
+            brush.GradientStops[1].Color = Color.FromArgb(0x00, c.R, c.G, c.B);
+        }
+
+        private static void ApplyBackdrop(FrameworkElement root, string themeKey, string key, Color? tint, double tintOpacity, Color fallback, double blurAmount) {
+            if (tint == null) {
+                ResetBrush(root, themeKey, key);
+                return;
+            }
+            var brush = GetOrCreateBrush(root, themeKey, key, () => new BackdropBrush());
+            brush.BlurAmount = blurAmount;
+            brush.TintOpacity = tintOpacity;
+            brush.TintColor = tint.Value;
+            brush.FallbackColor = fallback;
+        }
+
+        private static void ApplySolid(FrameworkElement root, string key, Color? dark, Color? light) {
+            ApplySolid(root, DarkThemeKey, key, dark);
+            ApplySolid(root, LightThemeKey, key, light);
+        }
+
+        // Сброс созданных и добавленных в ресурсы вручную кистей.
+        private static void ResetBrush(FrameworkElement root, string themeKey, string key) {
+            var brush = FindBrush<Brush>(root, themeKey, key);
+            if (brush != null && BrushResets.TryGetValue(brush, out System.Action reset)) reset();
+        }
+
+        private static Color WithAlpha(byte alpha, string hexWithoutAlpha) {
+            return ParseHex("#" + alpha.ToString("X2") + hexWithoutAlpha.TrimStart('#'));
+        }
+
+        #endregion
+
+        public static void SetThemeStylesLego(FrameworkElement root) {
+            var theme = GetCurrentChatTheme(root.DataContext as ViewModel.ConversationViewModel);
+            var appearance = theme?.Appearance;
+            bool hasAppearance = appearance != null;
+            bool backgroundOnly = !hasAppearance && theme?.Background != null;
+
+            try {
+                // Accent colors
+                Color? dAccent = hasAppearance ? ParseHex(appearance.Dark.AccentColor) : (Color?)null;
+                Color? lAccent = hasAppearance ? ParseHex(appearance.Light.AccentColor) : (Color?)null;
+                ApplySolid(root, "AlternativeAccentBrush", hasAppearance ? Color.FromArgb(0x66, 255, 255, 255) : (Color?)null,
+                    hasAppearance ? Color.FromArgb(0x4A, 0, 0, 0) : (Color?)null);
+                ApplySolid(root, "AlternativeMessageControlForegroundAccentBrush", dAccent, lAccent);
+                ApplySolid(root, "SystemControlBackgroundAccentBrush", dAccent, lAccent);
+                ApplySolid(root, "SystemControlForegroundAccentBrush", dAccent, lAccent);
+
+                // Overlay
+                string overlayDark = !hasAppearance ? null : string.IsNullOrEmpty(appearance.Dark.OverlayTint) ? "2f2f2f" : appearance.Dark.OverlayTint.Substring(1);
+                string overlayLight = !hasAppearance ? null : string.IsNullOrEmpty(appearance.Light.OverlayTint) ? "2f2f2f" : appearance.Light.OverlayTint.Substring(1);
+                Color? dOverlay = hasAppearance ? ParseHex("#" + overlayDark) : (Color?)null;
+                Color? lOverlay = hasAppearance ? ParseHex("#" + overlayLight) : (Color?)null;
+
+                ApplyHeaderGradient(root, DarkThemeKey, "LegoHeaderGradientBrush", dOverlay, 0x64);
+                ApplyHeaderGradient(root, LightThemeKey, "LegoHeaderGradientBrush", lOverlay, 0x64);
+                ApplyHeaderGradient(root, DarkThemeKey, "LegoHeaderFallbackGradientBrush", dOverlay, 0xEF);
+                ApplyHeaderGradient(root, LightThemeKey, "LegoHeaderFallbackGradientBrush", lOverlay, 0xEF);
+                ApplySolid(root, "LegoOverlayBackgroundBrush",
+                    hasAppearance ? WithAlpha(0xEF, overlayDark) : (Color?)null, hasAppearance ? WithAlpha(0xEF, overlayLight) : (Color?)null);
+                ApplyBackdrop(root, DarkThemeKey, "LegoOverlayBlurBackgroundBrush", dOverlay, 0.937, hasAppearance ? WithAlpha(0xEF, overlayDark) : default(Color), 12);
+                ApplyBackdrop(root, LightThemeKey, "LegoOverlayBlurBackgroundBrush", lOverlay, 0.937, hasAppearance ? WithAlpha(0xEF, overlayLight) : default(Color), 12);
+
+                // Header and write bar
+                Color? white = hasAppearance ? Colors.White : (Color?)null;
+                ApplySolid(root, "ConvViewHeaderForegroundBrush", white, white);
+                ApplySolid(root, "ConvViewHeaderTextForegroundBrush", white, white);
+                ApplySolid(root, "VKTextSubheadBrush", white, hasAppearance ? Colors.Black : (Color?)null);
+                ApplySolid(root, "TextFillColorTertiaryBrush", white, null);
+                ApplySolid(root, "WriteBarIconBrush", (Color?)null, white);
+
+                // Outgoing bubbles
+                string bubbleDark = !hasAppearance ? null : string.IsNullOrEmpty(appearance.Dark.OverlayTint) ? "2f2f2f" : appearance.Dark.OverlayTint.Substring(1);
+                ApplyBackdrop(root, DarkThemeKey, "LegoOutgoingMessageBubbleBrush", hasAppearance ? ParseHex("#" + bubbleDark) : (Color?)null,
+                    0.86, hasAppearance ? WithAlpha(0xDB, bubbleDark) : default(Color), 12);
+                ApplyBackdrop(root, LightThemeKey, "LegoOutgoingMessageBubbleBrush", lOverlay,
+                    0.66, hasAppearance ? WithAlpha(0xA8, overlayLight) : default(Color), 12);
+                ApplySolid(root, "LegoOutgoingMessageOverlayBrush",
+                    hasAppearance ? WithAlpha(0xDB, overlayDark) : (Color?)null, hasAppearance ? WithAlpha(0xA8, overlayLight) : (Color?)null);
+
+                // Incoming and transparent bubbles
+                bool tinted = hasAppearance || backgroundOnly;
+                ApplySolid(root, "TransparentBubbleBrush",
+                    tinted ? ParseHex("#2C2D2E") : (Color?)null, tinted ? Colors.White : (Color?)null);
+                ApplySolid(root, "VKImBubbleIncomingBrush",
+                    backgroundOnly ? GetAppColor("VKGray800Color", ParseHex("#2C2D2E")) : (Color?)null, backgroundOnly ? Colors.White : (Color?)null);
+            } catch (Exception ex) {
+                Log.Error($"ChatThemeService.SetThemeStylesLego failed! 0x{ex.HResult.ToString("x8")}: {ex.Message}");
+            }
+        }
+
+        public static void SetThemeStylesLegacy(FrameworkElement root) {
+            var theme = GetCurrentChatTheme(root.DataContext as ViewModel.ConversationViewModel);
+            var appearance = theme?.Appearance;
+            bool hasAppearance = appearance != null;
+            bool backgroundOnly = !hasAppearance && theme?.Background != null;
+            bool hasTint = hasAppearance && appearance.Id != "mable"; // у "mable" остаются дефолтные цвета
+
+            try {
+                Color? dAccent = hasTint ? ParseHex(appearance.Dark.AccentColor) : (Color?)null;
+                Color? lAccent = hasTint ? ParseHex(appearance.Light.AccentColor) : (Color?)null;
+                ApplySolid(root, "AlternativeAccentBrush", dAccent, lAccent);
+                ApplySolid(root, "AlternativeMessageControlForegroundAccentBrush", dAccent, lAccent);
+                ApplySolid(root, "SystemControlBackgroundAccentBrush", dAccent, lAccent);
+                ApplySolid(root, "SystemControlForegroundAccentBrush", dAccent, lAccent);
+
+                Color? dHeader = hasTint ? ParseHex(appearance.Dark.HeaderTint) : (Color?)null;
+                Color? lHeader = hasTint ? ParseHex(appearance.Light.HeaderTint) : (Color?)null;
+                ApplySolid(root, "ConvViewHeaderForegroundBrush", dHeader, lHeader);
+                ApplySolid(root, "ConvViewHeaderTextForegroundBrush", (Color?)null, lHeader);
+                ApplySolid(root, "WriteBarIconBrush",
+                    hasTint ? ParseHex(appearance.Dark.WriteBarTint) : (Color?)null, hasTint ? ParseHex(appearance.Light.WriteBarTint) : (Color?)null);
+
+                ApplySolid(root, "VKTextSubheadBrush",
+                    hasAppearance ? GetAppColor("VKGray400Color", Colors.Gray) : (Color?)null,
+                    hasAppearance ? GetAppColor("VKSteelGray500Color", Colors.Gray) : (Color?)null);
+
+                bool hasBackground = theme?.Background != null;
+                ApplySolid(root, "TransparentBubbleBrush",
+                    hasBackground ? ParseHex("#2C2D2E") : (Color?)null, hasBackground ? Colors.White : (Color?)null);
+                ApplySolid(root, "VKImBubbleIncomingBrush",
+                    backgroundOnly ? GetAppColor("VKGray800Color", ParseHex("#2C2D2E")) : (Color?)null,
+                    hasBackground ? Colors.White : (Color?)null);
+            } catch (Exception ex) {
+                Log.Error($"ChatThemeService.SetThemeStylesLegacy failed! 0x{ex.HResult.ToString("x8")}: {ex.Message}");
+            }
         }
 
         public static Color ParseHex(string hex) {
             string aa, rs, gs, bs;
 
+            if (hex.Length == 4 || hex.Length == 5) {
+                hex = "#" + String.Concat(hex.Substring(1).Select(ch => new string(ch, 2)));
+            }
+
             if (hex.Length == 7) {
-                aa = string.Empty;
+                aa = String.Empty;
                 rs = hex.Substring(1, 2);
                 gs = hex.Substring(3, 2);
                 bs = hex.Substring(5, 2);

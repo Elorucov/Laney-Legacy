@@ -4,7 +4,7 @@ using System;
 using System.Runtime.CompilerServices;
 
 namespace Elorucov.VkAPI.Helpers {
-    public class VKResponseHelper {
+    public static class VKResponseHelper {
         public static object ParseResponse<T>(object response, [CallerMemberName] string caller = "") {
             try {
                 if (response is string restr) {

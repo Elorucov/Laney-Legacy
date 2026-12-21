@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class Account {
+    public static class Account {
         public static async Task<object> Ban(long id) {
             Dictionary<string, string> p = new Dictionary<string, string> {
                 { "owner_id", id.ToString() }

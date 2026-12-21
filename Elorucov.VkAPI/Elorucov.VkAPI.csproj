@@ -115,7 +115,6 @@
     <Compile Include="Helpers\VKResponseHelper.cs" />
     <Compile Include="Helpers\VKSkillIssueWorkarounds.cs" />
     <Compile Include="Methods\Account.cs" />
-    <Compile Include="Methods\Apps.cs" />
     <Compile Include="Methods\Audios.cs" />
     <Compile Include="Methods\Auth.cs" />
     <Compile Include="Methods\Docs.cs" />

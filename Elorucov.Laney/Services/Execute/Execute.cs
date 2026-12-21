@@ -189,18 +189,6 @@ namespace Elorucov.Laney.Services.Execute {
             return VKResponseHelper.ParseResponse<List<AlbumLite>>(res);
         }
 
-        public static async Task<object> GetVideoAlbums(long ownerId) {
-            Dictionary<string, string> p = new Dictionary<string, string> {
-                { "owner_id", ownerId.ToString() }
-            };
-
-            string code = await GetCodeAsync("getVideoAlbums.1");
-            p.Add("code", code);
-
-            var res = await API.SendRequestAsync("execute", p);
-            return VKResponseHelper.ParseResponse<List<AlbumLite>>(res);
-        }
-
         public static async Task<object> GetUGCPacks(long ownerId) {
             Dictionary<string, string> p = new Dictionary<string, string> {
                 { "owner_id", ownerId.ToString() }

@@ -5,6 +5,7 @@
     xmlns:wuix="using:Elorucov.Laney.Controls.WinUI"
     xmlns:tk="using:Elorucov.Laney.Controls.WinUI.Triggers"
     xmlns:local2="using:Elorucov.Laney.Controls"
+    xmlns:prim="using:Elorucov.Laney.Controls.Primitives"
     xmlns:local="using:Elorucov.Laney"
     xmlns:converters="using:Elorucov.Laney.Services.Converters"
     xmlns:animatedvisuals="using:Microsoft.UI.Xaml.Controls.AnimatedVisuals"
@@ -2053,6 +2054,19 @@
                         </ContentControl>
                     </Grid>
 
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="prim:OuterBorder">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="prim:OuterBorder">
+                    <Grid>
+                        <Rectangle x:Name="MainRectangle" Fill="{TemplateBinding Background}"/>
+                        <Rectangle x:Name="StrokeRectangle" Stroke="{TemplateBinding BorderBrush}"/>
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

@@ -5,6 +5,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:Elorucov.Laney.Controls"
+    xmlns:prim="using:Elorucov.Laney.Controls.Primitives"
     xmlns:elor="using:Elorucov.Toolkit.UWP.Controls"
     xmlns:msgatch="using:Elorucov.Laney.Controls.MessageAttachments"
     xmlns:mxc="using:Microsoft.UI.Xaml.Controls"
@@ -27,10 +28,36 @@
         <converters2:TimeToString x:Key="ts" />
         <converters:StickerToBitmap x:Key="stu"/>
 
+        <Style x:Key="DefaultDateStyle" TargetType="controls:Date">
+            <Setter Property="Background" Value="{ThemeResource VKBackgroundContentBrush}"/>
+            <Setter Property="Foreground" Value="{ThemeResource VKTextSubheadBrush}"/>
+            <Setter Property="Margin" Value="4"/>
+        </Style>
+
+        <Style x:Key="LegoDateStyle" TargetType="controls:Date">
+            <Setter Property="Background" Value="{ThemeResource LegoOverlayBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="#FFF"/>
+            <Setter Property="BorderBrush" Value="{StaticResource LegoBorderAlphaBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Margin" Value="4,2"/>
+        </Style>
+
+        <Style x:Key="InConvoDefaultCircleButtonStyle" TargetType="Button" BasedOn="{StaticResource CircleButtonStyle}">
+            <Setter Property="Background" Value="{ThemeResource MicaContentBackgroundOpaqueBrush}"/>
+            <Setter Property="Foreground" Value="{ThemeResource ApplicationSecondaryForegroundThemeBrush}"/>
+            <Setter Property="BorderBrush" Value="{ThemeResource CircleElevationBorderBrush}"/>
+        </Style>
+
+        <Style x:Key="InConvoLegoCircleButtonStyle" TargetType="Button" BasedOn="{StaticResource LegoOverlayButtonStyle}">
+            <Setter Property="Background" Value="{ThemeResource LegoOverlayBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="#FFF"/>
+            <Setter Property="FontWeight" Value="Regular"/>
+        </Style>
+
         <Style x:Key="ConvAccentStyle" TargetType="HyperlinkButton">
             <Setter Property="Foreground" Value="{ThemeResource ConvViewHeaderForegroundBrush}"/>
         </Style>
-        
+
         <SolidColorBrush x:Key="ListViewItemHoverAndPressedBrush" Color="Transparent"/>
         <SolidColorBrush x:Key="SystemControlHighlightListAccentLowBrush" Color="#7F7F7F1F"/>
         <SolidColorBrush x:Key="SystemControlHighlightListAccentMediumBrush" Color="#7F7F7F1F"/>
@@ -61,18 +88,23 @@
 
         <CollectionViewSource x:Key="GroupedMessages" x:Name="GroupedMessages" IsSourceGrouped="True" Source="{Binding Messages.GroupedMessages, Mode=OneWay}"/>
     </Page.Resources>
-    
+
     <Grid x:Name="Root">
+        <controls:ChatBackgroundControl x:Name="ChatBackgroundLego" x:DeferLoadStrategy="Lazy"/>
         <Grid x:Name="LayoutRoot" Visibility="{Binding IsReady}" Background="{ThemeResource VKBackgroundContentBrush}">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <Border x:Name="MicaSemiTransparent" Grid.RowSpan="3" x:DeferLoadStrategy="Lazy" Background="{ThemeResource VKBackgroundContentBrush}"/>
-            <controls:ChatBackgroundControl x:Name="ChatBackground" Grid.RowSpan="3"/>
 
-            <controls:ChatListView x:Name="chatListView" Grid.Row="1" SelectionMode="None" IsMultiSelectCheckBoxEnabled="False" IsItemClickEnabled="True" IncrementalLoadingThreshold="2" ShowsScrollingPlaceholders="False" VerticalContentAlignment="Bottom" ItemsSource="{x:Bind GroupedMessages.View, Mode=OneWay}" ContainerContentChanging="RegisterScrollEvents">
+            <Border x:Name="TitleBarPadding"/>
+
+            <Border x:Name="MicaSemiTransparent" Grid.RowSpan="4" x:DeferLoadStrategy="Lazy" Background="{ThemeResource VKBackgroundContentBrush}"/>
+            <controls:ChatBackgroundControl x:Name="ChatBackgroundLegacy" x:DeferLoadStrategy="Lazy" Grid.RowSpan="4"/>
+
+            <controls:ChatListView x:Name="chatListView" Grid.Row="2" SelectionMode="None" StickyBottomOffset="{x:Bind ChatListFooter.Height, Mode=OneWay}" IsMultiSelectCheckBoxEnabled="False" IsItemClickEnabled="True" IncrementalLoadingThreshold="2" ShowsScrollingPlaceholders="False" VerticalContentAlignment="Bottom" ItemsSource="{x:Bind GroupedMessages.View, Mode=OneWay}" ContainerContentChanging="RegisterScrollEvents">
                 <controls:ChatListView.ItemContainerStyle>
                     <Style TargetType="ListViewItem">
                         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -83,11 +115,11 @@
                 </controls:ChatListView.ItemContainerStyle>
                 <controls:ChatListView.ItemTemplate>
                     <DataTemplate x:DataType="mdl:LMessage">
-                        <mxc:SwipeControl MinHeight="32" DoubleTapped="SwipeControl_DoubleTapped" ContextRequested="ShowMsgContextMenu" DataContextChanged="MessageDataContextChanged"/>
+                        <mxc:SwipeControl MinHeight="24" DoubleTapped="SwipeControl_DoubleTapped" ContextRequested="ShowMsgContextMenu"/>
                     </DataTemplate>
                 </controls:ChatListView.ItemTemplate>
                 <ListView.Header>
-                    <Border Height="24"/>
+                    <Border x:Name="ChatListHeader" Height="24"/>
                 </ListView.Header>
                 <controls:ChatListView.ItemContainerTransitions>
                     <TransitionCollection>
@@ -96,23 +128,33 @@
                 </controls:ChatListView.ItemContainerTransitions>
                 <controls:ChatListView.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <ItemsStackPanel AreStickyGroupHeadersEnabled="False" GroupPadding="0" ItemsUpdatingScrollMode="KeepLastItemInView" VerticalAlignment="Bottom" CacheLength="1"/>
+                        <ItemsStackPanel AreStickyGroupHeadersEnabled="False" GroupPadding="0" ItemsUpdatingScrollMode="KeepLastItemInView" VerticalAlignment="Bottom" CacheLength="0"/>
                     </ItemsPanelTemplate>
                 </controls:ChatListView.ItemsPanel>
                 <controls:ChatListView.GroupStyle>
                     <GroupStyle HidesIfEmpty="True">
                         <GroupStyle.HeaderTemplate>
                             <DataTemplate x:DataType="gr:MessagesCollectionGroupItem">
-                                <controls:Date VerticalAlignment="Top" HorizontalAlignment="Center" Margin="4" DateTime="{x:Bind Key}" Click="Date_Click"/>
+                                <controls:Date Style="{StaticResource DefaultDateStyle}" VerticalAlignment="Top" HorizontalAlignment="Center" DateTime="{x:Bind Key}" Click="Date_Click" Loaded="DateControlInsideCLV_Loaded"/>
                             </DataTemplate>
                         </GroupStyle.HeaderTemplate>
                     </GroupStyle>
                 </controls:ChatListView.GroupStyle>
                 <controls:ChatListView.Footer>
-                    <Border Height="8"/>
+                    <Border x:Name="ChatListFooter" Height="8"/>
                 </controls:ChatListView.Footer>
             </controls:ChatListView>
-            <StackPanel x:Name="HeaderWithPin" VerticalAlignment="Top" Background="{ThemeResource VKBackgroundContentBrush}">
+
+            <Grid x:Name="LegoTitleBar" x:DeferLoadStrategy="Lazy" Grid.RowSpan="3" IsHitTestVisible="False" VerticalAlignment="Top">
+                <Border x:Name="LegoTitleBarBlur" x:DeferLoadStrategy="Lazy"/>
+                <Rectangle x:Name="LegoTitleBarBlurGradient" x:DeferLoadStrategy="Lazy" Fill="{ThemeResource LegoHeaderGradientBrush}"/>
+                <StackPanel x:Name="LegoTitleBarFallbackGradient">
+                    <Rectangle x:Name="LegoTitleBarHeaderOverlay" Fill="{ThemeResource LegoOverlayBackgroundBrush}"/>
+                    <Rectangle Height="64" Fill="{ThemeResource LegoHeaderFallbackGradientBrush}"/>
+                </StackPanel>
+            </Grid>
+
+            <StackPanel x:Name="HeaderWithPin" Grid.Row="1" VerticalAlignment="Top" Background="{ThemeResource VKBackgroundContentBrush}">
                 <Grid x:Name="HeaderInner">
                     <Grid x:Name="ConvInfoContainer" Height="48" VerticalAlignment="Top">
                         <Grid.Clip>
@@ -155,8 +197,12 @@
                             </Grid>
                         </HyperlinkButton>
                         <StackPanel Grid.Column="2" Orientation="Horizontal">
-                            <HyperlinkButton x:Name="SearchInChatBtn" x:Uid="searchInChatButton" Width="48" Height="48" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Content="" Foreground="{ThemeResource ConvViewHeaderForegroundBrush}" Click="SearchInChatBtn_Click"/>
-                            <HyperlinkButton x:Name="ContextMenuBtn" x:Uid="moreButton" Width="48" Height="48" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Content="" Command="{Binding ContextMenuCommand}" CommandParameter="{Binding ElementName=ContextMenuBtn}" Foreground="{ThemeResource ConvViewHeaderForegroundBrush}"/>
+                            <HyperlinkButton x:Name="SearchInChatBtn" x:Uid="searchInChatButton" Width="48" Height="48" Click="SearchInChatBtn_Click">
+                                <controls:FixedFontIcon Glyph="" Foreground="{ThemeResource ConvViewHeaderForegroundBrush}"/>
+                            </HyperlinkButton>
+                            <HyperlinkButton x:Name="ContextMenuBtn" x:Uid="moreButton" Width="48" Height="48" Command="{Binding ContextMenuCommand}" CommandParameter="{Binding ElementName=ContextMenuBtn}">
+                                <controls:FixedFontIcon Glyph="" Foreground="{ThemeResource ConvViewHeaderForegroundBrush}"/>
+                            </HyperlinkButton>
                         </StackPanel>
                     </Grid>
                     <Grid x:Name="MultiSelectCommandBar" Height="48" Visibility="Collapsed">
@@ -177,43 +223,45 @@
                 </Grid>
                 <HyperlinkButton x:Name="PinnedMsgBtn" Grid.Row="1" Grid.ColumnSpan="3" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Command="{Binding PinnedMessageCommand}" Visibility="Collapsed">
                     <Grid>
-                        <Rectangle VerticalAlignment="Top" Margin="12,0" Fill="{ThemeResource VKSeparatorAlphaBrush}" Height="1">
+                        <Rectangle x:Name="PinnedMsgSeparator" x:DeferLoadStrategy="Lazy" VerticalAlignment="Top" Margin="12,0" Fill="{ThemeResource VKSeparatorAlphaBrush}" Height="1">
                             <Rectangle.RenderTransform>
                                 <CompositeTransform TranslateY="-1"/>
                             </Rectangle.RenderTransform>
                         </Rectangle>
+                        <prim:OuterBorder x:Name="PinnedMsgOverlayBackground" x:DeferLoadStrategy="Lazy" ShapeRadius="12" Background="{ThemeResource LegoOverlayBackgroundBrush}" BorderThickness="1" BorderBrush="#1FFFFFFF"/>
                         <msgatch:CompactMessageControl x:Name="PinnedMessageControl" Margin="12,5" UseHeaderForegroundColor="True" HorizontalAlignment="Stretch"/>
                     </Grid>
                 </HyperlinkButton>
             </StackPanel>
-            <Rectangle x:Name="TitleBarSeparator" Grid.Row="1" VerticalAlignment="Top" Height="1" Fill="{ThemeResource NavigationViewContentGridBorderBrush}"/>
+            <Rectangle x:Name="TitleBarSeparator" x:DeferLoadStrategy="Lazy" Grid.Row="2" VerticalAlignment="Top" Height="1" Fill="{ThemeResource NavigationViewContentGridBorderBrush}"/>
 
-            <controls:Date x:Name="DateControl" Grid.Row="1" Visibility="{Binding FirstVisibleMessage, Converter={StaticResource vis}}" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="4,8,4,0" DateTime="{Binding FirstVisibleMessage.Date}" Click="Date_Click"/>
+            <controls:Date x:Name="DateControl" Style="{StaticResource DefaultDateStyle}" Grid.Row="2" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="4,8,4,0" Visibility="Collapsed" Click="Date_Click"/>
 
-            <StackPanel Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,12">
+            <StackPanel Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,12">
                 <Grid x:Name="ReactionsButtonContainer" Visibility="{Binding UnreadReactions, Mode=OneWay, Converter={StaticResource vis}, FallbackValue=Collapsed}">
-                    <Button Style="{StaticResource CircleButtonStyle}" Width="42" Height="42" Margin="0,12,24,12" BorderBrush="{ThemeResource CircleElevationBorderBrush}" Background="{ThemeResource MicaContentBackgroundOpaqueBrush}" Foreground="{ThemeResource ApplicationSecondaryForegroundThemeBrush}" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Content="" Command="{Binding GetToUnreadReactedMessageCommand}"/>
+                    <Button x:Name="ReactionsButton" Style="{StaticResource InConvoDefaultCircleButtonStyle}" Width="42" Height="42" Margin="0,12,24,12" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Content="" Command="{Binding GetToUnreadReactedMessageCommand}"/>
                     <Border IsHitTestVisible="False" Margin="28,4,0,0" Visibility="{Binding UnreadReactionsCount, Mode=OneWay, Converter={StaticResource umcv}}" VerticalAlignment="Top" Background="{Binding IsMuted, Mode=OneWay, Converter={StaticResource umcc}}" CornerRadius="10" Height="20" MinWidth="20" HorizontalAlignment="Left">
                         <TextBlock Text="{Binding UnreadReactionsCount, Mode=OneWay}" Foreground="White" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" FontFamily="Segoe UI" TextAlignment="Center" Padding="6,0"/>
                     </Border>
                 </Grid>
 
                 <Grid x:Name="MentionButtonContainer" Grid.Row="1" Visibility="{Binding HasMention}">
-                    <Button Style="{StaticResource CircleButtonStyle}" Width="42" Height="42" Margin="0,12,24,12" BorderBrush="{ThemeResource CircleElevationBorderBrush}" Background="{ThemeResource MicaContentBackgroundOpaqueBrush}" Foreground="{ThemeResource ApplicationSecondaryForegroundThemeBrush}" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Content="&#xE168;" Command="{Binding GoToMentionCommand}"/>
+                    <Button x:Name="MentionsButton" Style="{StaticResource InConvoDefaultCircleButtonStyle}" Width="42" Height="42" Margin="0,12,24,12" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Content="&#xE168;" Command="{Binding GoToMentionCommand}"/>
                 </Grid>
 
                 <Grid x:Name="DownButtonContainer" Grid.Row="1" Visibility="Collapsed">
-                    <Button Style="{StaticResource CircleButtonStyle}" Width="42" Height="42" Margin="0,12,24,12" BorderBrush="{ThemeResource CircleElevationBorderBrush}" Background="{ThemeResource MicaContentBackgroundOpaqueBrush}" Foreground="{ThemeResource ApplicationSecondaryForegroundThemeBrush}" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Content="&#xE1FD;" Command="{Binding ButtonDownCommand}"/>
+                    <Button x:Name="DownButton" Style="{StaticResource InConvoDefaultCircleButtonStyle}" Width="42" Height="42" Margin="0,12,24,12" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Content="&#xE1FD;" Command="{Binding ButtonDownCommand}"/>
                     <Border IsHitTestVisible="False" Margin="28,4,0,0" Visibility="{Binding UnreadMessagesCount, Mode=OneWay, Converter={StaticResource umcv}}" VerticalAlignment="Top" Background="{Binding IsMuted, Mode=OneWay, Converter={StaticResource umcc}}" CornerRadius="10" Height="20" MinWidth="20" HorizontalAlignment="Left">
                         <TextBlock Text="{Binding UnreadMessagesCount, Mode=OneWay}" Foreground="White" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" FontFamily="Segoe UI" TextAlignment="Center" Padding="6,0"/>
                     </Border>
                 </Grid>
             </StackPanel>
 
-            <Grid x:Name="EmptyDialogContainer" Grid.Row="1" Visibility="{Binding IsEmptyDialog}" Padding="0,0,0,92">
+            <Grid x:Name="EmptyDialogContainer" Grid.Row="2" Visibility="{Binding IsEmptyDialog}" Padding="0,0,0,92">
                 <Grid x:Name="EmptyDialogStub" Visibility="{Binding IsEmptyDialogStubVisible}" MaxWidth="480" Margin="16,0,16,0" VerticalAlignment="Center">
-                    <Border x:Name="EmptyDialogStubBackground" CornerRadius="{StaticResource OverlayCornerRadius}" Background="{ThemeResource VKBackgroundContentBrush}"/>
-                    <StackPanel>
+                    <Border x:Name="EmptyDialogStubBackground" x:DeferLoadStrategy="Lazy" CornerRadius="{StaticResource OverlayCornerRadius}" Background="{ThemeResource VKBackgroundContentBrush}"/>
+                    <prim:OuterBorder x:Name="EmptyDialogStubBackgroundLego" x:DeferLoadStrategy="Lazy" ShapeRadius="12" Background="{ThemeResource LegoOverlayBlurBackgroundBrush}" BorderBrush="{ThemeResource LegoBorderAlphaBrush}" BorderThickness="1"/>
+                    <StackPanel x:Name="EmptyDialogStubContent">
                         <elor:Avatar IsHitTestVisible="False" Width="80" Height="80" Margin="0,24,0,0" Grid.RowSpan="2" ImageSource="{Binding Photo, Converter={StaticResource bic}, ConverterParameter=ava, Mode=OneWay}" DisplayName="{Binding Title, Mode=OneWay}"/>
                         <TextBlock TextAlignment="Center" Margin="0,10,0,0" FontSize="19" LineHeight="23" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" Text="{Binding Title}"/>
                         <TextBlock TextAlignment="Center" Margin="0,10,0,0" FontSize="16" LineHeight="23" Foreground="{ThemeResource ApplicationSecondaryForegroundThemeBrush}" Text="{Binding EmptyDialogStubText}"/>
@@ -225,8 +273,8 @@
                 </Grid>
             </Grid>
 
-            <Border x:Name="StickersSuggestionContainer" Grid.RowSpan="2" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12" Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}" BorderBrush="{ThemeResource SurfaceStrokeColorFlyoutBrush}" BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}">
-                <Border.Resources>
+            <Grid x:Name="StickersSuggestionContainer" Grid.RowSpan="3" Visibility="Collapsed" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Margin="12" Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}" MaxWidth="1256" BorderBrush="{ThemeResource SurfaceStrokeColorFlyoutBrush}" BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}">
+                <Grid.Resources>
                     <Style TargetType="ListViewItem">
                         <Setter Property="MinWidth" Value="72"/>
                         <Setter Property="MinHeight" Value="72"/>
@@ -235,7 +283,8 @@
                         <Setter Property="Margin" Value="4"/>
                         <Setter Property="Padding" Value="4"/>
                     </Style>
-                </Border.Resources>
+                </Grid.Resources>
+                <prim:OuterBorder x:Name="StickersSuggestionBackgroundLego" x:DeferLoadStrategy="Lazy" ShapeRadius="12" Background="{ThemeResource LegoOverlayBlurBackgroundBrush}" BorderBrush="{ThemeResource LegoBorderAlphaBrush}" BorderThickness="1"/>
                 <ListView x:Name="StickersSuggestionList" SelectionMode="None" IsItemClickEnabled="True" HorizontalAlignment="Left" ScrollViewer.HorizontalScrollMode="Enabled" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.IsHorizontalRailEnabled="True" ScrollViewer.VerticalScrollMode="Disabled" ItemClick="StickersSuggestionList_ItemClick">
                     <ListView.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -248,11 +297,12 @@
                         </DataTemplate>
                     </ListView.ItemTemplate>
                 </ListView>
-            </Border>
-            <controls:MentionsPicker x:Name="mentionsPicker" Grid.RowSpan="2" Visibility="Collapsed"/>
+            </Grid>
+            <controls:MentionsPicker x:Name="mentionsPicker" Grid.RowSpan="3" MaxWidth="1280" Visibility="Collapsed"/>
 
-            <Grid x:Name="BottomControlsWrapper" Grid.Row="2" VerticalAlignment="Bottom" MaxWidth="1280">
-                <Rectangle x:Name="BottomControlsShadow" Margin="12,0,12,12" RadiusX="12" RadiusY="12" Fill="{ThemeResource VKUIWebWriteBarBrush}"/>
+            <Grid x:Name="BottomControlsWrapper" Grid.Row="3" VerticalAlignment="Bottom" MaxWidth="1280">
+                <Rectangle x:Name="BottomControlsShadow" x:DeferLoadStrategy="Lazy" Margin="12,0,12,12" RadiusX="12" RadiusY="12" Fill="{ThemeResource VKUIWebWriteBarBrush}"/>
+                <prim:OuterBorder x:Name="BottomControlsOverlayBackground" x:DeferLoadStrategy="Lazy" Margin="12,0,12,12" ShapeRadius="12" Background="{ThemeResource LegoOverlayBlurBackgroundBrush}" BorderThickness="1" BorderBrush="#1FFFFFFF"/>
                 <Grid x:Name="BottomControls" MinHeight="48" Margin="11,-1,11,11" CornerRadius="12" Background="{ThemeResource VKUIWebWriteBarBrush}" BorderBrush="{ThemeResource VKSeparatorAlphaBrush}" BorderThickness="1">
                     <ContentPresenter MinHeight="48" Visibility="{Binding IsBottomButtonShow, Converter={StaticResource siv}}" ContentTemplate="{Binding MessageSendRestriction, Converter={StaticResource mftmp}}" VerticalContentAlignment="Stretch" HorizontalContentAlignment="Stretch"/>
                     <HyperlinkButton x:Name="BottomButton" Visibility="{Binding IsBottomButtonShow, Converter={StaticResource vis}}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" FontWeight="SemiBold" Command="{Binding BottomButtonCommand}" Content="{Binding BottomButtonContent}"/>
@@ -284,11 +334,14 @@
             </Grid>
         </Grid>
         <mxc:ProgressBar x:Name="Progress" VerticalAlignment="Top" IsIndeterminate="{Binding IsLoading}" IsHitTestVisible="False" Background="Transparent" Foreground="{ThemeResource SystemControlBackgroundAccentBrush}" Value="0"/>
-        <StackPanel x:Name="ErrorPlaceholder" Grid.Row="1" MaxWidth="480" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{ThemeResource VKBackgroundContentBrush}" Margin="16,0" Padding="24,0" CornerRadius="{StaticResource OverlayCornerRadius}" Visibility="{Binding ErrorInfo, Converter={StaticResource vis}}">
-            <controls:FixedFontIcon Margin="0,24,0,0" FontSize="48" Glyph=""/>
-            <TextBlock Margin="0,10,0,0" TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource SubtitleTextBlockStyle}" Text="{Binding ErrorTitle}"/>
-            <TextBlock Margin="0,10,0,0" TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource BodyTextBlockStyle}" Text="{Binding ErrorInfo}"/>
-            <Button Margin="0,16,0,24" HorizontalAlignment="Center" Style="{StaticResource AccentButtonStyle}" x:Uid="retrybtn" Command="{Binding RetryCommand, Mode=OneWay}"/>
-        </StackPanel>
+        <Grid x:Name="ErrorPlaceholder" Grid.Row="1" MaxWidth="480" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{ThemeResource VKBackgroundContentBrush}" Margin="16,0" CornerRadius="{StaticResource OverlayCornerRadius}" Visibility="{Binding ErrorInfo, Converter={StaticResource vis}}">
+            <prim:OuterBorder x:Name="ErrorPlaceholderBackgroundLego" x:DeferLoadStrategy="Lazy" ShapeRadius="12" Background="{ThemeResource LegoOverlayBlurBackgroundBrush}" BorderBrush="{ThemeResource LegoBorderAlphaBrush}" BorderThickness="1"/>
+            <StackPanel x:Name="ErrorPlaceholderContent" Padding="24,0">
+                <controls:FixedFontIcon Margin="0,24,0,0" FontSize="48" Glyph=""/>
+                <TextBlock Margin="0,10,0,0" TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource SubtitleTextBlockStyle}" Text="{Binding ErrorTitle}"/>
+                <TextBlock Margin="0,10,0,0" TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource BodyTextBlockStyle}" Text="{Binding ErrorInfo}"/>
+                <Button Margin="0,16,0,24" HorizontalAlignment="Center" Style="{StaticResource AccentButtonStyle}" x:Uid="retrybtn" Command="{Binding RetryCommand, Mode=OneWay}"/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Page>

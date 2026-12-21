@@ -289,7 +289,7 @@ namespace Elorucov.Laney.ViewModel.Controls {
                             var pr = await uploader.UploadAsync();
                             if (pr == null) throw new ArgumentNullException("Upload error, no response!");
                             UploadProgress = 100;
-                            var presult = forWall ? await Photos.SaveWallPhoto(pr, peerId) : await Photos.SaveMessagesPhoto(pr);
+                            var presult = uploadFileType == OutboundAttachmentUploadFileType.PhotoForWall ? await Photos.SaveWallPhoto(pr, peerId) : await Photos.SaveMessagesPhoto(pr);
                             if (presult is List<PhotoSaveResult> lpsr) {
                                 PhotoSaveResult psr = lpsr.FirstOrDefault();
                                 SetUp(new Photo { Id = psr.Id, OwnerId = psr.OwnerId, AccessKey = psr.AccessKey, Sizes = psr.Sizes });

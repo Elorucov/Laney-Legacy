@@ -161,6 +161,7 @@
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Brushes\BackdropBrush.cs" />
     <Compile Include="Controls\AdaptiveGridView.cs" />
     <Compile Include="Controls\AnimatedControl.cs" />
     <Compile Include="Controls\AudioRecorderControl.xaml.cs">
@@ -171,6 +172,9 @@
     </Compile>
     <Compile Include="Controls\BotKeyboardControl.xaml.cs">
       <DependentUpon>BotKeyboardControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\ChannelMessageUI.xaml.cs">
+      <DependentUpon>ChannelMessageUI.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\ChatBackgroundControl.xaml.cs">
       <DependentUpon>ChatBackgroundControl.xaml</DependentUpon>
@@ -209,6 +213,9 @@
     </Compile>
     <Compile Include="Controls\MessageAttachments\ReactionsChips.xaml.cs">
       <DependentUpon>ReactionsChips.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\MessageAttachments\ReactionsChipsLego.xaml.cs">
+      <DependentUpon>ReactionsChipsLego.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\MessageAttachments\StickerPresenter.xaml.cs">
       <DependentUpon>StickerPresenter.xaml</DependentUpon>
@@ -249,12 +256,10 @@
     <Compile Include="Controls\PostUI.xaml.cs">
       <DependentUpon>PostUI.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\ChannelMessageUI.xaml.cs">
-      <DependentUpon>ChannelMessageUI.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Controls\Primitives\Garland.xaml.cs">
       <DependentUpon>Garland.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Controls\Primitives\OuterBorder.cs" />
     <Compile Include="Controls\RadialProgressBar.cs" />
     <Compile Include="Controls\ReactionsPicker.xaml.cs">
       <DependentUpon>ReactionsPicker.xaml</DependentUpon>
@@ -262,6 +267,7 @@
     <Compile Include="Controls\StickersFlyout.xaml.cs">
       <DependentUpon>StickersFlyout.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Controls\StickyAvatarLayer.cs" />
     <Compile Include="Controls\WinUI\GridSplitter.cs" />
     <Compile Include="Controls\WinUI\MasterDetail.xaml.cs">
       <DependentUpon>MasterDetail.xaml</DependentUpon>
@@ -288,6 +294,7 @@
     <Compile Include="Models\ConversationsFolder.cs" />
     <Compile Include="Models\Emoji.cs" />
     <Compile Include="Models\Entity.cs" />
+    <Compile Include="Models\ErrorReport.cs" />
     <Compile Include="Models\FoundMessageItem.cs" />
     <Compile Include="Models\FriendsGroup.cs" />
     <Compile Include="Models\GalleryItem.cs" />
@@ -552,7 +559,6 @@
     <Compile Include="Services\Network\HttpRequestExtensions.cs" />
     <Compile Include="Services\Network\LNet.cs" />
     <Compile Include="Services\Network\LNetExtensions.cs" />
-    <Compile Include="Services\Network\TimeoutHandler.cs" />
     <Compile Include="Services\PushNotifications\PushChannelUpdater.cs" />
     <Compile Include="Services\PushNotifications\RawPushNotificationHandler.cs" />
     <Compile Include="Services\PushNotifications\ToastBackgroundActivation.cs" />
@@ -561,10 +567,12 @@
     <Compile Include="Services\StickersKeywords.cs" />
     <Compile Include="Services\UI\ChatThemeService.cs" />
     <Compile Include="Services\UI\CompositionHelper.cs" />
+    <Compile Include="Services\UI\CursorHelper.cs" />
     <Compile Include="Services\UI\EmojiFontManager.cs" />
     <Compile Include="Services\UI\MessagesCollection.cs" />
     <Compile Include="Services\UI\MessageUIHelper.cs" />
-    <Compile Include="Services\UI\ModernPhotoLayout.cs" />
+    <Compile Include="Services\UI\MediaThumbnailLayout.cs" />
+    <Compile Include="Services\UI\ProgressiveBlur.cs" />
     <Compile Include="Services\UI\Shadow.cs" />
     <Compile Include="Services\UI\SkeletonAnimation.cs" />
     <Compile Include="Services\UI\TextFormatConverter.cs" />
@@ -623,14 +631,13 @@
     <Content Include="Assets\Execute\getHistoryWithMembers.7.js" />
     <Content Include="Assets\Execute\getPhotoAlbums.1.js" />
     <Content Include="Assets\Execute\getReactedPeersMulti.1.js" />
+    <Content Include="Assets\Execute\getRecentStickersAndGraffities.2.js" />
     <Content Include="Assets\Execute\getUGCPacks.1.js" />
     <Content Include="Assets\Execute\getUserCard.3.js" />
-    <Content Include="Assets\Execute\getVideoAlbums.1.js" />
     <Content Include="Assets\Execute\multiSend.1.js" />
     <Content Include="Assets\Execute\registerDevice.2.js" />
     <Content Include="Assets\Execute\searchUsersAndGroups.1.js" />
     <Content Include="Assets\Execute\startup.17.js" />
-    <Content Include="Assets\Execute\getRecentStickersAndGraffities.2.js" />
     <Content Include="Assets\Logos\LargeTile.scale-100_altform-colorful_theme-light.png" />
     <Content Include="Assets\Logos\LargeTile.scale-125_altform-colorful_theme-light.png" />
     <Content Include="Assets\Logos\LargeTile.scale-150_altform-colorful_theme-light.png" />
@@ -745,6 +752,7 @@
     <Content Include="Assets\Logos\Wide310x150Logo.scale-400.png" />
     <Content Include="Assets\SegoeIcons.ttf" />
     <Content Include="Assets\ChatBackgrounds\default.json" />
+    <Content Include="Assets\ChatBackgrounds\default_lego.json" />
     <None Include="Elorucov.Laney_TemporaryKey.pfx" />
     <None Include="Package.StoreAssociation.xml" />
     <Content Include="Properties\Default.rd.xml" />
@@ -763,6 +771,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Controls\BotKeyboardControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Controls\ChannelMessageUI.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -807,6 +819,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Controls\MessageAttachments\ReactionsChips.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Controls\MessageAttachments\ReactionsChipsLego.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -855,10 +871,6 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Controls\PostUI.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Controls\ChannelMessageUI.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -1136,8 +1148,12 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="PreviewDebug\Pages\XAMLTest.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Themes\CTE\CTEBrushesOutgoingLego.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Themes\GridViewItem.xaml">
       <Generator>MSBuild:Compile</Generator>

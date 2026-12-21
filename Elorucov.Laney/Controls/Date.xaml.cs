@@ -11,12 +11,20 @@ namespace Elorucov.Laney.Controls {
         long id = 0;
         public Date() {
             this.InitializeComponent();
+
+            if (App.LegoStyleEnabled) {
+                FindName(nameof(OverlayBackground));
+            } else {
+                FindName(nameof(ShadowContainer));
+                FindName(nameof(ButtonContainer));
+            }
+
             id = RegisterPropertyChangedCallback(DateTimeProperty, ChangedCallback);
             Unloaded += (a, b) => { if (id != 0) UnregisterPropertyChangedCallback(DateTimeProperty, id); };
         }
 
         public static readonly DependencyProperty DateTimeProperty = DependencyProperty.Register(
-                   "DateTime", typeof(DateTime?), typeof(Date), new PropertyMetadata(default(object)));
+            "DateTime", typeof(DateTime?), typeof(Date), new PropertyMetadata(default(object)));
 
         public DateTime? DateTime {
             get { return (DateTime?)GetValue(DateTimeProperty); }
@@ -30,8 +38,10 @@ namespace Elorucov.Laney.Controls {
                 Root.Visibility = Visibility.Visible;
                 dt.Text = APIHelper.GetNormalizedDate(DateTime.Value);
 
-                List<UIElement> receivers = new List<UIElement> { this };
-                Services.UI.Shadow.TryDrawUsingThemeShadow(Root, ShadowContainer, receivers, 8);
+                if (!App.LegoStyleEnabled) {
+                    List<UIElement> receivers = new List<UIElement> { this };
+                    Services.UI.Shadow.TryDrawUsingThemeShadow(Root, ShadowContainer, receivers, 8);
+                }
             } else {
                 Root.Visibility = Visibility.Collapsed;
             }

@@ -22,11 +22,13 @@ using System.Threading.Tasks;
 using Windows.ApplicationModel.Core;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
+using Windows.Graphics.Display;
 using Windows.Storage;
 using Windows.System;
+using Windows.System.Profile;
 using Windows.UI;
 using Windows.UI.Core;
-using Windows.UI.Popups;
+using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
@@ -44,38 +46,118 @@ namespace Elorucov.Laney.Pages {
     public sealed partial class ConversationView : Page {
         WindowType windowType = ViewManagement.GetWindowType();
 
+        private ProgressiveBlur _headerBlur, _footerBlur;
+        private readonly ChatBackgroundControl ChatBackground;
+
         public ConversationView() {
             this.InitializeComponent();
             Log.Info($"Init {GetType().GetTypeInfo().BaseType.Name} {GetType()}, window type: {windowType}.");
             ConvInfoContainer.Visibility = windowType == WindowType.ContactPanel ? Visibility.Collapsed : Visibility.Visible;
             ContextMenuBtn.Visibility = windowType == WindowType.Hosted ? Visibility.Collapsed : Visibility.Visible;
-            if (Theme.IsMicaAvailable) {
+            if (Theme.IsMicaAvailable && !App.LegoStyleEnabled) {
                 LayoutRoot.Background = new SolidColorBrush(Colors.Transparent);
                 FindName(nameof(MicaSemiTransparent));
             }
 
+            CursorHelper.Register(MentionsButton, CursorHelper.HandCursor);
+            CursorHelper.Register(ReactionsButton, CursorHelper.HandCursor);
+            CursorHelper.Register(DownButton, CursorHelper.HandCursor);
+
+            // New design-specific.
+            if (App.LegoStyleEnabled) {
+                HeaderInner.RequestedTheme = ElementTheme.Dark;
+                PinnedMessageControl.RequestedTheme = ElementTheme.Dark;
+                EmptyDialogStubContent.RequestedTheme = ElementTheme.Dark;
+                ErrorPlaceholderContent.RequestedTheme = ElementTheme.Dark;
+                StickersSuggestionList.RequestedTheme = ElementTheme.Dark;
+                DateControl.Style = (Style)Resources["LegoDateStyle"];
+                BottomControls.RequestedTheme = ElementTheme.Dark;
+
+                MentionsButton.Style = (Style)Resources["InConvoLegoCircleButtonStyle"];
+                ReactionsButton.Style = (Style)Resources["InConvoLegoCircleButtonStyle"];
+                DownButton.Style = (Style)Resources["InConvoLegoCircleButtonStyle"];
+
+                FindName(nameof(LegoTitleBar));
+                FindName(nameof(ChatBackgroundLego));
+                FindName(nameof(PinnedMsgOverlayBackground));
+                FindName(nameof(BottomControlsOverlayBackground));
+                FindName(nameof(EmptyDialogStubBackgroundLego));
+                FindName(nameof(ErrorPlaceholderBackgroundLego));
+                FindName(nameof(StickersSuggestionBackgroundLego));
+                // FindName(nameof(LegoFooter));
+
+                if (ProgressiveBlur.IsSupported && AppParameters.ProgressiveBlurUnderTitleBar) {
+                    FindName(nameof(LegoTitleBarBlur));
+                    FindName(nameof(LegoTitleBarBlurGradient));
+                    LegoTitleBarFallbackGradient.Opacity = 0;
+                }
+
+                ChatBackground = ChatBackgroundLego;
+
+                LayoutRoot.Background = null;
+                HeaderWithPin.MaxWidth = 1280;
+                HeaderWithPin.Background = null;
+                BottomControls.Background = null;
+                Progress.Foreground = new SolidColorBrush(Colors.White);
+
+                Grid.SetRow(chatListView, 0);
+                Grid.SetRowSpan(chatListView, 4);
+                PinnedMsgBtn.Margin = new Thickness(10, 8, 10, 0);
+                PinnedMessageControl.Margin = new Thickness(12, 9, 12, 9);
+
+                ErrorPlaceholder.Background = null;
+
+                StickersSuggestionContainer.Background = null;
+                StickersSuggestionContainer.BorderThickness = new Thickness(0);
+
+                BottomControls.Margin = new Thickness(12, 0, 12, 12);
+                BottomControls.BorderThickness = new Thickness(0);
+            } else {
+                FindName(nameof(PinnedMsgSeparator));
+                FindName(nameof(TitleBarSeparator));
+                FindName(nameof(BottomControlsShadow));
+                FindName(nameof(ChatBackgroundLegacy));
+                FindName(nameof(EmptyDialogStubBackground));
+                ChatBackground = ChatBackgroundLegacy;
+            }
+
+            ChatThemeService.RegisterChatRootElement(this);
+
             Loaded += (a, b) => {
+                // Background
+                ChatThemeService.RegisterBackgroundElement(ChatBackground);
+                Theme.ThemeChanged += (c, d) => CheckChatTheme(true);
+
                 DataContextChanged += Page_DataContextChanged;
                 ViewModel = AppSession.CurrentConversationVM;
+                if (DataContext != null) SetupViewModel(DataContext as ConversationViewModel);
 
-                // Bottom controls(a.k.a.write bar) shadows
-                List<UIElement> receivers = new List<UIElement> { LayoutRoot, ChatBackground };
-                if (MicaSemiTransparent != null) receivers.Add(MicaSemiTransparent);
-                Services.UI.Shadow.TryDrawUsingThemeShadow(BottomControls, BottomControlsShadow, receivers, 6);
+                if (!App.LegoStyleEnabled) {
+                    // Bottom controls (a.k.a.write bar) shadows
+                    List<UIElement> receivers = new List<UIElement> { LayoutRoot, ChatBackground };
+                    if (MicaSemiTransparent != null) receivers.Add(MicaSemiTransparent);
+                    Services.UI.Shadow.TryDrawUsingThemeShadow(BottomControls, BottomControlsShadow, receivers, 6);
+                } else {
+                    SetUpStatusBar();
+                    if (ProgressiveBlur.IsSupported && AppParameters.ProgressiveBlurUnderTitleBar) {
+                        _headerBlur = ProgressiveBlur.Attach(LegoTitleBarBlur, BlurEdge.Top, layers: 5, maxBlur: 24f);
+                    }
+
+                    ChatListHeader.Height = LegoTitleBar.ActualHeight;
+                    ChatListFooter.Height = BottomControlsWrapper.ActualHeight + 8;
+
+                    LegoTitleBar.SizeChanged += LegoTitleBar_SizeChanged;
+                    BottomControlsWrapper.SizeChanged += BottomControlsWrapper_SizeChanged;
+                }
 
                 // Drag'n'drop
-                this.AllowDrop = true;
-                this.DragOver += ShowDropArea;
-                this.DragLeave += HideDropArea;
-                this.Drop += HideDropArea;
+                AllowDrop = true;
+                DragOver += ShowDropArea;
+                DragLeave += HideDropArea;
+                Drop += HideDropArea;
                 DropDoc.DragOver += DocDragOver;
                 DropImg.DragOver += ImgDragOver;
                 DropVid.DragOver += VidDragOver;
-
-                // Background
-                ChatThemeService.RegisterBackgroundElement(ChatBackground);
-                ChatThemeService.RegisterChatRootElement(this);
-                Theme.ThemeChanged += (c, d) => CheckChatTheme(true);
 
                 // Hotkeys
                 CoreApplication.GetCurrentView().CoreWindow.KeyDown += CoreWindow_KeyDown;
@@ -92,9 +174,13 @@ namespace Elorucov.Laney.Pages {
                 CoreApplication.GetCurrentView().Properties.Add("conversation_view", this);
             }
             Unloaded += (a, b) => {
+                _headerBlur?.Dispose();
+                _footerBlur?.Dispose();
                 CoreApplication.GetCurrentView().Properties.Remove("conversation_view");
                 CoreApplication.GetCurrentView().CoreWindow.KeyDown -= CoreWindow_KeyDown;
                 dthTimer.Tick -= DthTimer_Tick;
+                LegoTitleBar.SizeChanged -= LegoTitleBar_SizeChanged;
+                BottomControlsWrapper.SizeChanged -= BottomControlsWrapper_SizeChanged;
             };
 
             if (Main.GetCurrent() != null) {
@@ -102,6 +188,62 @@ namespace Elorucov.Laney.Pages {
                 Main.GetCurrent().SizeChanged += (a, b) => CheckBackButton();
             }
         }
+
+        private void LegoTitleBar_SizeChanged(object sender, SizeChangedEventArgs e) {
+            ChatListHeader.Height = e.NewSize.Height;
+        }
+
+        private void BottomControlsWrapper_SizeChanged(object sender, SizeChangedEventArgs e) {
+            ChatListFooter.Height = e.NewSize.Height + 8;
+        }
+
+        #region Title/status bar
+
+        private void SetUpStatusBar() {
+            if (AnalyticsInfo.VersionInfo.DeviceFamily == "Windows.Mobile") {
+                DisplayInformation di = DisplayInformation.GetForCurrentView();
+                SetUpStatusBar(di.CurrentOrientation);
+                di.OrientationChanged += (a, b) => {
+                    SetUpStatusBar(a.CurrentOrientation);
+                };
+            } else if (AnalyticsInfo.VersionInfo.DeviceFamily == "Windows.Desktop") {
+                var tb = CoreApplication.GetCurrentView().TitleBar;
+                // TopPlaceholder.Height = tb.Height;
+                TitleBarPadding.Height = 32; // чтобы не прыгало
+                LegoTitleBarHeaderOverlay.Height = 32 + 48; // у HeaderInner по дефолту 48, причём Height недоступен в loaded-е при узком окне!
+                tb.LayoutMetricsChanged += TitleBar_LayoutMetricsChanged;
+                HeaderInner.SizeChanged += HeaderInner_SizeChanged;
+                HeaderInner.Loaded += HeaderInner_Loaded;
+            }
+        }
+
+        private void HeaderInner_Loaded(object sender, RoutedEventArgs e) {
+            HeaderInner.Loaded -= HeaderInner_Loaded;
+            LegoTitleBarHeaderOverlay.Height = TitleBarPadding.Height + HeaderInner.ActualHeight;
+        }
+
+        private void TitleBar_LayoutMetricsChanged(CoreApplicationViewTitleBar sender, object args) {
+            TitleBarPadding.Height = sender.Height;
+            LegoTitleBarHeaderOverlay.Height = sender.Height + HeaderInner.ActualHeight;
+        }
+
+        private void HeaderInner_SizeChanged(object sender, SizeChangedEventArgs e) {
+            LegoTitleBarHeaderOverlay.Height = TitleBarPadding.Height + e.NewSize.Height;
+        }
+
+        private void SetUpStatusBar(DisplayOrientations currentOrientation) {
+            StatusBar sb = StatusBar.GetForCurrentView();
+            if (currentOrientation == DisplayOrientations.Portrait || currentOrientation == DisplayOrientations.PortraitFlipped) {
+                ApplicationView.GetForCurrentView().ExitFullScreenMode();
+                TitleBarPadding.Height = sb.OccludedRect.Height;
+                LegoTitleBarHeaderOverlay.Height = sb.OccludedRect.Height + HeaderInner.Height;
+            } else {
+                ApplicationView.GetForCurrentView().TryEnterFullScreenMode();
+                TitleBarPadding.Height = HeaderInner.Height;
+            }
+        }
+
+        #endregion
 
         protected override void OnNavigatedTo(NavigationEventArgs e) {
             base.OnNavigatedTo(e);
@@ -111,8 +253,6 @@ namespace Elorucov.Laney.Pages {
         DispatcherTimer dthTimer = new DispatcherTimer {
             Interval = TimeSpan.FromSeconds(2),
         };
-
-        static readonly bool IsMsgRenderingEnabled = AppParameters.MessageRenderingPhase;
 
         public ConversationViewModel ViewModel { get; private set; }
         public static ConversationView Current { get { return GetInstance(); } }
@@ -136,24 +276,23 @@ namespace Elorucov.Laney.Pages {
                 return;
             }
 
+            SetupViewModel(cvm);
+            Log.Info($"{GetType().Name} > DataContext changed. Old: {oldcvmid}, New: {newcvmid}");
+        }
+
+        private void SetupViewModel(ConversationViewModel cvm) {
             if (ViewModel != null) {
                 ViewModel.ShowSnackbarRequested = null;
                 ViewModel.PropertyChanged -= OnVMPropertyChanged;
-            }
-
-            ItemsStackPanel isp = chatListView.ItemsPanelRoot as ItemsStackPanel;
-            if (isp != null) {
-                isp.ItemsUpdatingScrollMode = ItemsUpdatingScrollMode.KeepLastItemInView;
             }
 
             ViewModel = cvm;
             PinnedMessageControl.Message = ViewModel?.PinnedMessage;
             PinnedMsgBtn.Visibility = ViewModel?.PinnedMessage == null ? Visibility.Collapsed : Visibility.Visible;
             CheckAndShowStickersSuggestions(null, true);
-            ShowWelcomeStickers();
-            ViewModel.PropertyChanged += OnVMPropertyChanged;
             if (ViewModel != null) {
-                newcvmid = ViewModel.ConversationId;
+                ShowWelcomeStickers();
+                ViewModel.PropertyChanged += OnVMPropertyChanged;
                 var b = (from c in ScrollEventRegisteredConvIds where c == ViewModel.ConversationId select c).FirstOrDefault();
                 if (b == 0) {
                     ScrollEventRegisteredConvIds.Add(ViewModel.ConversationId);
@@ -180,7 +319,6 @@ namespace Elorucov.Laney.Pages {
                 CheckChatTheme();
                 CheckBackButton();
             }
-            Log.Info($"{GetType().Name} > DataContext changed. Old: {oldcvmid}, New: {newcvmid}");
         }
 
         private void OnVMPropertyChanged(object sender, PropertyChangedEventArgs e) {
@@ -205,7 +343,18 @@ namespace Elorucov.Laney.Pages {
 
         public void CheckChatTheme(bool dontUpdateTheme = false) {
             var theme = ChatThemeService.GetCurrentChatTheme();
-            if (!dontUpdateTheme) ChatThemeService.UpdateTheme();
+            if (!dontUpdateTheme) {
+                ChatThemeService.UpdateTheme();
+                if (App.LegoStyleEnabled) {
+                    // Manually update color resources for some elements that RequestedTheme = Dark.
+                    BottomControls.RequestedTheme = ElementTheme.Light;
+                    BottomControls.RequestedTheme = ElementTheme.Dark;
+                    HeaderInner.RequestedTheme = ElementTheme.Light;
+                    HeaderInner.RequestedTheme = ElementTheme.Dark;
+                    PinnedMessageControl.RequestedTheme = ElementTheme.Light;
+                    PinnedMessageControl.RequestedTheme = ElementTheme.Dark;
+                }
+            }
         }
 
 
@@ -217,6 +366,7 @@ namespace Elorucov.Laney.Pages {
             if (scrollViewer != null && !scrollEventRegistered) {
                 dthTimer.Tick += DthTimer_Tick;
                 scrollViewer.ViewChanging += ScrollEvent;
+                scrollViewer.ViewChanged += UpdateDateControl;
                 scrollEventRegistered = true;
             }
         }
@@ -247,6 +397,13 @@ namespace Elorucov.Laney.Pages {
                 }
             })();
 
+            // Show date control in some conditions
+            if (scrollViewer.ExtentHeight > scrollViewer.ActualHeight) {
+                DateControl.Visibility = Visibility.Visible;
+            } else {
+                DateControl.Visibility = Visibility.Collapsed;
+            }
+
             // Auto hide date control
             if (dthTimer.IsEnabled) {
                 dthTimer.Stop();
@@ -255,6 +412,24 @@ namespace Elorucov.Laney.Pages {
 
             var state = DateShowAnimation.GetCurrentState();
             if (state != ClockState.Active) DateShowAnimation.Begin();
+        }
+
+        private void UpdateDateControl(object sender, ScrollViewerViewChangedEventArgs e) {
+            var panel = chatListView.ItemsPanelRoot as ItemsStackPanel;
+            if (panel == null || panel.FirstVisibleIndex < 0) return;
+
+            double headerBottom = HeaderWithPin.TransformToVisual(LayoutRoot).TransformPoint(new Point(0, HeaderWithPin.ActualHeight)).Y;
+            double line = headerBottom + DateControl.Margin.Top + DateControl.ActualHeight / 2;
+
+            for (int i = panel.FirstVisibleIndex; i <= panel.LastVisibleIndex; i++) {
+                if (!(chatListView.ContainerFromIndex(i) is FrameworkElement container)) continue;
+
+                double bottom = container.TransformToVisual(LayoutRoot).TransformPoint(new Point(0, container.ActualHeight)).Y;
+                if (bottom <= line) continue;
+
+                if (chatListView.Items[i] is LMessage msg) DateControl.DateTime = msg.Date;
+                return;
+            }
         }
 
         private void DthTimer_Tick(object sender, object e) {
@@ -357,7 +532,7 @@ namespace Elorucov.Laney.Pages {
                 ToolTipService.SetToolTip(deletebtn, Locale.Get("delete"));
 
                 replybtn.Click += (a, b) => {
-                    if (!string.IsNullOrEmpty(ViewModel.RestrictionReason)) return;
+                    if (!String.IsNullOrEmpty(ViewModel.RestrictionReason)) return;
                     if (items.Count > 1) {
                         ViewModel.MessageFormViewModel.AddForwardedMessages(ViewModel.ConversationId, SelectedMessages);
                     } else if (items.Count == 1) {
@@ -403,7 +578,7 @@ namespace Elorucov.Laney.Pages {
                 bool posReached = args != null && args.TryGetPosition(el, out pos);
 
                 MenuFlyout mf = new MenuFlyout();
-                string ctext = string.Empty;
+                string ctext = String.Empty;
 
                 MenuFlyoutItem copyText = new MenuFlyoutItem { Icon = new FixedFontIcon { Glyph = "" }, Text = Locale.Get("msg_copy_text") };
                 MenuFlyoutItem edit = new MenuFlyoutItem { Icon = new FixedFontIcon { Glyph = "" }, Text = Locale.Get("msg_edit") };
@@ -840,7 +1015,9 @@ namespace Elorucov.Laney.Pages {
         private void ShowDropArea(object sender, DragEventArgs e) {
             new System.Action(async () => {
                 try {
-                    if (ViewModel == null || ViewManagement.GetWindowType() == WindowType.Hosted || DropArea.Visibility == Visibility.Visible) return;
+                    if (ViewModel == null || ViewModel.ConversationId == 0 ||
+                        ViewManagement.GetWindowType() == WindowType.Hosted || DropArea.Visibility == Visibility.Visible) return;
+
                     e.AcceptedOperation = DataPackageOperation.None;
                     e.DragUIOverride.IsContentVisible = true;
 
@@ -1015,82 +1192,6 @@ namespace Elorucov.Laney.Pages {
             }
         }
 
-        private void MessageDataContextChanged(FrameworkElement sender, DataContextChangedEventArgs args) {
-            if (!IsMsgRenderingEnabled) return;
-            var msg = args.NewValue as LMessage;
-            if (ViewModel == null) return;
-            if (msg == null) return;
-            bool isGroupChannel = ViewModel.ChatSettings != null && ViewModel.ChatSettings.IsGroupChannel;
-
-            Microsoft.UI.Xaml.Controls.SwipeControl swc = sender as Microsoft.UI.Xaml.Controls.SwipeControl;
-            LMessage prev = null;
-
-            if (ViewModel.ConversationId.IsChat()) {
-                MessagesCollection mc = ViewModel.Messages;
-                int idx = mc.IndexOf(msg);
-                if (idx > 0 && mc != null && mc.Count > 0 && idx <= mc.Count) {
-                    prev = mc[idx - 1];
-                }
-            }
-
-            if (isGroupChannel || msg.IsExpired || msg.Action != null || ViewModel.ConversationId == int.MaxValue) {
-                swc.RightItems = null;
-            } else {
-                var replyCommand = new Microsoft.UI.Xaml.Controls.SwipeItem {
-                    BehaviorOnInvoked = Microsoft.UI.Xaml.Controls.SwipeBehaviorOnInvoked.Close,
-                    Background = new SolidColorBrush(Colors.Transparent),
-                };
-                replyCommand.Invoked += (a, b) => {
-                    ViewModel.MessageFormViewModel.AddReplyMessage(msg);
-                };
-                swc.RightItems = new Microsoft.UI.Xaml.Controls.SwipeItems {
-                    Mode = Microsoft.UI.Xaml.Controls.SwipeMode.Execute
-                };
-                swc.RightItems.Add(replyCommand);
-            }
-
-            Stopwatch sw = Stopwatch.StartNew();
-
-            try {
-                swc.Content = MessageUIHelper.Build(msg, prev, chatListView.ScrollingHost);
-
-                // Disappearing message
-                if (msg.TTL > 0) {
-                    TimeSpan expiration = DateTime.Now - msg.Date;
-                    int remaining = msg.TTL - Convert.ToInt32(expiration.TotalSeconds);
-                }
-
-                sw.Stop();
-                string prevs = prev != null ? $" Prev: {prev.ConversationMessageId}" : string.Empty;
-                Debug.WriteLine($"UI for {msg.PeerId}_{msg.ConversationMessageId} built in {sw.ElapsedMilliseconds} ms.{prevs}");
-                if (sw.ElapsedMilliseconds > 100)
-                    Log.Warn($"MessageDataContextChanged: UI for msg {msg.PeerId}_{msg.ConversationMessageId} built too long! ({sw.ElapsedMilliseconds} ms.)");
-
-                msg.MessageEditedCallback = () => {
-                    swc.Content = MessageUIHelper.Build(msg, prev, chatListView.ScrollingHost);
-                    if (msg.TTL > 0) {
-                        TimeSpan expiration = DateTime.Now - msg.Date;
-                        int remaining = msg.TTL - Convert.ToInt32(expiration.TotalSeconds);
-                    }
-                };
-            } catch (Exception ex) {
-                HyperlinkButton hbtn = new HyperlinkButton {
-                    Padding = new Thickness(0),
-                    FontSize = 13,
-                    ContentTemplate = (DataTemplate)Application.Current.Resources["TextLikeHyperlinkBtnTemplate"],
-                    Content = "An error occured when rendering this message. Click here for more info."
-                };
-                hbtn.Click += async (a, b) => {
-                    await new MessageDialog($"{ex.Message}\n\nStackTrace:\n{ex.StackTrace}", $"HResult: 0x{ex.HResult.ToString("x8")}").ShowAsync();
-                };
-                swc.Content = new ContentControl {
-                    Template = (ControlTemplate)Application.Current.Resources["ActionMessageTemplate"],
-                    HorizontalAlignment = HorizontalAlignment.Stretch,
-                    Content = hbtn
-                };
-            }
-        }
-
         private void SwipeControl_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
             FrameworkElement el = sender as FrameworkElement;
             if (el == null) {
@@ -1169,6 +1270,13 @@ namespace Elorucov.Laney.Pages {
 
         private void SearchInChatBtn_Click(object sender, RoutedEventArgs e) {
             ViewModel.OpenMessagesSearchModal();
+        }
+
+        private void DateControlInsideCLV_Loaded(object sender, RoutedEventArgs e) {
+            if (App.LegoStyleEnabled) {
+                Date dateControl = sender as Date;
+                dateControl.Style = (Style)Resources["LegoDateStyle"];
+            }
         }
     }
 }

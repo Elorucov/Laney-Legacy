@@ -32,7 +32,7 @@ namespace Elorucov.Laney.Services.LongPoll {
 
         #endregion
 
-        public static async Task InitAsync(QueueSubscribeResponse info, SynchronizationContext sc) {
+        public static void Init(QueueSubscribeResponse info, SynchronizationContext sc) {
             if (info == null) return;
             Log.Info("[QUEUE] Initializing...");
 
@@ -44,7 +44,7 @@ namespace Elorucov.Laney.Services.LongPoll {
             context = sc;
 
             IsCycleEnabled = true;
-            await RunAsync();
+            new System.Action(async () => await RunAsync())();
         }
 
         public static void Stop() {

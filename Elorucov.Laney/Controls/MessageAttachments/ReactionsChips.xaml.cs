@@ -26,7 +26,7 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
             set { SetValue(IsDarkAppearanceProperty, value); }
         }
 
-        public static DependencyProperty ReactionsProperty = DependencyProperty.Register(nameof(Reactions), typeof(ObservableCollection<Reaction>), typeof(ReactionsChips), new PropertyMetadata(false));
+        public static DependencyProperty ReactionsProperty = DependencyProperty.Register(nameof(Reactions), typeof(ObservableCollection<Reaction>), typeof(ReactionsChips), new PropertyMetadata(null));
 
         public ObservableCollection<Reaction> Reactions {
             get { return (ObservableCollection<Reaction>)GetValue(ReactionsProperty); }
@@ -40,24 +40,18 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
             set { SetValue(SelectedReactionIdProperty, value); }
         }
 
-        private long PeerId;
-        private int ConvMsgId;
+        private readonly long _peerId;
+        private readonly int _convoMessageId;
 
         public ReactionsChips(long peerId, int cmId) {
             this.InitializeComponent();
-            PeerId = peerId;
-            ConvMsgId = cmId;
+            _peerId = peerId;
+            _convoMessageId = cmId;
 
-            long oid = RegisterPropertyChangedCallback(IsOutgoingProperty, OnOutgoingPropertyChanged);
-            long did = RegisterPropertyChangedCallback(IsDarkAppearanceProperty, OnDarkAppearancePropertyChanged);
-            long sid = RegisterPropertyChangedCallback(SelectedReactionIdProperty, ChangeSelection);
+            RegisterPropertyChangedCallback(IsOutgoingProperty, OnOutgoingPropertyChanged);
+            RegisterPropertyChangedCallback(IsDarkAppearanceProperty, OnDarkAppearancePropertyChanged);
+            RegisterPropertyChangedCallback(SelectedReactionIdProperty, ChangeSelection);
             Loaded += ReactionsChips_Loaded;
-            Unloaded += (a, b) => {
-                UnregisterPropertyChangedCallback(IsOutgoingProperty, oid);
-                UnregisterPropertyChangedCallback(IsDarkAppearanceProperty, did);
-                UnregisterPropertyChangedCallback(SelectedReactionIdProperty, sid);
-                Loaded -= ReactionsChips_Loaded;
-            };
         }
 
         private void ReactionsChips_Loaded(object sender, RoutedEventArgs e) {
@@ -102,6 +96,7 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
             Reaction reaction = args.NewValue as Reaction;
             if (image.Tag != null && image.Tag is Reaction or && reaction.Id == or.Id) return;
             image.Tag = args.NewValue;
+            image.Visibility = Visibility.Visible;
 
             Uri reactionImage = reaction.ImagePath;
             if (reactionImage != null) image.Source = new SvgImageSource {
@@ -109,21 +104,20 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
             };
         }
 
-        private void ChipsGV_ItemClick(object sender, ItemClickEventArgs e) {
-            Reaction reaction = e.ClickedItem as Reaction;
+        private async void ChipsGV_ItemClick(object sender, ItemClickEventArgs e) {
+            if (!(e.ClickedItem is Reaction reaction)) return;
             ChipsGV.IsEnabled = false;
-
-            new System.Action(async () => {
+            try {
                 if (reaction.Id == SelectedReactionId) {
-                    var response = await Messages.DeleteReaction(PeerId, ConvMsgId);
+                    var response = await Messages.DeleteReaction(_peerId, _convoMessageId);
                     Functions.ShowHandledErrorTip(response);
                 } else {
-                    var response = await Messages.SendReaction(PeerId, ConvMsgId, reaction.Id);
+                    var response = await Messages.SendReaction(_peerId, _convoMessageId, reaction.Id);
                     Functions.ShowHandledErrorTip(response);
                 }
-            })();
-
-            ChipsGV.IsEnabled = true;
+            } finally {
+                ChipsGV.IsEnabled = true;
+            }
         }
     }
 }

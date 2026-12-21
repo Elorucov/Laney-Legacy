@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI {
-    public class DirectAuth {
+    public static class DirectAuth {
         public static async Task<AnonymToken> GetAnonymTokenAsync(int clientId, string clientSecret) {
             Dictionary<string, string> p = new Dictionary<string, string> {
                 { "client_id", clientId.ToString() },

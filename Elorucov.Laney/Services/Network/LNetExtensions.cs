@@ -60,7 +60,7 @@ namespace Elorucov.Laney.Services.Network {
         }
 
         public static async Task SetUriSourceAsync(this Avatar avatar, Uri uri) {
-            if (APIHelper.PlaceholderAvatars.Contains(uri)) return;
+            if (!App.LegoStyleEnabled && APIHelper.PlaceholderAvatars.Contains(uri)) return;
             BitmapImage img = new BitmapImage { DecodePixelType = DecodePixelType.Logical };
             await img.SetUriSourceAsync(uri);
             avatar.ImageSource = img;

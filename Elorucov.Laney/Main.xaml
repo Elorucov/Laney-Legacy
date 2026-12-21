@@ -34,7 +34,12 @@
                 <Grid>
                     <Frame x:Name="RightFrame"/>
                     <Grid x:Name="NonConvoFrameContainer" Visibility="Collapsed">
-                        <Frame x:Name="NavFrame"/>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <Rectangle x:Name="TitleBarPadding"/>
+                        <Frame x:Name="NavFrame" Grid.Row="1"/>
                     </Grid>
                     <Grid x:Name="InfoContainer">
                         <TextBlock x:Name="InfoText" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" FontSize="20"/>

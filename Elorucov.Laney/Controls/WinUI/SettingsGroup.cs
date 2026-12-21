@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using System;
+using System.ComponentModel;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Automation.Peers;
 using Windows.UI.Xaml.Controls;
@@ -42,7 +43,7 @@ namespace Elorucov.Laney.Controls.WinUI {
         }
 
         private void SetHeaderVisibility() {
-            HeaderPresenter.Visibility = string.IsNullOrEmpty(Header) ? Visibility.Collapsed : Visibility.Visible;
+            HeaderPresenter.Visibility = String.IsNullOrEmpty(Header) ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private void SettingsGroup_IsEnabledChanged(object sender, DependencyPropertyChangedEventArgs e) {

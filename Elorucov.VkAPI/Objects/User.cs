@@ -238,7 +238,6 @@ namespace Elorucov.VkAPI.Objects {
         [JsonIgnore]
         public Uri Photo {
             get {
-                if (!HasPhoto) return null;
                 if (Uri.IsWellFormedUriString(Photo200, UriKind.Absolute)) return new Uri(Photo200);
                 if (Uri.IsWellFormedUriString(Photo100, UriKind.Absolute)) return new Uri(Photo100);
                 if (Uri.IsWellFormedUriString(Photo50, UriKind.Absolute)) return new Uri(Photo50);

@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Elorucov.Laney.Controls"
+    xmlns:prim="using:Elorucov.Laney.Controls.Primitives"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d"
@@ -10,12 +11,12 @@
     d:DesignHeight="300"
     d:DesignWidth="400">
 
-    <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-        <Rectangle x:Name="ShadowContainer" RadiusX="12" RadiusY="12" Fill="{ThemeResource VKBackgroundContentBrush}"/>
-        <Border x:Name="Root" CornerRadius="12" Background="{ThemeResource VKBackgroundContentBrush}">
-            <HyperlinkButton Padding="0" BorderThickness="0" Click="OnClick">
-                <TextBlock x:Name="dt" Foreground="{ThemeResource VKTextSubheadBrush}" FontSize="12" Margin="8,3,8,5"/>
-            </HyperlinkButton>
-        </Border>
+    <Grid x:Name="Root" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Rectangle x:Name="ShadowContainer" x:DeferLoadStrategy="Lazy" RadiusX="12" RadiusY="12" Fill="{x:Bind Background, Mode=OneWay}"/>
+        <prim:OuterBorder x:Name="OverlayBackground" x:DeferLoadStrategy="Lazy" ShapeRadius="6" Background="{x:Bind Background, Mode=OneWay}" BorderBrush="{x:Bind BorderBrush, Mode=OneWay}" BorderThickness="{x:Bind BorderThickness, Mode=OneWay}"/>
+        <Border x:Name="ButtonContainer" x:DeferLoadStrategy="Lazy" CornerRadius="12" Background="{x:Bind Background, Mode=OneWay}"/>
+        <HyperlinkButton Padding="0" BorderThickness="0" Click="OnClick">
+            <TextBlock x:Name="dt" Foreground="{x:Bind Foreground, Mode=OneWay}" FontSize="12" Margin="8,3,8,5"/>
+        </HyperlinkButton>
     </Grid>
 </UserControl>

@@ -12,8 +12,8 @@ using System.Threading.Tasks;
 using Windows.UI.Xaml.Controls;
 
 namespace Elorucov.VkAPI {
-    public class API {
-        public const string Version = "5.269";
+    public static class API {
+        public const string Version = "5.288";
         private static string _api = "api.vk.ru";
         public static string VkApiDomain { get { return _api; } private set { _api = value; } }
         private static string UserAgent;
@@ -39,7 +39,7 @@ namespace Elorucov.VkAPI {
             UserAgent = userAgent;
             VKMClientId = clientId;
             VKMClientSecret = clientSecret;
-            // VkApiDomain = !String.IsNullOrEmpty(apidomain) ? apidomain : "api.vk.me";
+            // VkApiDomain = !String.IsNullOrEmpty(apidomain) ? apidomain : "api.vk.ru";
         }
 
         public static void Uninitialize() {

@@ -50,7 +50,7 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
 
             if (sticker is Sticker s) {
                 string keywords = StickersKeywords.GetKeywordsForSticker(s.StickerId);
-                if (!string.IsNullOrEmpty(keywords)) keywords = $"\n{keywords}";
+                if (!String.IsNullOrEmpty(keywords)) keywords = $"\n{keywords}";
                 ToolTipService.SetToolTip(this, $"ID: {s.StickerId}{keywords}");
                 TryPlayAnimatedSticker(s);
             } else if (sticker is UGCSticker ugc) {
@@ -58,7 +58,7 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
                     ShowRestrictionInfo(VKIconName.Icon28DeleteOutline, Locale.Get("ugc_sticker_deleted"));
                 } else if (ugc.IsClaimed || ugc.Status == UGCStickerStatus.Banned) {
                     ShowRestrictionInfo(VKIconName.Icon28CancelOutline, Locale.Get("ugc_sticker_banned"));
-                } else if (!string.IsNullOrEmpty(ugc.ActiveRestriction)) {
+                } else if (!String.IsNullOrEmpty(ugc.ActiveRestriction)) {
                     switch (ugc.ActiveRestriction) {
                         case "age_18":
                             ShowRestrictionInfo(VKIconName.Icon28ErrorOutline, Locale.Get("ugc_sticker_age_restricted"));
@@ -76,7 +76,7 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
         private void TryPlayAnimatedSticker(Sticker sticker) {
             new System.Action(async () => {
                 try {
-                    if (Theme.IsAnimationsEnabled && AppParameters.AnimatedStickers && !string.IsNullOrEmpty(sticker.AnimationUrl)) {
+                    if (Theme.IsAnimationsEnabled && AppParameters.AnimatedStickers && !String.IsNullOrEmpty(sticker.AnimationUrl)) {
                         string url = sticker.AnimationUrl;
                         if (Theme.IsDarkTheme() || IsDarkThemeForced) url = sticker.AnimationUrl.Replace(".json", "b.json");
                         StorageFile animatedStickerFile = await LNetExtensions.DownloadFileToTempFolderAsync(new Uri(url));
@@ -120,7 +120,7 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
                     }
                 })();
             } else if (Sticker is UGCSticker ugc) {
-                if (string.IsNullOrEmpty(ugc.ActiveRestriction)) {
+                if (String.IsNullOrEmpty(ugc.ActiveRestriction)) {
                     MessageForm.TryShowStickersFlyoutUGC(ugc.OwnerId, ugc.PackId);
                 } else {
                     new System.Action(async () => {

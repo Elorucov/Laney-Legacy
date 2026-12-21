@@ -2,6 +2,7 @@
 using Elorucov.Laney.Services.Common;
 using Elorucov.Laney.Services.Logger;
 using Elorucov.Laney.Services.UI;
+using Elorucov.Laney.ViewModel;
 using Microsoft.UI.Xaml.Controls;
 using System;
 using System.Collections.Generic;
@@ -37,6 +38,14 @@ namespace Elorucov.Laney.Pages.SettingsPages {
                 demoUI.Margin = new Thickness(24, 0, 24, bottom);
             }
 
+            if (App.LegoStyleEnabled) {
+                ColorChooser.Visibility = Visibility.Visible;
+                LegoBlurParameter.Visibility = Visibility.Visible;
+                if (ProgressiveBlur.IsSupported) {
+                    LegoProgressiveBlurParameter.Visibility = Visibility.Visible;
+                }
+            }
+
             BackButton.Visibility = host.IsWideMode ? Visibility.Collapsed : Visibility.Visible;
             host.SizeChanged += Host_SizeChanged;
             Unloaded += (a, b) => host.SizeChanged -= Host_SizeChanged;
@@ -48,6 +57,12 @@ namespace Elorucov.Laney.Pages.SettingsPages {
 
         private void BackButton_Click(object sender, RoutedEventArgs e) {
             Main.GetCurrent().GoBack();
+        }
+
+        private ConversationViewModel UpdateDemo() {
+            var cvm = ConversationViewModel.GetSampleConversation();
+            demoUI.DataContext = cvm;
+            return cvm;
         }
 
         private void LoadSettings() {
@@ -70,15 +85,17 @@ namespace Elorucov.Laney.Pages.SettingsPages {
             p03.IsEnabled = EmojiFontManager.IsAvailable;
 
             // CTE style and loading sample messages
-            var cvm = ViewModel.ConversationViewModel.GetSampleConversation();
-            demoUI.DataContext = cvm;
+            var cvm = UpdateDemo();
 
             ChatThemeService.RegisterBackgroundElement(ChatBackground);
             ChatThemeService.RegisterChatRootElement(demoUI);
 
-            List<string> styles = new List<string> {
-                Locale.Get($"default"), Locale.Get($"custom")
-            };
+            List<string> styles = new List<string>();
+
+            if (!App.LegoStyleEnabled) styles.Add(Locale.Get($"default"));
+            styles.Add(Locale.Get($"custom"));
+
+            int systemStylesCount = styles.Count;
 
             foreach (var theme in ChatThemeService.PrebuiltStyles) {
                 styles.Add(theme.Name);
@@ -86,13 +103,20 @@ namespace Elorucov.Laney.Pages.SettingsPages {
 
             p07.ItemsSource = styles;
 
-            var currentTheme = ChatThemeService.PrebuiltStyles.Where(t => t.Id == AppParameters.CTEStyle).FirstOrDefault();
-            int index = currentTheme != null ? ChatThemeService.PrebuiltStyles.IndexOf(currentTheme) + 2 : 0;
+            int defaultIndex = 0;
+            int customIndex = App.LegoStyleEnabled ? 0 : 1;
+            if (App.LegoStyleEnabled) {
+                defaultIndex = ChatThemeService.PrebuiltStyles.IndexOf(ChatThemeService.PrebuiltStyles.FirstOrDefault(t => t.Id == ChatThemeService.LegoFallbackStyleForOldStyles));
+            }
 
-            if (!string.IsNullOrEmpty(AppParameters.ChatBackground) || !string.IsNullOrEmpty(AppParameters.CTEAccent)) {
-                index = 1;
-                BackgroundsExpander.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
-                ColorsExpander.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
+            var currentTheme = ChatThemeService.PrebuiltStyles.FirstOrDefault(t => t.Id == AppParameters.CTEStyle);
+            int index = currentTheme != null ? ChatThemeService.PrebuiltStyles.IndexOf(currentTheme) : defaultIndex;
+            index = index + systemStylesCount;
+
+            if (!String.IsNullOrEmpty(AppParameters.ChatBackground) || !String.IsNullOrEmpty(AppParameters.CTEAccent) || (App.LegoStyleEnabled && AppParameters.LegoOverlayColor != null)) {
+                index = customIndex;
+                BackgroundsExpander.Visibility = index == customIndex ? Visibility.Visible : Visibility.Collapsed;
+                ColorsExpander.Visibility = index == customIndex ? Visibility.Visible : Visibility.Collapsed;
                 CheckCustomStyle();
             }
 
@@ -112,6 +136,15 @@ namespace Elorucov.Laney.Pages.SettingsPages {
 
             p11.SelectedIndex = AppParameters.ThumbsPosition ? 1 : 0;
             p11.SelectionChanged += ts11;
+
+            p12.IsOn = AppParameters.LegoStyle;
+            p12.Toggled += ts12;
+
+            p13.IsOn = AppParameters.BlurUnderMessages;
+            p13.Toggled += ts13;
+
+            p14.IsOn = AppParameters.ProgressiveBlurUnderTitleBar;
+            p14.Toggled += ts14;
         }
 
         private void ts01(object sender, RoutedEventArgs e) {
@@ -149,7 +182,10 @@ namespace Elorucov.Laney.Pages.SettingsPages {
                 case 1: Theme.ChangeTheme(ElementTheme.Light); break;
                 case 2: Theme.ChangeTheme(ElementTheme.Dark); break;
             }
-            new System.Action(async () => { await Theme.UpdateTitleBarColors(new UISettings()); })();
+            new System.Action(async () => {
+                await Theme.UpdateTitleBarColors(new UISettings());
+                Main.GetCurrent().UpdateTitleBarOverlay();
+            })();
             if (!App.IsDefaultTheme) theme.Description = Locale.Get("restart_required");
         }
 
@@ -162,12 +198,15 @@ namespace Elorucov.Laney.Pages.SettingsPages {
             int index = p07.SelectedIndex;
             string key = null;
 
-            BackgroundsExpander.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
-            ColorsExpander.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
-            if (index < 2) {
+            int customIndex = App.LegoStyleEnabled ? 0 : 1;
+            int systemStylesCount = App.LegoStyleEnabled ? 1 : 2;
+
+            BackgroundsExpander.Visibility = index == customIndex ? Visibility.Visible : Visibility.Collapsed;
+            ColorsExpander.Visibility = index == customIndex ? Visibility.Visible : Visibility.Collapsed;
+            if (index < systemStylesCount) {
                 AppParameters.CTEStyle = null;
                 ApplicationData.Current.LocalSettings.Values.Remove("uis_accent");
-                if (index == 1) { // Custom
+                if (index == customIndex) { // Custom
                     CheckCustomStyle();
                 } else {
                     AppParameters.ChatBackground = null;
@@ -177,13 +216,14 @@ namespace Elorucov.Laney.Pages.SettingsPages {
             } else {
                 AppParameters.ChatBackground = null;
                 AppParameters.CTEAccent = null;
-                var theme = ChatThemeService.PrebuiltStyles[index - 2];
+                AppParameters.LegoOverlayColor = null;
+                var theme = ChatThemeService.PrebuiltStyles[index - systemStylesCount];
                 AppParameters.CTEStyle = theme.Id;
                 key = theme.Id;
             }
 
             new Action(async () => {
-                await System.Threading.Tasks.Task.Delay(32);
+                await Task.Delay(32);
 
                 var cvm = demoUI.DataContext as ViewModel.ConversationViewModel;
                 cvm.Style = key;
@@ -208,12 +248,14 @@ namespace Elorucov.Laney.Pages.SettingsPages {
         bool eventRegistered = false;
         private void CheckCustomStyle() {
             var backgrounds = ChatThemeService.Backgrounds.OrderBy(b => b.Sort).ToList();
-            backgrounds.Insert(0, null);
+            if (!App.LegoStyleEnabled) {
+                backgrounds.Insert(0, null);
+            }
             BackgroundsList.ItemsSource = backgrounds;
 
             string custom = AppParameters.ChatBackground;
-            if (!string.IsNullOrEmpty(custom)) {
-                var b = backgrounds.Where(u => u?.Id == custom).FirstOrDefault();
+            if (!String.IsNullOrEmpty(custom)) {
+                var b = backgrounds.FirstOrDefault(u => u?.Id == custom);
                 int index = backgrounds.IndexOf(b);
                 BackgroundsList.SelectedIndex = b != null && index > 0 ? index : -1;
             } else {
@@ -226,16 +268,23 @@ namespace Elorucov.Laney.Pages.SettingsPages {
             }
 
             List<Appearance> appearances = ChatThemeService.Appearances.OrderBy(a => a.Id).ToList();
-            appearances.Insert(0, null);
+            if (!App.LegoStyleEnabled) {
+                appearances.Insert(0, null);
+            }
             ColorsList.ItemsSource = appearances;
 
             string appearanceId = AppParameters.CTEAccent;
-            if (!string.IsNullOrEmpty(appearanceId)) {
-                var appearance = appearances.Where(a => a?.Id == appearanceId).FirstOrDefault();
-                int index = appearances.IndexOf(appearance);
-                ColorsList.SelectedIndex = index > 0 ? index : 0;
+            if (AppParameters.LegoOverlayColor == null) {
+                if (!String.IsNullOrEmpty(appearanceId)) {
+                    var appearance = appearances.FirstOrDefault(a => a?.Id == appearanceId);
+                    int index = appearances.IndexOf(appearance);
+                    ColorsList.SelectedIndex = index > 0 ? index : 0;
+                } else {
+                    ColorsList.SelectedIndex = 0;
+                }
             } else {
-                ColorsList.SelectedIndex = 0;
+                ColorsList.SelectedIndex = -1;
+                CustomColorPicker.Color = AppParameters.LegoOverlayColor.Value;
             }
 
             ColorsList.SelectionChanged += ColorsList_SelectionChanged;
@@ -265,6 +314,11 @@ namespace Elorucov.Laney.Pages.SettingsPages {
             ChatThemeService.UpdateTheme();
         }
 
+        private void ChooseCustomColor(object sender, RoutedEventArgs e) {
+            AppParameters.LegoOverlayColor = CustomColorPicker.Color;
+            AppParameters.CTEAccent = null;
+            ChatThemeService.UpdateTheme();
+        }
 
         private void ChooseFileForBackground(object sender, RoutedEventArgs e) {
             new System.Action(async () => {
@@ -284,7 +338,7 @@ namespace Elorucov.Laney.Pages.SettingsPages {
         private async Task ChangeChatBackgroundFromFileAsync(StorageFile file) {
             // Delete old imported
             string b = AppParameters.ChatBackground;
-            if (!string.IsNullOrEmpty(b) && b.StartsWith($"ms-appdata:///{ChatThemeService.ChatThemesCacheFolder}/")) {
+            if (!String.IsNullOrEmpty(b) && b.StartsWith($"ms-appdata:///{ChatThemeService.ChatThemesCacheFolder}/")) {
                 Log.Info($"Interface.ChangeChatBackgroundFromFileAsync: Removing old background file: {b}");
                 StorageFile old = await StorageFile.GetFileFromApplicationUriAsync(new Uri(b));
                 try {
@@ -311,19 +365,25 @@ namespace Elorucov.Laney.Pages.SettingsPages {
             Appearance appearance = args.NewValue as Appearance;
             ToolTipService.SetToolTip(root, appearance.Id);
             var themed = Theme.IsDarkTheme() ? appearance.Dark : appearance.Light;
-            var gradient = themed.BubbleGradient.Colors;
-            LinearGradientBrush lgb = new LinearGradientBrush() {
-                StartPoint = new Windows.Foundation.Point(0, 0),
-                EndPoint = new Windows.Foundation.Point(1, 1)
-            };
 
-            double diff = (double)1 / (gradient.Count - 1);
-            for (int i = 0; i < gradient.Count; i++) {
-                double stop = i * diff;
-                lgb.GradientStops.Add(new GradientStop() { Color = ChatThemeService.ParseHex(gradient[i]), Offset = stop });
+            if (App.LegoStyleEnabled) {
+                var overlayColor = ChatThemeService.ParseHex(themed.OverlayTint);
+                root.Background = new SolidColorBrush(overlayColor);
+            } else {
+                var gradient = themed.BubbleGradient.Colors;
+                LinearGradientBrush lgb = new LinearGradientBrush() {
+                    StartPoint = new Windows.Foundation.Point(0, 0),
+                    EndPoint = new Windows.Foundation.Point(1, 1)
+                };
+
+                double diff = (double)1 / (gradient.Count - 1);
+                for (int i = 0; i < gradient.Count; i++) {
+                    double stop = i * diff;
+                    lgb.GradientStops.Add(new GradientStop() { Color = ChatThemeService.ParseHex(gradient[i]), Offset = stop });
+                }
+
+                root.Background = lgb;
             }
-
-            root.Background = lgb;
         }
 
 
@@ -334,6 +394,19 @@ namespace Elorucov.Laney.Pages.SettingsPages {
 
         private void ts10(object sender, RoutedEventArgs e) {
             AppParameters.LastMessagePreview = !AppParameters.LastMessagePreview;
+        }
+
+        private void ts12(object sender, RoutedEventArgs e) {
+            AppParameters.LegoStyle = !AppParameters.LegoStyle;
+            new Action(async () => await Functions.ShowAppRestartRequiredDialogAsync())();
+        }
+        private void ts13(object sender, RoutedEventArgs e) {
+            AppParameters.BlurUnderMessages = !AppParameters.BlurUnderMessages;
+            UpdateDemo();
+        }
+        private void ts14(object sender, RoutedEventArgs e) {
+            AppParameters.ProgressiveBlurUnderTitleBar = !AppParameters.ProgressiveBlurUnderTitleBar;
+            new Action(async () => await Functions.ShowAppRestartRequiredDialogAsync())();
         }
     }
 }

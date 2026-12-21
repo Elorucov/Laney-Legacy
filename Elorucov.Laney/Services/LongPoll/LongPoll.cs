@@ -294,7 +294,7 @@ namespace Elorucov.Laney.Services.LongPoll {
 
         static bool eventsRegistered = false;
         private static async Task SetUpLPAsync(LongPollServerInfo lpinfo) {
-            Server = AppParameters.LongPollFix ? lpinfo.Server.Replace("im.vk.ru/nim", "api.vk.me/ruim") : lpinfo.Server;
+            Server = AppParameters.LongPollFix ? lpinfo.Server.Replace("im.vk.ru/nim", "api.vk.ru/ruim") : lpinfo.Server;
             Key = lpinfo.Key;
             TimeStamp = lpinfo.TS;
             PTS = lpinfo.PTS;
@@ -378,7 +378,9 @@ namespace Elorucov.Laney.Services.LongPoll {
                 } catch (Exception ex) {
                     StatusChanged?.Invoke(null, IsInternetAvailable ? String.Format(Locale.GetForFormat("status_waiting_reconnect"), 5) : Locale.Get("status_no_internet"));
 #if DEBUG
-                    File.AppendAllText(Path.Combine(ApplicationData.Current.LocalFolder.Path, "lp_errors.log"), $"Response:\n{raw}\n\nError code 0x{ex.HResult.ToString("x8")}. {ex.Message}\n\n\n");
+                    try {
+                        File.AppendAllText(Path.Combine(ApplicationData.Current.LocalFolder.Path, "lp_errors.log"), $"Response:\n{raw}\n\nError code 0x{ex.HResult.ToString("x8")}. {ex.Message}\n\n\n");
+                    } catch { }
                     d?.Post(async o => await new MessageDialog($"Error code 0x{ex.HResult.ToString("x8")}. {ex.Message}\n\n{raw}\n\nCheck lp_errors.log file.", "LongPoll Error!").ShowAsync(), null);
 #endif
                     DEBUGLongPollResponseReceived?.Invoke($"EX FAIL: {ex.HResult} (0x{ex.HResult.ToString("x8")}).");

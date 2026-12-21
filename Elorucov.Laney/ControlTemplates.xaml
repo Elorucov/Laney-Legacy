@@ -4,6 +4,7 @@
     xmlns:local="using:Elorucov.Laney"
     xmlns:xaml="using:Microsoft.Graphics.Canvas.UI.Xaml"
     xmlns:controls="using:Elorucov.Laney.Controls"
+    xmlns:br="using:Elorucov.Laney.Brushes"
     xmlns:prim="using:Elorucov.Laney.Controls.Primitives"
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
     xmlns:elor="using:Elorucov.Toolkit.UWP.Controls"
@@ -1712,10 +1713,31 @@
     <!-- Action message -->
     <ControlTemplate x:Key="ActionMessageTemplate" TargetType="ContentControl">
         <Border Margin="0,4" CornerRadius="12" HorizontalAlignment="Center" Background="{ThemeResource VKBackgroundContentBrush}">
-            <ContentPresenter FontSize="12" Margin="8,3,8,5" Foreground="{ThemeResource VKTextPrimaryBrush}" Content="{TemplateBinding Content}"/>
+            <ContentPresenter x:Name="MainContentPresenter" FontSize="12" Margin="8,3,8,5" Foreground="{ThemeResource VKTextPrimaryBrush}" Content="{TemplateBinding Content}"/>
         </Border>
     </ControlTemplate>
+
+    <ControlTemplate x:Key="ActionMessageLegoTemplate" TargetType="ContentControl">
+        <Grid Margin="0,2" HorizontalAlignment="Center">
+            <prim:OuterBorder x:Name="OverlayBackground" ShapeRadius="6" Background="{ThemeResource LegoOverlayBackgroundBrush}" BorderBrush="{StaticResource LegoBorderAlphaBrush}" BorderThickness="1"/>
+            <ContentPresenter x:Name="MainContentPresenter" FontSize="12" Margin="8,3,8,5" Foreground="White" Content="{TemplateBinding Content}"/>
+        </Grid>
+    </ControlTemplate>
     
+    <!-- Unread messages separator -->
+    <ControlTemplate x:Key="UnreadMessagesSeparatorTemplate" TargetType="ContentControl">
+        <Border Margin="0,4" HorizontalAlignment="Stretch" Background="{ThemeResource VKBackgroundContentBrush}">
+            <TextBlock TextAlignment="Center" FontSize="12" Margin="8,3,8,5" Foreground="{ThemeResource VKTextPrimaryBrush}" x:Uid="new_messages"/>
+        </Border>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="UnreadMessagesSeparatorLegoTemplate" TargetType="ContentControl">
+        <Grid Margin="0,2" HorizontalAlignment="Stretch">
+            <prim:OuterBorder x:Name="OverlayBackground" Background="{ThemeResource LegoOverlayBackgroundBrush}" BorderBrush="{StaticResource LegoBorderAlphaBrush}" BorderThickness="1"/>
+            <TextBlock TextAlignment="Center" FontSize="12" Margin="8,3,8,5" Foreground="White" x:Uid="new_messages"/>
+        </Grid>
+    </ControlTemplate>
+
     <!-- Icons -->
     <x:String x:Key="TestPathIcon">M 0, 0 L 16, 0 L 16, 16 L 0, 16 z</x:String>
     <x:String x:Key="RewIcon">M 0, 6 L 8, 1 L 8, 11 z M 8, 6 L 16, 1 L 16, 11 z</x:String>
@@ -1808,12 +1830,24 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- Left border for forwarded message -->
+    <!-- Left border for forwarded message (milkshake) -->
     <ControlTemplate x:Key="ForwardedMessagesInBubbleTemplate" TargetType="ContentControl">
         <Border Padding="12,0,0,0" BorderThickness="2,0,0,0" BorderBrush="{ThemeResource AlternativeAccentBrush}">
             <ContentPresenter Content="{TemplateBinding Content}"/>
         </Border>
     </ControlTemplate>
+
+    <!-- Forwarded messages header -->
+    <DataTemplate x:Key="ForwardedMessagesInBubbleHeaderTemplate">
+        <StackPanel x:Name="ForwardedMessageHeader" Orientation="Horizontal">
+            <controls:FixedFontIcon Foreground="{ThemeResource AlternativeAccentBrush}" Glyph="">
+                <controls:FixedFontIcon.RenderTransform>
+                    <ScaleTransform ScaleX="-1" CenterX="8"/>
+                </controls:FixedFontIcon.RenderTransform>
+            </controls:FixedFontIcon>
+            <TextBlock x:Name="FWDHeaderText" Margin="6,0,0,0" FontSize="14" Foreground="{ThemeResource AlternativeAccentBrush}"/>
+        </StackPanel>
+    </DataTemplate>
 
     <!-- Sender name in messages bubble -->
     <ControlTemplate x:Key="SenderNameInBubbleTemplate" TargetType="ContentControl">
@@ -2622,19 +2656,11 @@
 
     <!-- Logo -->
     <DataTemplate x:Key="LogoTemplate">
-        <Grid Width="628" Height="628">
-            <Canvas Width="492" Height="628">
-                <Path Fill="{ThemeResource LaneyLogoBrush}" Opacity="0.6" Data="M226.67,622.58s324-55,116-622.58h0A20.22,20.22,0,0,0,331.5,3.36h0C410.67,478.58,41.16,502.7,41.16,502.7h0C54,521.62,70.32,540.34,90.67,558.58c35.11,31.5,84.12,53.95,136,63.95"/>
-                <Path Fill="{ThemeResource LaneyLogoBrush}" Opacity="1" Data="M41.16,502.7S410.67,478.58,331.51,3.36h0a18.78,18.78,0,0,0-8.27,14.22c-7.74,84-28.45,217.73-82.55,242.23-79.57,36-116.61-50-130.74-98.66A15.94,15.94,0,0,0,81.88,156C37.91,214.5-53,364.1,41.16,502.7"/>
-                <Path Fill="{ThemeResource LaneyLogoBrush}" Opacity="0.8" Data="M226.68,622.53c91.45,17.61,191.86-3.47,241-81.95,76.82-122.71-45.95-404.35-107.8-529.77A18.83,18.83,0,0,0,342.62,0h0c208,567.58-116,622.58-116,622.58"/>
-            </Canvas>
-            <Border Width="460" Height="168" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,104">
-                <Border.Background>
-                    <SolidColorBrush Color="{ThemeResource SystemAccentColor}"/>
-                </Border.Background>
-                <TextBlock TextAlignment="Center" FontSize="120" Foreground="White" Text="LEGACY"/>
-            </Border>
-        </Grid>
+        <Canvas Width="492" Height="628">
+            <Path Fill="{ThemeResource LaneyLogoBrush}" Opacity="0.6" Data="M226.67,622.58s324-55,116-622.58h0A20.22,20.22,0,0,0,331.5,3.36h0C410.67,478.58,41.16,502.7,41.16,502.7h0C54,521.62,70.32,540.34,90.67,558.58c35.11,31.5,84.12,53.95,136,63.95"/>
+            <Path Fill="{ThemeResource LaneyLogoBrush}" Opacity="1" Data="M41.16,502.7S410.67,478.58,331.51,3.36h0a18.78,18.78,0,0,0-8.27,14.22c-7.74,84-28.45,217.73-82.55,242.23-79.57,36-116.61-50-130.74-98.66A15.94,15.94,0,0,0,81.88,156C37.91,214.5-53,364.1,41.16,502.7"/>
+            <Path Fill="{ThemeResource LaneyLogoBrush}" Opacity="0.8" Data="M226.68,622.53c91.45,17.61,191.86-3.47,241-81.95,76.82-122.71-45.95-404.35-107.8-529.77A18.83,18.83,0,0,0,342.62,0h0c208,567.58-116,622.58-116,622.58"/>
+        </Canvas>
     </DataTemplate>
 
     <DataTemplate x:Key="LogoTextual">
@@ -3533,4 +3559,127 @@ Margin="{TemplateBinding Padding}" />
             </Setter.Value>
         </Setter>
     </Style>
+
+    <Style x:Key="PositiveButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+        <Setter Property="Background" Value="{ThemeResource VKButtonCommerceBackgroundBrush}"/>
+    </Style>
+
+    <Style x:Key="NegativeButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+        <Setter Property="Background" Value="{ThemeResource VKDestructiveBrush}"/>
+    </Style>
+
+    <!-- Lego overlay & reaction button styles -->
+    <Style x:Key="LegoOverlayButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource LegoOverlayBackgroundBrush}" />
+        <Setter Property="Background" Value="{ThemeResource LegoOverlayBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource ButtonForeground}" />
+        <Setter Property="BorderBrush" Value="#1FFFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="UseSystemFocusVisuals" Value="{StaticResource UseSystemFocusVisuals}" />
+        <Setter Property="FocusVisualMargin" Value="-1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <prim:OuterBorder x:Name="OuterBorder" ShapeRadius="14" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal">
+                                        <Storyboard>
+                                            <PointerUpThemeAnimation Storyboard.TargetName="ContentPresenter" />
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="PointerOver">
+                                        <Storyboard>
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Background">
+                                                <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource ButtonBackgroundPointerOver}" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="OuterBorder" Storyboard.TargetProperty="BorderBrush">
+                                                <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource ButtonBorderBrushPointerOver}" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Foreground">
+                                                <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource ButtonForegroundPointerOver}" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <PointerUpThemeAnimation Storyboard.TargetName="ContentPresenter" />
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <Storyboard>
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Background">
+                                                <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource ButtonBackgroundPressed}" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="OuterBorder" Storyboard.TargetProperty="BorderBrush">
+                                                <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource ButtonBorderBrushPressed}" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Foreground">
+                                                <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource ButtonForegroundPressed}" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <PointerDownThemeAnimation Storyboard.TargetName="ContentPresenter" />
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled">
+                                        <Storyboard>
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Background">
+                                                <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource ButtonBackgroundDisabled}" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="OuterBorder" Storyboard.TargetProperty="BorderBrush">
+                                                <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource ButtonBorderBrushDisabled}" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Foreground">
+                                                <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource ButtonForegroundDisabled}" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                        </Storyboard>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </prim:OuterBorder>
+                        <ContentPresenter x:Name="ContentPresenter"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    ContentTransitions="{TemplateBinding ContentTransitions}"
+                                    Padding="{TemplateBinding Padding}"
+                                    FontSize="{TemplateBinding FontSize}"
+                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    AutomationProperties.AccessibilityView="Raw">
+                        </ContentPresenter>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="LegoReactionButtonStyle" TargetType="Button" BasedOn="{StaticResource LegoOverlayButtonStyle}">
+        <Setter Property="MinWidth" Value="28" />
+        <Setter Property="Height" Value="28" />
+    </Style>
+    <Style x:Key="LegoIncomingReactionButtonStyle" TargetType="Button" BasedOn="{StaticResource LegoOverlayButtonStyle}">
+        <Setter Property="Background" Value="{ThemeResource LegoIncomingMessageOverlayBrush}"/>
+    </Style>
+    <Style x:Key="LegoOutgoingReactionButtonStyle" TargetType="Button" BasedOn="{StaticResource LegoOverlayButtonStyle}">
+        <Setter Property="Background" Value="{ThemeResource LegoOutgoingMessageOverlayBrush}"/>
+        <Setter Property="Foreground" Value="#FFF"/>
+    </Style>
+
+    <Style x:Key="LegoAccentButtonStyle" TargetType="Button" BasedOn="{StaticResource VKButtonSecondaryMedium}">
+        <Setter Property="Background" Value="{ThemeResource LegoButtonBackgroundBrush}"/>
+        <Setter Property="Foreground" Value="{ThemeResource LegoButtonForegroundBrush}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+
+    <ControlTemplate x:Key="TooltipWithoutShadow" TargetType="ToolTip">
+        <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        Padding="{TemplateBinding Padding}"
+                        Shadow="{x:Null}">
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+        </Border>
+    </ControlTemplate>
 </ResourceDictionary>

@@ -10,8 +10,6 @@ using Windows.System;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 
-// The User Control item template is documented at https://go.microsoft.com/fwlink/?LinkId=234236
-
 namespace Elorucov.Laney.Controls {
     public sealed partial class ChannelMessageUI : UserControl {
         public static DependencyProperty PostProperty = DependencyProperty.Register(nameof(Post), typeof(ChannelMessage), typeof(ChannelMessageUI), new PropertyMetadata(null));

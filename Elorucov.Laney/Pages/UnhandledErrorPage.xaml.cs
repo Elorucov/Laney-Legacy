@@ -4,6 +4,7 @@ using Elorucov.Laney.Services.Logger;
 using Elorucov.Laney.Services.LongPoll;
 using Elorucov.Laney.Services.UI;
 using Elorucov.Laney.ViewModel;
+using Microsoft.UI.Xaml.Controls;
 using System;
 using System.Threading.Tasks;
 using Windows.ApplicationModel.Core;
@@ -46,7 +47,10 @@ namespace Elorucov.Laney.Pages {
             _exception = exception;
 
             Loaded += (a, b) => {
-                if (Theme.IsMicaAvailable) LayoutRoot.Background = null;
+                if (Theme.IsMicaAvailable) {
+                    LayoutRoot.Background = null;
+                    BackdropMaterial.SetApplyToRootOrPageBackground(this, true);
+                }
                 LongPoll.Stop();
                 Log.UnInit();
                 AudioPlayerViewModel.CloseMainInstance();

@@ -8,7 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class LongPollServer {
+    public static class LongPollServer {
         public static async Task<Tuple<object, string>> GetState(Uri longPollUri, CancellationToken ct) {
             string response = String.Empty;
             if (API.RequestCallback != null) {

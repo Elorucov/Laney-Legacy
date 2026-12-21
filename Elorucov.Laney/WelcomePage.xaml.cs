@@ -146,7 +146,8 @@ namespace Elorucov.Laney {
                         FindName(nameof(NoSessionsView));
 
                         await Task.Delay(50); // required
-                        MainAuthBtn.Focus(FocusState.Programmatic);
+                        // MainAuthBtn.Focus(FocusState.Programmatic);
+                        QRAuthBtn.Focus(FocusState.Programmatic);
                     }
                 }
             })();
@@ -209,19 +210,19 @@ namespace Elorucov.Laney {
 
         private async Task<bool> CheckTokenAsync(string token, TextBlock err) {
             try {
-                err.Text = "Checking access to messages API...";
                 API.Initialize(token, Locale.Get("lang"), ApplicationInfo.UserAgent, AppParameters.ApplicationID, AppParameters.ApplicationSecret, AppParameters.VkApiDomain);
 
+                err.Text = "Checking access to messages API...";
                 object response = await Messages.GetFolders();
                 if (response is VKList<Folder>) {
                     err.Text = "Getting user's ID...";
-                    object response2 = await Users.Get(accessToken: token);
+                    object response2 = await Users.Get();
                     if (response2 is List<VkAPI.Objects.User> users && users.Count > 0) {
                         AppParameters.UserID = users.FirstOrDefault().Id;
                         AppParameters.AccessToken = token;
                         return true;
                     } else {
-                        var e = Functions.GetNormalErrorInfo(response);
+                        var e = Functions.GetNormalErrorInfo(response2);
                         err.Text = $"Cannot get user id! {e.Item1}!\n{e.Item2}";
                         return false;
                     }

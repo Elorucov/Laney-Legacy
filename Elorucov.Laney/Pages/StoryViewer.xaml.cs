@@ -526,6 +526,7 @@ namespace Elorucov.Laney.Pages {
             sv.Closed += async (m, n) => {
                 if (AnalyticsInfo.VersionInfo.DeviceFamily == "Windows.Desktop") {
                     await Theme.UpdateTitleBarColors(App.UISettings);
+                    Main.GetCurrent().UpdateTitleBarOverlay();
                 }
             };
             sv.Show();

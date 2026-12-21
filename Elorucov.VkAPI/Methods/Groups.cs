@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class Groups {
+    public static class Groups {
         public static async Task<object> GetById(long id) {
             var req = new Dictionary<string, string> {
                 { "group_ids", id.ToString() },

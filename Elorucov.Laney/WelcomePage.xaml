@@ -24,6 +24,9 @@
                 <Rectangle x:Name="LogoEllipse" Width="90" Height="90" RadiusX="45" RadiusY="45" Fill="{ThemeResource SolidBackgroundFillColorBaseBrush}"/>
                 <Rectangle x:Name="LogoEllipseLayerFill" Width="90" Height="90" RadiusX="45" RadiusY="45" Fill="{ThemeResource LayerFillColorAltBrush}"/>
                 <Viewbox Width="60" Height="60" HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Uniform">
+                    <Viewbox.RenderTransform>
+                        <RotateTransform x:Name="LogoRotate" CenterX="32" CenterY="0"/>
+                    </Viewbox.RenderTransform>
                     <ContentPresenter ContentTemplate="{StaticResource LogoTemplate}"/>
                 </Viewbox>
                 <Button Opacity="0" IsTabStop="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Click="OnLogoClicked"/>
@@ -37,8 +40,8 @@
         </StackPanel>
 
         <StackPanel x:Name="NoSessionsView" Grid.Row="1" x:DeferLoadStrategy="Lazy">
-            <TextBlock VerticalAlignment="Center" Margin="0,6" HorizontalAlignment="Center" TextAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" x:Uid="wlc"/>
-            <Button x:Name="MainAuthBtn" Visibility="Collapsed" Style="{StaticResource AccentButtonStyle}" Margin="0,6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="Login">
+            <TextBlock VerticalAlignment="Center" Margin="0,6,0,12" HorizontalAlignment="Center" TextAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" x:Uid="wlc"/>
+            <Button x:Name="MainAuthBtn" Style="{StaticResource AccentButtonStyle}" Margin="0,0,0,6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="Login" Visibility="Collapsed">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -48,7 +51,7 @@
                     <TextBlock Grid.Column="1" TextAlignment="Center" x:Uid="wlc_login"/>
                 </Grid>
             </Button>
-            <Button x:Name="QRAuthBtn" Margin="0,0,0,6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="ShowQRDialog">
+            <Button x:Name="QRAuthBtn" Style="{StaticResource AccentButtonStyle}" Margin="0,0,0,6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="ShowQRDialog">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -87,7 +90,7 @@
                 </ListView.ItemTemplate>
             </ListView>
             <StackPanel x:Name="NewSessionButtons">
-                <Button Margin="0,12,0,0" Visibility="Collapsed" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="Login">
+                <Button Margin="0,12,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="Login" Visibility="Collapsed">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>

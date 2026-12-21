@@ -14,8 +14,19 @@ using Windows.UI.Xaml.Shapes;
 
 namespace Elorucov.Laney.Controls.MessageAttachments {
     public sealed partial class VoiceMessageControl : UserControl {
+        readonly ContentPresenter IconPresenter;
+
         public VoiceMessageControl(AudioMessage audioMessage) {
             this.InitializeComponent();
+
+            if (App.LegoStyleEnabled) {
+                FindName(nameof(IconRootLego));
+                IconPresenter = IconPresenterLego;
+            } else {
+                FindName(nameof(IconRootLegacy));
+                IconPresenter = IconPresenterLegacy;
+            }
+
             AudioMessage = audioMessage;
             Loaded += (a, b) => {
                 CheckPlayerState();
@@ -53,8 +64,8 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
 
         private void Setup(AudioMessage am) {
             Duration.Text = am.Duration >= 3600 ? am.DurationTime.ToString("c") : am.DurationTime.ToString(@"m\:ss");
-            TranscriptButton.Visibility = string.IsNullOrEmpty(am.Transcript) ? Visibility.Collapsed : Visibility.Visible;
-            if (!string.IsNullOrEmpty(am.Transcript)) TranscriptText.Text = am.Transcript;
+            TranscriptButton.Visibility = String.IsNullOrEmpty(am.Transcript) ? Visibility.Collapsed : Visibility.Visible;
+            if (!String.IsNullOrEmpty(am.Transcript)) TranscriptText.Text = am.Transcript;
             if (am.WaveForm != null && am.WaveForm.Length > 0) {
                 wmax = am.WaveForm.Max();
 

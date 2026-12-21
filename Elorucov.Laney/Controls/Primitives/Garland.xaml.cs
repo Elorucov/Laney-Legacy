@@ -68,7 +68,7 @@ namespace Elorucov.Laney.Controls.Primitives {
         int pos = 0; // lamp
 
         private void Timer_Tick(object sender, object e) {
-            if (pos == int.MaxValue) pos = 0;
+            if (pos == Int32.MaxValue) pos = 0;
             pos++;
 
             foreach (StackPanel root in GarlandRoot.Children) SetupColors(root);
@@ -92,7 +92,7 @@ namespace Elorucov.Laney.Controls.Primitives {
                     }
                 }
 
-                if (pos == int.MaxValue) pos = 0;
+                if (pos == Int32.MaxValue) pos = 0;
                 pos++;
             }
         }

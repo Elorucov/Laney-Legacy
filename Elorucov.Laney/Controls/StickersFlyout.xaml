@@ -78,7 +78,7 @@
         <dt:StickersViewSelector x:Key="sdt" GraffitiViewTemplate="{StaticResource GraffitiTemplate}" StickersTemplate="{StaticResource StickersTemplate}" ChatStickersTemplate="{StaticResource ChatStickersTemplate}"/>
     </UserControl.Resources>
 
-    <Grid Height="282" Width="296" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
+    <Grid Height="282" Width="296" Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}">
         <Grid.RowDefinitions>
             <RowDefinition/>
             <RowDefinition Height="36"/>

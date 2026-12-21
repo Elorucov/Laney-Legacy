@@ -55,17 +55,8 @@ namespace Elorucov.Laney.Services.UI {
         }
 
         public static async Task ChangeColor(Color? color) {
-            if (AnalyticsInfo.VersionInfo.DeviceFamily == "Windows.Desktop") {
-                ApplicationViewTitleBar tb = ApplicationView.GetForCurrentView().TitleBar;
-                tb.ForegroundColor = color;
-                tb.InactiveForegroundColor = color;
-                tb.ButtonForegroundColor = color;
-                tb.ButtonInactiveForegroundColor = color;
-                await ChangeCustomTitlebarColor(color);
-            } else if (AnalyticsInfo.VersionInfo.DeviceFamily == "Windows.Mobile") {
-                StatusBar sb = StatusBar.GetForCurrentView();
-                sb.ForegroundColor = color;
-            }
+            ChangeButtonsColor(color);
+            await ChangeCustomTitlebarColor(color);
         }
 
         public static void ChangeBackgroundColor(Color? color) {
@@ -85,7 +76,7 @@ namespace Elorucov.Laney.Services.UI {
         public static async Task SetTitleText(string txt = null) {
             if (AnalyticsInfo.VersionInfo.DeviceFamily == "Windows.Desktop") {
                 try {
-                    if (string.IsNullOrEmpty(txt)) txt = Package.Current.DisplayName;
+                    if (String.IsNullOrEmpty(txt)) txt = Package.Current.DisplayName;
                     // WindowName.Text = txt;
 
                     var id = ApplicationView.GetForCurrentView().Id;
@@ -102,7 +93,7 @@ namespace Elorucov.Laney.Services.UI {
             } else if (AnalyticsInfo.VersionInfo.DeviceFamily == "Windows.Mobile") {
                 StatusBarProgressIndicator sbpi = StatusBar.GetForCurrentView().ProgressIndicator;
                 sbpi.ProgressValue = 0;
-                if (string.IsNullOrEmpty(txt)) {
+                if (String.IsNullOrEmpty(txt)) {
                     await sbpi.HideAsync();
                 } else {
                     sbpi.Text = txt;
@@ -237,7 +228,19 @@ namespace Elorucov.Laney.Services.UI {
             p.Width = width + 24;
         }
 
-        private static async Task ChangeCustomTitlebarColor(Color? color) {
+        public static void ChangeButtonsColor(Color? color) {
+            if (AnalyticsInfo.VersionInfo.DeviceFamily == "Windows.Desktop") {
+                var tb = ApplicationView.GetForCurrentView().TitleBar;
+                tb.ForegroundColor = color;
+                tb.InactiveForegroundColor = color;
+                tb.ButtonForegroundColor = color;
+                tb.ButtonInactiveForegroundColor = color;
+            } else if (AnalyticsInfo.VersionInfo.DeviceFamily == "Windows.Mobile") {
+                StatusBar.GetForCurrentView().ForegroundColor = color;
+            }
+        }
+
+        public static async Task ChangeCustomTitlebarColor(Color? color) {
             var id = ApplicationView.GetForCurrentView().Id;
             if (WindowCustomTitleBars.ContainsKey(id)) {
                 Popup p = WindowCustomTitleBars[id];
@@ -251,16 +254,48 @@ namespace Elorucov.Laney.Services.UI {
                     // то цвет лого будем менять так:
                     if (icon != null) icon.RequestedTheme = c.B == 255 && c.G == 255 && c.R == 255 ? ElementTheme.Dark : ElementTheme.Default;
                 } else {
-                    // Заново рендерим titlebar, чё делать-то...
-                    string title = tb.Text;
+                    tb?.ClearValue(TextBlock.ForegroundProperty);
+                    icon.RequestedTheme = ElementTheme.Default;
 
-                    p.Child = new ContentPresenter {
-                        Background = new SolidColorBrush(Colors.Transparent),
-                        ContentTemplate = (DataTemplate)App.Current.Resources["TitlebarContent"],
-                    };
-                    await SetTitleText(title);
+                    //// Заново рендерим titlebar, чё делать-то...
+                    //string title = tb.Text;
+
+                    //p.Child = new ContentPresenter {
+                    //    Background = new SolidColorBrush(Colors.Transparent),
+                    //    ContentTemplate = (DataTemplate)App.Current.Resources["TitlebarContent"],
+                    //};
+                    //await SetTitleText(title);
                 }
             }
         }
+
+
+        #region New title/status bar color change logic
+
+        [ThreadStatic] static bool _imageUnderButtons;
+        [ThreadStatic] static bool _imageUnderTitle;
+
+        public static async Task SetTitleBarOverlay(bool underButtons, bool underTitle) {
+            _imageUnderButtons = underButtons;
+            _imageUnderTitle = underTitle;
+            await UpdateTitleBarColors(App.UISettings);
+        }
+
+        public static async Task UpdateTitleBarColors(UISettings uis) {
+            Color fc = uis.GetColorValue(UIColorType.Foreground);
+            Color bc = uis.GetColorValue(UIColorType.Background);
+            bc.A = 0;
+            switch (AppParameters.Theme) {
+                case 1: fc = Colors.Black; bc = Color.FromArgb(0, 255, 255, 255); break;
+                case 2: fc = Colors.White; bc = Color.FromArgb(0, 0, 0, 0); break;
+            }
+
+            bool hc = new AccessibilitySettings().HighContrast;
+            ChangeButtonsColor(_imageUnderButtons && !hc ? Colors.White : fc);
+            ChangeBackgroundColor(bc);
+            await ChangeCustomTitlebarColor(_imageUnderTitle && !hc ? Colors.White : fc);
+        }
+
+        #endregion
     }
 }

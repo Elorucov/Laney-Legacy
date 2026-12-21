@@ -14,7 +14,7 @@ namespace Elorucov.Laney.Services.Converters {
                         image = new BitmapImage(new Uri("ms-appx:///Assets/NonVector/StickerKeywordBot.png"));
                     } else {
                         int size = parameter != null && parameter is string s ? int.Parse(s) : 128;
-                        Uri uri = APIHelper.GetStickerUri(sticker, size);
+                        Uri uri = APIHelper.GetStickerUri(sticker, size, App.LegoStyleEnabled);
                         if (uri != null) {
                             image = new BitmapImage();
                             await image.SetUriSourceAsync(uri);

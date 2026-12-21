@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class Places {
+    public static class Places {
         public static async Task<object> Search(double glat, double glong) {
             var req = new Dictionary<string, string> {
                 { "latitude", glat.ToString().Replace(",", ".") },

@@ -57,7 +57,7 @@ namespace Elorucov.Laney.Controls {
         }
 
         private void ShowText(string text, TextBlock control) {
-            if (!string.IsNullOrEmpty(text)) {
+            if (!String.IsNullOrEmpty(text)) {
                 control.Visibility = Visibility.Visible;
                 control.Text = text;
             }

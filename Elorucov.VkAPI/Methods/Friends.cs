@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class Friends {
+    public static class Friends {
         public static async Task<object> Get(long id, bool orderByName = false) {
             var req = new Dictionary<string, string> {
                 { "user_id", id.ToString() },

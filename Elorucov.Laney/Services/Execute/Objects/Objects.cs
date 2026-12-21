@@ -135,6 +135,12 @@ namespace Elorucov.Laney.Services.Execute.Objects {
         [JsonProperty("ctl_source")]
         public string ChatThemesListSource { get; set; }
 
+        [JsonProperty("ctl_source_lego")]
+        public string LegoChatThemesListSource { get; set; }
+
+        [JsonProperty("cr_endpoint")]
+        public string CrashReportEndpoint { get; set; }
+
         [JsonProperty("trackVisitorResult")]
         public int TrackVisitorResult { get; set; }
 
@@ -514,7 +520,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
             get {
                 if (Uri.IsWellFormedUriString(Photo100, UriKind.Absolute)) return new Uri(Photo100);
                 if (Uri.IsWellFormedUriString(Photo50, UriKind.Absolute)) return new Uri(Photo50);
-                return new Uri("https://vk.com/images/camera_200.png");
+                return new Uri("https://vk.ru/images/camera_200.png");
             }
         }
     }
@@ -537,7 +543,7 @@ namespace Elorucov.Laney.Services.Execute.Objects {
             get {
                 if (Uri.IsWellFormedUriString(Photo100, UriKind.Absolute)) return new Uri(Photo100);
                 if (Uri.IsWellFormedUriString(Photo50, UriKind.Absolute)) return new Uri(Photo50);
-                return new Uri("https://vk.com/images/camera_200.png");
+                return new Uri("https://vk.ru/images/camera_200.png");
             }
         }
     }

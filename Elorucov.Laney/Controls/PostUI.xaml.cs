@@ -41,8 +41,8 @@ namespace Elorucov.Laney.Controls {
             Loaded += PostUI_Loaded;
             Unloaded += PostUI_Unloaded;
 
-            id = RegisterPropertyChangedCallback(PostProperty, async (a, p) => await SetUpAsync((WallPost)GetValue(p)));
-            new System.Action(async () => { await SetUpAsync(Post); })();
+            id = RegisterPropertyChangedCallback(PostProperty, (a, p) => SetUp((WallPost)GetValue(p)));
+            SetUp(Post);
         }
 
         private void PostUI_Loaded(object sender, RoutedEventArgs e) {
@@ -60,7 +60,7 @@ namespace Elorucov.Laney.Controls {
             Unloaded -= PostUI_Unloaded;
         }
 
-        private async Task SetUpAsync(WallPost post) {
+        private void SetUp(WallPost post) {
             if (post == null) {
                 IsHitTestVisible = false;
                 Opacity = 0;
@@ -88,7 +88,7 @@ namespace Elorucov.Laney.Controls {
                 }
 
                 PostTime.Text = post.Date.ToTimeAndDate();
-                if (!string.IsNullOrEmpty(post.Header?.Description?.Text.Text)) {
+                if (!String.IsNullOrEmpty(post.Header?.Description?.Text.Text)) {
                     PostTime.Text += $" • {post.Header.Description.Text.Text}";
                 }
             } else {
@@ -99,14 +99,14 @@ namespace Elorucov.Laney.Controls {
                     if (u != null) {
                         AuthorName.Text = $"{u.FirstName} {u.LastName}";
                         Ava.DisplayName = $"{u.FirstName} {u.LastName}";
-                        await Ava.SetUriSourceAsync(u.Photo);
+                        new System.Action(async () => { await Ava.SetUriSourceAsync(u.Photo); })();
                     }
                 } else if (post.OwnerId.IsGroup()) {
                     var g = AppSession.GetCachedGroup(-post.OwnerId);
                     if (g != null) {
                         AuthorName.Text = g.Name;
                         Ava.DisplayName = g.Name;
-                        await Ava.SetUriSourceAsync(g.Photo);
+                        new System.Action(async () => { await Ava.SetUriSourceAsync(g.Photo); })();
                     }
                 } else {
                     AuthorName.Text = post.FromId.ToString();
@@ -145,7 +145,7 @@ namespace Elorucov.Laney.Controls {
             }
 
             // Text
-            if (!string.IsNullOrEmpty(post.Text)) {
+            if (!String.IsNullOrEmpty(post.Text)) {
                 FindName(nameof(PostText));
                 PostText.FontSize = post.ZoomText ? 24 : AppParameters.MessageFontSize;
 

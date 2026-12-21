@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class Audios {
+    public static class Audios {
         public static async Task<object> Get(long playlistId, int offset) {
             Dictionary<string, string> p = new Dictionary<string, string> {
                 { "count", "500" }

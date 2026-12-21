@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class Messages {
+    public static class Messages {
         public static async Task<object> GetConversations(int count = 60, int offset = 0, string filter = null, int folderId = 0, string token = null) {
             Dictionary<string, string> req = new Dictionary<string, string> {
                 { "count", count.ToString() },
@@ -18,8 +18,8 @@ namespace Elorucov.VkAPI.Methods {
             if (folderId > 0) req.Add("folder_id", folderId.ToString());
             req.Add("extended", "1");
             req.Add("fields", API.Fields);
-            if (!string.IsNullOrEmpty(filter)) req.Add("filter", filter);
-            if (!string.IsNullOrEmpty(token)) req.Add("access_token", token);
+            if (!String.IsNullOrEmpty(filter)) req.Add("filter", filter);
+            if (!String.IsNullOrEmpty(token)) req.Add("access_token", token);
 
             var res = await API.SendRequestAsync("messages.getConversations", req);
             return VKResponseHelper.ParseResponse<ConversationsResponse>(res);
@@ -31,7 +31,7 @@ namespace Elorucov.VkAPI.Methods {
                 { "extended", "1" },
                 { "fields", API.Fields }
             };
-            if (!string.IsNullOrEmpty(token)) req.Add("access_token", token);
+            if (!String.IsNullOrEmpty(token)) req.Add("access_token", token);
 
             var res = await API.SendRequestAsync("messages.getConversationsById", req);
             return VKResponseHelper.ParseResponse<VKList<Conversation>>(res);
@@ -77,7 +77,7 @@ namespace Elorucov.VkAPI.Methods {
             req.Add("count", count.ToString());
             req.Add("extended", "1");
             req.Add("fields", API.Fields);
-            if (!string.IsNullOrEmpty(token)) req.Add("access_token", token);
+            if (!String.IsNullOrEmpty(token)) req.Add("access_token", token);
 
             var res = await API.SendRequestAsync("messages.search", req);
             return VKResponseHelper.ParseResponse<MessagesHistoryResponse>(res);
@@ -104,8 +104,8 @@ namespace Elorucov.VkAPI.Methods {
             foreach (var kv in peerCmids) {
                 pcs.Add($"{kv.Key}_{kv.Value}");
             }
-            req.Add("peer_cmids", string.Join(",", pcs));
-            if (!string.IsNullOrEmpty(token)) req.Add("access_token", token);
+            req.Add("peer_cmids", String.Join(",", pcs));
+            if (!String.IsNullOrEmpty(token)) req.Add("access_token", token);
 
             var res = await API.SendRequestAsync("messages.getById", req);
             return VKResponseHelper.ParseResponse<MessagesHistoryResponse>(res);
@@ -122,7 +122,7 @@ namespace Elorucov.VkAPI.Methods {
                 { "extended", "1" },
                 { "fields", API.Fields }
             };
-            if (!string.IsNullOrEmpty(token)) req.Add("access_token", token);
+            if (!String.IsNullOrEmpty(token)) req.Add("access_token", token);
 
             var res = await API.SendRequestAsync("messages.getByConversationMessageId", req);
             return VKResponseHelper.ParseResponse<MessagesHistoryResponse>(res);
@@ -301,21 +301,21 @@ namespace Elorucov.VkAPI.Methods {
             if (glat != null) req.Add("lat", glat.ToString().Replace(",", "."));
             if (glat != null) req.Add("long", glong.ToString().Replace(",", "."));
 
-            if (!string.IsNullOrEmpty(message)) req.Add("message", message);
-            if (!string.IsNullOrEmpty(attachment)) req.Add("attachment", attachment);
-            if (!string.IsNullOrEmpty(forward)) req.Add("forward", forward);
+            if (!String.IsNullOrEmpty(message)) req.Add("message", message);
+            if (!String.IsNullOrEmpty(attachment)) req.Add("attachment", attachment);
+            if (!String.IsNullOrEmpty(forward)) req.Add("forward", forward);
             if (stickerId != null && stickerId > 0) req.Add("sticker_id", stickerId.ToString());
-            if (!string.IsNullOrEmpty(payload)) req.Add("payload", payload);
+            if (!String.IsNullOrEmpty(payload)) req.Add("payload", payload);
             if (dontParseLinks) req.Add("dont_parse_links", "1");
             if (disableMentions) req.Add("disable_mentions", "1");
             if (silent) req.Add("silent", "1");
             if (expireTtl > 0) req.Add("expire_ttl", expireTtl.ToString());
-            if (!string.IsNullOrEmpty(reference)) req.Add("ref", reference);
-            if (!string.IsNullOrEmpty(refSource)) req.Add("ref_source", refSource);
+            if (!String.IsNullOrEmpty(reference)) req.Add("ref", reference);
+            if (!String.IsNullOrEmpty(refSource)) req.Add("ref_source", refSource);
             if (formatData != null && formatData.Items.Count > 0) req.Add("format_data", JsonConvert.SerializeObject(formatData, Formatting.None, new JsonSerializerSettings {
                 NullValueHandling = NullValueHandling.Ignore
             }));
-            if (!string.IsNullOrEmpty(token)) req.Add("access_token", token);
+            if (!String.IsNullOrEmpty(token)) req.Add("access_token", token);
 
             var res = await API.SendRequestAsync("messages.send", req);
             return VKResponseHelper.ParseResponse<MessageSendResponse>(res);
@@ -323,13 +323,13 @@ namespace Elorucov.VkAPI.Methods {
 
         public static async Task<object> SendMulti(List<long> peerIds, int randomId, string message, string attachment, string forward) {
             Dictionary<string, string> req = new Dictionary<string, string> {
-                { "peer_ids", string.Join(",", peerIds) },
+                { "peer_ids", String.Join(",", peerIds) },
                 { "random_id", randomId.ToString() }
             };
 
-            if (!string.IsNullOrEmpty(message)) req.Add("message", message);
-            if (!string.IsNullOrEmpty(attachment)) req.Add("attachment", attachment);
-            if (!string.IsNullOrEmpty(forward)) req.Add("forward", forward);
+            if (!String.IsNullOrEmpty(message)) req.Add("message", message);
+            if (!String.IsNullOrEmpty(attachment)) req.Add("attachment", attachment);
+            if (!String.IsNullOrEmpty(forward)) req.Add("forward", forward);
 
             var res = await API.SendRequestAsync("messages.send", req);
             return VKResponseHelper.ParseResponse<List<MessageSendMultiResponse>>(res);
@@ -344,15 +344,15 @@ namespace Elorucov.VkAPI.Methods {
             if (glat != null) req.Add("lat", glat.ToString().Replace(",", "."));
             if (glat != null) req.Add("long", glong.ToString().Replace(",", "."));
 
-            if (!string.IsNullOrEmpty(message)) req.Add("message", message);
-            if (!string.IsNullOrEmpty(attachment)) req.Add("attachment", attachment);
+            if (!String.IsNullOrEmpty(message)) req.Add("message", message);
+            if (!String.IsNullOrEmpty(attachment)) req.Add("attachment", attachment);
             req.Add("keep_forward_messages", keepForwardMessages ? "1" : "0");
             if (dontParseLinks) req.Add("dont_parse_links", "1");
             req.Add("keep_snippets", "1");
             if (formatData != null && formatData.Items.Count > 0) req.Add("format_data", JsonConvert.SerializeObject(formatData, Formatting.None, new JsonSerializerSettings {
                 NullValueHandling = NullValueHandling.Ignore
             }));
-            if (!string.IsNullOrEmpty(token)) req.Add("access_token", token);
+            if (!String.IsNullOrEmpty(token)) req.Add("access_token", token);
 
             var res = await API.SendRequestAsync("messages.edit", req);
             return VKResponseHelper.ParseResponse<int>(res);
@@ -361,7 +361,7 @@ namespace Elorucov.VkAPI.Methods {
         public static async Task<object> Delete(long peerId, List<int> messageIds, bool spam, bool forAll) {
             Dictionary<string, string> req = new Dictionary<string, string> {
                 { "peer_id", peerId.ToString() },
-                { "cmids", string.Join(",", messageIds) },
+                { "cmids", String.Join(",", messageIds) },
                 { "spam", spam ? "1" : "0" },
                 { "delete_for_all", forAll ? "1" : "0" },
                 { "v", "5.131" }
@@ -400,10 +400,10 @@ namespace Elorucov.VkAPI.Methods {
                 { "peer_id", peerId.ToString() },
                 { "media_type", mediaType },
                 { "cmid_start_from", startFrom },
-                { "count", count.ToString() },
-                { "photo_sizes", "1" },
-                { "fields", API.Fields }
+                { "count", count.ToString() }
             };
+            req.Add("photo_sizes", "1");
+            req.Add("fields", API.Fields);
 
             var res = await API.SendRequestAsync("messages.getHistoryAttachments", req);
             return VKResponseHelper.ParseResponse<ConversationAttachmentsResponse>(res);
@@ -411,8 +411,8 @@ namespace Elorucov.VkAPI.Methods {
 
         public static async Task<object> CreateChat(List<long> userIds, string title, ChatPermissions permissions = null) {
             Dictionary<string, string> req = new Dictionary<string, string>();
-            if (userIds.Count > 0) req.Add("user_ids", string.Join(",", userIds));
-            if (!string.IsNullOrEmpty(title)) req.Add("title", title);
+            if (userIds.Count > 0) req.Add("user_ids", String.Join(",", userIds));
+            if (!String.IsNullOrEmpty(title)) req.Add("title", title);
             if (permissions != null) req.Add("permissions", JsonConvert.SerializeObject(permissions, Formatting.None, new StringEnumConverter()));
             req.Add("v", "5.191");
 
@@ -445,7 +445,7 @@ namespace Elorucov.VkAPI.Methods {
             Dictionary<string, string> req = new Dictionary<string, string> {
                 { "group_id", groupId.ToString() }
             };
-            if (!string.IsNullOrEmpty(key)) req.Add("key", key);
+            if (!String.IsNullOrEmpty(key)) req.Add("key", key);
 
             var res = await API.SendRequestAsync("messages.allowMessagesFromGroup", req);
             return VKResponseHelper.ParseResponse<bool>(res);
@@ -570,7 +570,7 @@ namespace Elorucov.VkAPI.Methods {
         public static async Task<object> CreateFolder(string name, List<long> peerIds) {
             Dictionary<string, string> req = new Dictionary<string, string> {
                 { "name", name },
-                { "included_peer_ids", string.Join(',', peerIds) }
+                { "included_peer_ids", String.Join(',', peerIds) }
             };
 
             var res = await API.SendRequestAsync("messages.createFolder", req);
@@ -581,9 +581,9 @@ namespace Elorucov.VkAPI.Methods {
             Dictionary<string, string> req = new Dictionary<string, string> {
                 { "folder_id", folderId.ToString() }
             };
-            if (!string.IsNullOrEmpty(name)) req.Add("name", name);
-            if (add != null && add.Count > 0) req.Add("add_included_peer_ids", string.Join(',', add));
-            if (remove != null && remove.Count > 0) req.Add("remove_included_peer_ids", string.Join(',', remove));
+            if (!String.IsNullOrEmpty(name)) req.Add("name", name);
+            if (add != null && add.Count > 0) req.Add("add_included_peer_ids", String.Join(',', add));
+            if (remove != null && remove.Count > 0) req.Add("remove_included_peer_ids", String.Join(',', remove));
 
             var res = await API.SendRequestAsync("messages.updateFolder", req);
             return VKResponseHelper.ParseResponse<bool>(res);
@@ -600,7 +600,7 @@ namespace Elorucov.VkAPI.Methods {
 
         public static async Task<object> ReorderFolders(List<int> folderIds) {
             Dictionary<string, string> req = new Dictionary<string, string> {
-                { "folder_ids", string.Join(',', folderIds) }
+                { "folder_ids", String.Join(',', folderIds) }
             };
 
             var res = await API.SendRequestAsync("messages.reorderFolders", req);
@@ -658,7 +658,7 @@ namespace Elorucov.VkAPI.Methods {
         public static async Task<object> MarkReactionsAsRead(long peerId, List<int> cmIds) {
             Dictionary<string, string> req = new Dictionary<string, string> {
                 { "peer_id", peerId.ToString() },
-                { "cmids", string.Join(",", cmIds) }
+                { "cmids", String.Join(",", cmIds) }
             };
 
             var res = await API.SendRequestAsync("messages.markReactionsAsRead", req);

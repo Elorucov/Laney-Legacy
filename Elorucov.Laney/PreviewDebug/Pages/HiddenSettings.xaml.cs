@@ -68,8 +68,8 @@ namespace Elorucov.Laney.PreviewDebug.Pages {
             p23.IsOn = AppParameters.DontSendActivity;
             p23.Toggled += (a, b) => AppParameters.DontSendActivity = (a as ToggleSwitch).IsOn;
 
-            p27.IsOn = AppParameters.MessageRenderingPhase;
-            p27.Toggled += (a, b) => AppParameters.MessageRenderingPhase = (a as ToggleSwitch).IsOn;
+            p27.IsOn = AppParameters.CTEBubbleGradientDebug;
+            p27.Toggled += (a, b) => AppParameters.CTEBubbleGradientDebug = (a as ToggleSwitch).IsOn;
 
             p28.IsOn = AppParameters.UseLegacyMREBImplForModernWindows;
             p28.Toggled += (a, b) => AppParameters.UseLegacyMREBImplForModernWindows = (a as ToggleSwitch).IsOn;

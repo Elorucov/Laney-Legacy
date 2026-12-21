@@ -205,6 +205,7 @@ namespace Elorucov.Laney.Pages {
             pv.Closed += async (a, b) => {
                 if (AnalyticsInfo.VersionInfo.DeviceFamily == "Windows.Desktop") {
                     await Theme.UpdateTitleBarColors(App.UISettings);
+                    Main.GetCurrent().UpdateTitleBarOverlay();
                 }
                 if (b is List<AttachmentBase> list) {
                     ModalsManager.CloseLastOpenedModal();
@@ -258,7 +259,6 @@ namespace Elorucov.Laney.Pages {
                         Functions.ShowHandledErrorDialog(ex);
                     }
                 })();
-
             } catch (Exception ex) {
                 Functions.ShowHandledErrorDialog(ex);
             }

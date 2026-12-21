@@ -47,7 +47,7 @@ namespace Elorucov.Laney.Pages {
                 await Task.Delay(1);
                 if (AppParameters.FoldersPlacement) {
                     FindName(nameof(FoldersTabsSide));
-                    FindName(nameof(BackgroundMica));
+                    if (!App.LegoStyleEnabled) FindName(nameof(BackgroundMica));
                     FindName(nameof(FolderName));
                     FindName(nameof(folderNameSkeleton));
                     FindName(nameof(TitleBarSeparator));
@@ -459,6 +459,10 @@ namespace Elorucov.Laney.Pages {
 
         private void ToolTip_Opened(object sender, RoutedEventArgs e) {
             var tt = sender as ToolTip;
+
+            if (App.LegoStyleEnabled && ApiInformation.IsApiContractPresent("Windows.Foundation.UniversalApiContract", 8))
+                tt.Template = (ControlTemplate)App.Current.Resources["TooltipWithoutShadow"];
+
             var conv = tt.DataContext as ConversationViewModel;
             if (AppParameters.LastMessagePreview && tt != null && conv != null && conv.LastMessage != null) {
                 var msg = conv.LastMessage;
@@ -467,7 +471,7 @@ namespace Elorucov.Laney.Pages {
                     bool hasAva = conv.Type == PeerType.Chat && msg.SenderId != AppParameters.UserID;
                     double leftMarginWithoutAva = msg.SenderId == AppParameters.UserID ? -12 : -4;
                     msgUi.Margin = msg.Action == null ? new Thickness(hasAva ? -52 : leftMarginWithoutAva, 0, -12, 0) : new Thickness();
-                    tt.Background = msg.HasSticker() || msg.ContainsOnlyEmojis() ? (Brush)App.Current.Resources["AcrylicBackgroundFillColorDefaultBrush"] : new SolidColorBrush(Colors.Transparent);
+                    tt.Background = !App.LegoStyleEnabled && (msg.HasSticker() || msg.ContainsOnlyEmojis()) ? (Brush)App.Current.Resources["AcrylicBackgroundFillColorDefaultBrush"] : new SolidColorBrush(Colors.Transparent);
                     tt.MaxWidth = double.PositiveInfinity;
                     tt.BorderThickness = new Thickness();
                     tt.Padding = new Thickness();

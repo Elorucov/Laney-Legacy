@@ -121,7 +121,7 @@ namespace Elorucov.Laney.Controls {
                     SetupGradient(source.Vector.Gradient);
                     double radius = source.Vector.Blur != null ? source.Vector.Blur.Radius : 0;
                     SetupEllipses(source.Vector.ColorEllipses, radius);
-                    SetupBlur(source.Vector.Blur, source.Vector.ColorEllipses.Count > 0);
+                    SetupBlur(source.Vector.Blur, source.Vector.ColorEllipses?.Count > 0);
                     await SetupSVGBackground(source.Vector.SVG);
                 } else if (source.Type == "raster" && source.Raster != null) {
                     BitmapImage img = new BitmapImage();
@@ -230,6 +230,8 @@ namespace Elorucov.Laney.Controls {
         }
 
         private async Task SetupSVGBackground(VectorBackgroundSource svg) {
+            if (svg == null) return;
+
             bool isModernWindows = ApiInformation.IsApiContractPresent("Windows.Foundation.UniversalApiContract", 7);
             var scale = DisplayInformation.GetForCurrentView().RawPixelsPerViewPixel * VectorScale;
 

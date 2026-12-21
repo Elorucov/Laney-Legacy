@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class Videos {
+    public static class Videos {
         public static async Task<object> Get(long ownerId, int offset, int count, long albumId = 0) {
             var reqs = new Dictionary<string, string> {
                 { "owner_id", ownerId.ToString() },
@@ -28,6 +28,16 @@ namespace Elorucov.VkAPI.Methods {
 
             var res = await API.SendRequestAsync("video.get", reqs);
             return VKResponseHelper.ParseResponse<VKList<Video>>(res);
+        }
+        public static async Task<object> GetAlbums(long ownerId) {
+            var reqs = new Dictionary<string, string> {
+                { "owner_id", ownerId.ToString() },
+                { "need_system", "1" },
+                { "extended", "1" }
+            };
+
+            var res = await API.SendRequestAsync("video.getAlbums", reqs);
+            return VKResponseHelper.ParseResponse<VKList<VideoAlbum>>(res);
         }
 
         public static async Task<object> Save(string name, string description, bool isPrivate, string link = null, long groupId = 0) {

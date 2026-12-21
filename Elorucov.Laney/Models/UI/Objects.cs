@@ -22,6 +22,9 @@ namespace Elorucov.Laney.Models.UI {
         [JsonProperty("header_tint")]
         public string HeaderTint { get; set; }
 
+        [JsonProperty("overlay_tint")]
+        public string OverlayTint { get; set; }
+
         [JsonProperty("write_bar_tint")]
         public string WriteBarTint { get; set; }
     }

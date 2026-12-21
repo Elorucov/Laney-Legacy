@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class Store {
+    public static class Store {
         public static async Task<object> GetProducts(string type, string filters, bool extended) {
             Dictionary<string, string> req = new Dictionary<string, string> {
                 { "type", type },

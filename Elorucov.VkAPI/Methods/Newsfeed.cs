@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class Newsfeed {
+    public static class Newsfeed {
         public static async Task<object> Get(string filters, string sourceIds, string startFrom = null, int count = 10, string accessToken = null) {
             Dictionary<string, string> p = new Dictionary<string, string>();
             if (!string.IsNullOrEmpty(filters)) p.Add("filters", filters);

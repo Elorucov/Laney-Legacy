@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class Auth {
+    public static class Auth {
         public static async Task<object> GetOauthToken(string accessToken, int appId, int scope, string hash, string authUserHash) {
             var reqs = new Dictionary<string, string> {
                 { "access_token", accessToken },

@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
-  <!--
-    Microsoft ResX Schema
-
+  <!-- 
+    Microsoft ResX Schema 
+    
     Version 2.0
-
-    The primary goals of this format is to allow a simple XML format
-    that is mostly human readable. The generation and parsing of the
-    various data types are done through the TypeConverter classes
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
     associated with the data types.
-
+    
     Example:
-
+    
     … ado.net/XML headers & schema …
     <resheader name="resmimetype">text/microsoft-resx</resheader>
     <resheader name="version">2.0</resheader>
@@ -26,36 +26,36 @@
         <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
         <comment>This is a comment</comment>
     </data>
-
-    There are any number of "resheader" rows that contain simple
+                
+    There are any number of "resheader" rows that contain simple 
     name/value pairs.
-
-    Each data row contains a name, and value. The row also contains a
-    type or mimetype. Type corresponds to a .NET class that support
-    text/value conversion through the TypeConverter architecture.
-    Classes that don't support this are serialized and stored with the
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
     mimetype set.
-
-    The mimetype is used for serialized objects, and tells the
-    ResXResourceReader how to depersist the object. This is currently not
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
     extensible. For a given mimetype the value must be set accordingly:
-
-    Note - application/x-microsoft.net.object.binary.base64 is the format
-    that the ResXResourceWriter will generate, however the reader can
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
     read any of the formats listed below.
-
+    
     mimetype: application/x-microsoft.net.object.binary.base64
-    value   : The object must be serialized with
+    value   : The object must be serialized with 
             : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
             : and then encoded with base64 encoding.
-
+    
     mimetype: application/x-microsoft.net.object.soap.base64
-    value   : The object must be serialized with
+    value   : The object must be serialized with 
             : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
             : and then encoded with base64 encoding.
 
     mimetype: application/x-microsoft.net.object.bytearray.base64
-    value   : The object must be serialized into a byte array
+    value   : The object must be serialized into a byte array 
             : using a System.ComponentModel.TypeConverter
             : and then encoded with base64 encoding.
     -->
@@ -267,8 +267,17 @@
   <data name="err_title2.Text" xml:space="preserve">
     <value>Ти помилка, а</value>
   </data>
+  <data name="restart_required_title" xml:space="preserve">
+    <value>Необхідний перезапуск</value>
+  </data>
   <data name="restart_required" xml:space="preserve">
     <value>Зміни буде застосовано після перезапуску програми.</value>
+  </data>
+  <data name="close_app_manually" xml:space="preserve">
+    <value>Будь ласка, закрийте та запустіть програму вручну, оскільки ваша версія Windows не підтримує перезапуск програм.</value>
+  </data>
+  <data name="restart_now" xml:space="preserve">
+    <value>Перезапустіть зараз</value>
   </data>
   <data name="mygifts.Text" xml:space="preserve">
     <value>Перейти до моїх подарунків</value>
@@ -916,7 +925,7 @@
     <value>Шрифт</value>
   </data>
   <data name="sa_theme.Header" xml:space="preserve">
-    <value>Тема</value>
+    <value>Тема додатка</value>
   </data>
   <data name="sa_theme_dark.Content" xml:space="preserve">
     <value>Темна</value>
@@ -1381,7 +1390,7 @@
     <value>Логи надіслано</value>
   </data>
   <data name="globerror_report.Text" xml:space="preserve">
-    <value>Надішліть звіт про помилку розробнику, це допоможе знайти та виправити помилку.</value>
+    <value>Натисніть кнопку "Show error info", скопіюйте текст із вікна і відправте його розробнику.</value>
   </data>
   <data name="globerror_report_ok" xml:space="preserve">
     <value>Звіт надіслано</value>
@@ -1827,8 +1836,8 @@ F9 — головне меню;
 F11 — повноекранний режим;
 F5 — заново завантажує повідомлення;
 Ctrl + F5 — оновлення списку бесід або друзів.
-
-Якщо фокус знаходиться в повідомленні:
+ 
+Якщо фокус знаходиться в повідомленні: 
 Ctrl + R — відповідь на повідомлення;
 Delete — видалення повідомлення для себе;
 Shift + Delete — видалення повідомлення для всіх;
@@ -1864,7 +1873,7 @@ Tab — відкрити панель стікерів;
     <value>З'єднання через {0} с…</value>
   </data>
   <data name="network_error_descr" xml:space="preserve">
-    <value>Перевірте з'єднання і спробуйте ще раз.</value>
+    <value>Перевірте з'єднання і спробуйте ще раз.</value>
   </data>
   <data name="network_error_no_internet" xml:space="preserve">
     <value>Немає з'єднання з інтернетом</value>
@@ -1939,7 +1948,7 @@ Tab — відкрити панель стікерів;
     <value>Змiна оформленнi чату відображається в мобільному додатку.</value>
   </data>
   <data name="sa_style.Header" xml:space="preserve">
-    <value>Оформлення</value>
+    <value>Оформлення чату</value>
   </data>
   <data name="default" xml:space="preserve">
     <value>За замовчуванням</value>
@@ -2345,7 +2354,7 @@ Tab — відкрити панель стікерів;
     <value>Не вдалося перекласти текст</value>
   </data>
   <data name="translation_error_972" xml:space="preserve">
-    <value>Повідомлення перекласти не вийде. Може, там лише цифри?</value>
+    <value>Повідомлення перекласти не вийде. Може, там лише цифри?</value>
   </data>
   <data name="translation_error_wronglang_title" xml:space="preserve">
     <value>А що це за мова?</value>
@@ -2399,10 +2408,10 @@ Tab — відкрити панель стікерів;
     <value>Повернути з архіву</value>
   </data>
   <data name="conv_archived" xml:space="preserve">
-    <value>Чат перенесено в архів</value>
+    <value>Чат перенесено в архів</value>
   </data>
   <data name="conv_unarchived" xml:space="preserve">
-    <value>Чат повернено з архіва</value>
+    <value>Чат повернено з архіва</value>
   </data>
   <data name="convctx_pin" xml:space="preserve">
     <value>Закріпити</value>
@@ -2663,7 +2672,7 @@ Tab — відкрити панель стікерів;
     <value>Стікери чату</value>
   </data>
   <data name="stickers_picker_ugc_hint" xml:space="preserve">
-    <value>Переглядати та використовувати стікери можуть лише учасники чату. Право створювати та редагувати набір є тільки у творця чату.</value>
+    <value>Переглядати та використовувати стікери можуть лише учасники чату. Право створювати та редагувати набір є тільки у творця чату.</value>
   </data>
   <data name="ugc_sticker_age_restricted" xml:space="preserve">
     <value>Стікер з віковим обмеженням</value>
@@ -2723,7 +2732,7 @@ Tab — відкрити панель стікерів;
     <value>Введіть код, надісланий по SMS на номер {0}:</value>
   </data>
   <data name="2fa_email" xml:space="preserve">
-    <value>Ми надіслали листа з кодом на пошту {0}</value>
+    <value>Ми надіслали листа з кодом на пошту {0}</value>
   </data>
   <data name="2fa_push" xml:space="preserve">
     <value>Ми надіслали push-сповіщення з кодом на ваш пристрій</value>
@@ -3054,13 +3063,13 @@ Tab — відкрити панель стікерів;
     <value>Адміністратор чату заборонив вам надсилати повідомлення</value>
   </data>
   <data name="writing_disabled_for_you_until" xml:space="preserve">
-    <value>Адміністратор чату заборонив вам надсилати повідомлення до {0}</value>
+    <value>Адміністратор чату заборонив вам надсилати повідомлення до {0}</value>
   </data>
   <data name="writing_disabled_for_all" xml:space="preserve">
     <value>У цей чат може писати лише адміністратор</value>
   </data>
   <data name="writing_disabled_for_all_until" xml:space="preserve">
-    <value>Адміністратор чату заборонив надсилати повідомлення до {0}</value>
+    <value>Адміністратор чату заборонив надсилати повідомлення до {0}</value>
   </data>
   <data name="for_hours_nom" xml:space="preserve">
     <value>На {0} годину</value>
@@ -3356,19 +3365,19 @@ Tab — відкрити панель стікерів;
     <value>Включені</value>
   </data>
   <data name="pp_attachments_photo" xml:space="preserve">
-    <value>Тут будуть відображатися фотографії з чату</value>
+    <value>Тут будуть відображатися фотографії з чату</value>
   </data>
   <data name="pp_attachments_video" xml:space="preserve">
-    <value>Тут будуть відображатися відео з чату</value>
+    <value>Тут будуть відображатися відео з чату</value>
   </data>
   <data name="pp_attachments_audio" xml:space="preserve">
-    <value>Тут відображатиметься музика з чату</value>
+    <value>Тут відображатиметься музика з чату</value>
   </data>
   <data name="pp_attachments_doc" xml:space="preserve">
-    <value>Тут будуть відображатися файли з чату</value>
+    <value>Тут будуть відображатися файли з чату</value>
   </data>
   <data name="pp_attachments_share" xml:space="preserve">
-    <value>Тут відображатимуться посилання з чату</value>
+    <value>Тут відображатимуться посилання з чату</value>
   </data>
   <data name="convctx_delete_for_all" xml:space="preserve">
     <value>Видалити чат</value>
@@ -3408,6 +3417,42 @@ Tab — відкрити панель стікерів;
   </data>
   <data name="atch_channel_message_plu" xml:space="preserve">
     <value>постів з каналів</value>
+  </data>
+  <data name="show_more" xml:space="preserve">
+    <value>Показати більше</value>
+  </data>
+  <data name="new_messages.Text" xml:space="preserve">
+    <value>Нові повідомлення</value>
+  </data>
+  <data name="sa_style_lego_simple" xml:space="preserve">
+    <value>Простий</value>
+  </data>
+  <data name="sa_color_custom.Text" xml:space="preserve">
+    <value>Свій колір</value>
+  </data>
+  <data name="apply.Content" xml:space="preserve">
+    <value>Застосувати</value>
+  </data>
+  <data name="sa_lego.Header" xml:space="preserve">
+    <value>Новий дизайн чату</value>
+  </data>
+  <data name="sa_lego_blur.Header" xml:space="preserve">
+    <value>Ефект розмиття під повідомленнями</value>
+  </data>
+  <data name="sa_lego_progressive_blur.Header" xml:space="preserve">
+    <value>Ефект прогресивного розмиття під заголовком у чаті</value>
+  </data>
+  <data name="lego_intro_title" xml:space="preserve">
+    <value>Спробуйте новий дизайн!</value>
+  </data>
+  <data name="lego_intro" xml:space="preserve">
+    <value>Вмикається у налаштуваннях інтерфейсу. Повернутись у старий дизайн можна у будь-який час.</value>
+  </data>
+  <data name="lego_intro_go_to_ui_settings" xml:space="preserve">
+    <value>До налаштувань...</value>
+  </data>
+  <data name="lego_intro_more" xml:space="preserve">
+    <value>Як це виглядає?</value>
   </data>
   <data name="backButton.[using:Windows.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Назад</value>

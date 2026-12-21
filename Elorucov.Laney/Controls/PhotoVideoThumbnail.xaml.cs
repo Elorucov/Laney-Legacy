@@ -6,6 +6,7 @@ using Microsoft.Graphics.Canvas.Effects;
 using System;
 using System.Threading.Tasks;
 using Windows.Foundation;
+using Windows.Foundation.Metadata;
 using Windows.UI.Composition;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
@@ -29,6 +30,11 @@ namespace Elorucov.Laney.Controls {
 
         public PhotoVideoThumbnail() {
             this.InitializeComponent();
+
+            if (App.LegoStyleEnabled && ApiInformation.IsApiContractPresent("Windows.Foundation.UniversalApiContract", 7)) {
+                Root.CornerRadius = new CornerRadius(0);
+            }
+
             RegisterPropertyChangedCallback(PreviewProperty, LoadAndShowPreview);
         }
 
@@ -73,7 +79,7 @@ namespace Elorucov.Laney.Controls {
                 }
                 VideoDurationContainer.Visibility = Visibility.Visible;
 
-                if (v.Restriction != null && (!string.IsNullOrEmpty(v.Restriction.Title) || !string.IsNullOrEmpty(v.Restriction.Text))) {
+                if (v.Restriction != null && (!String.IsNullOrEmpty(v.Restriction.Title) || !String.IsNullOrEmpty(v.Restriction.Text))) {
                     FindName(nameof(ErrorInfo));
                     ErrorText.Text = v.Restriction.Title;
                 }

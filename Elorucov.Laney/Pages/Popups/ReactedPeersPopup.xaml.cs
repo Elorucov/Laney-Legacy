@@ -70,25 +70,30 @@ namespace Elorucov.Laney.Pages.Popups {
 
         private async Task GetReactedPeers() {
             var response = await Messages.GetReactedPeers(peerId, cmId);
-            if (response is GetReactedPeersResponse grpr) {
-                // id, count, members
-                List<Tuple<int, int, List<Entity>>> tabs = new List<Tuple<int, int, List<Entity>>> {
+            try {
+                if (response is GetReactedPeersResponse grpr) {
+                    // id, count, members
+                    List<Tuple<int, int, List<Entity>>> tabs = new List<Tuple<int, int, List<Entity>>> {
                     new Tuple<int, int, List<Entity>>(0, grpr.Count, GetEntities(grpr.Reactions, grpr.Profiles, grpr.Groups))
                 };
 
-                var groups = grpr.Reactions.GroupBy(rp => rp.ReactionId).ToList();
-                if (groups.Count > 1) {
-                    foreach (var group in groups) {
-                        int count = grpr.Counters.Where(r => r.ReactionId == group.Key).FirstOrDefault().Count;
-                        tabs.Add(new Tuple<int, int, List<Entity>>(group.Key, count, GetEntities(group.ToList(), grpr.Profiles, grpr.Groups, true)));
+                    var groups = grpr.Reactions.GroupBy(rp => rp.ReactionId).ToList();
+                    if (groups.Count > 1) {
+                        foreach (var group in groups) {
+                            int count = grpr.Counters.FirstOrDefault(r => r.ReactionId == group.Key).Count;
+                            tabs.Add(new Tuple<int, int, List<Entity>>(group.Key, count, GetEntities(group.ToList(), grpr.Profiles, grpr.Groups, true)));
+                        }
                     }
-                }
 
-                MainPivot.ItemsSource = tabs;
-                await Task.Delay(50);
-                MainPivot.Focus(FocusState.Programmatic);
-            } else {
-                Functions.ShowHandledErrorDialog(response);
+                    MainPivot.ItemsSource = tabs;
+                    await Task.Delay(50);
+                    MainPivot.Focus(FocusState.Programmatic);
+                } else {
+                    Functions.ShowHandledErrorDialog(response);
+                    Hide();
+                }
+            } catch (Exception ex) {
+                Functions.ShowHandledErrorDialog(ex);
                 Hide();
             }
         }
@@ -100,7 +105,7 @@ namespace Elorucov.Laney.Pages.Popups {
                 object rid = null;
                 if (!dontAddReactionIcon) rid = rp.ReactionId;
                 if (rp.UserId.IsUser()) {
-                    User user = users.Where(u => u.Id == rp.UserId).FirstOrDefault();
+                    User user = users.FirstOrDefault(u => u.Id == rp.UserId);
                     if (user != null) entites.Add(new Entity {
                         Id = user.Id,
                         Title = user.FullName,
@@ -108,7 +113,7 @@ namespace Elorucov.Laney.Pages.Popups {
                         Object = rid
                     });
                 } else if (rp.UserId.IsGroup()) {
-                    Group group = groups.Where(g => g.Id == rp.UserId * -1).FirstOrDefault();
+                    Group group = groups.FirstOrDefault(g => g.Id == rp.UserId * -1);
                     if (group != null) entites.Add(new Entity {
                         Id = group.Id * -1,
                         Title = group.Name,

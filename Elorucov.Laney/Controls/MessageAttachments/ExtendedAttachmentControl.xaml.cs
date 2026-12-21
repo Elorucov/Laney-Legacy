@@ -1,5 +1,6 @@
 ﻿using Elorucov.Laney.Services;
 using Elorucov.Laney.Services.Network;
+using Elorucov.Laney.Services.UI;
 using Elorucov.VkAPI.Objects;
 using System;
 using System.Threading.Tasks;
@@ -20,6 +21,13 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
 
         public ExtendedAttachmentControl() {
             this.InitializeComponent();
+
+            if (App.LegoStyleEnabled) {
+                LinkButton.Style = (Style)App.Current.Resources["LegoAccentButtonStyle"];
+            }
+
+            CursorHelper.Register(LinkButton, CursorHelper.HandCursor);
+
             Loaded += async (a, b) => {
                 ip = RegisterPropertyChangedCallback(ImageProperty, async (c, d) => await SetImage((PhotoSizes)GetValue(d)));
                 idp = RegisterPropertyChangedCallback(ImageDirectProperty, async (c, d) => await SetImage((Uri)GetValue(d)));
@@ -138,14 +146,14 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
         }
 
         private void SetContents() {
-            LinkButton.Visibility = Button != null || !string.IsNullOrEmpty(ButtonText) ? Visibility.Visible : Visibility.Collapsed;
+            LinkButton.Visibility = Button != null || !String.IsNullOrEmpty(ButtonText) ? Visibility.Visible : Visibility.Collapsed;
             bool buttonVisible = LinkButton.Visibility == Visibility.Visible;
 
             TitleString.MaxLines = buttonVisible ? 1 : 2;
             TitleString.Text = Title;
             DescString.MaxLines = buttonVisible ? 1 : 2;
-            DescString.Text = !string.IsNullOrEmpty(Caption) ? Caption : string.Empty;
-            DescString.Visibility = string.IsNullOrEmpty(Caption) ? Visibility.Collapsed : Visibility.Visible;
+            DescString.Text = !String.IsNullOrEmpty(Caption) ? Caption : String.Empty;
+            DescString.Visibility = String.IsNullOrEmpty(Caption) ? Visibility.Collapsed : Visibility.Visible;
 
             if (Button != null) {
                 LinkButton.Content = Button.Title;

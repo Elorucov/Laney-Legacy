@@ -231,7 +231,7 @@ namespace Elorucov.VkAPI.Objects {
         public List<long> ActiveIDs { get; set; }
 
         [JsonProperty("admin_ids")]
-        public List<long> AdminIDs { get; set; }
+        public List<long> AdminIDs { get; set; } = new List<long>();
 
         [JsonProperty("is_disappearing")]
         public bool IsDisappearing { get; set; }

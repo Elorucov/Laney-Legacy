@@ -45,7 +45,7 @@ namespace Elorucov.Laney.Controls {
                 g.MaxWidth = 540;
                 for (int i = 0; i < row.Count; i++) {
                     g.ColumnDefinitions.Add(new ColumnDefinition());
-                    Button btn = VKButtonHelper.GenerateButton(OwnerMessageId, row[i], this, ButtonClicked, keyboard.Inline);
+                    Button btn = VKButtonHelper.GenerateButton(OwnerMessageId, row[i], this, ButtonClicked, keyboard.Inline, useWinUIStyle: App.LegoStyleEnabled);
                     btn.Margin = new Thickness(3);
                     g.Children.Add(btn);
                     Grid.SetColumn(btn, i);

@@ -64,7 +64,7 @@
                 <wuix:SettingsCard Header="CTE: Force draw solid color instead gradient on outgoing messages">
                     <ToggleSwitch x:Name="p21"/>
                 </wuix:SettingsCard>
-                <wuix:SettingsCard Header="Message rendering phase" Description="On: In ListViewItem.DataContextChanged event in ConversationView. Off: In ChatListView.ContainerContentChanging. Restart required">
+                <wuix:SettingsCard Header="CTE: Outgoing message bubble gradient debug">
                     <ToggleSwitch x:Name="p27"/>
                 </wuix:SettingsCard>
                 <wuix:SettingsCard Header="Alternative message text box" Description="When enabled on Win 10 1809+, a message text box for old versions of Win 10 will be used. Restart required.">

@@ -42,6 +42,7 @@ namespace Elorucov.Laney.PreviewDebug {
                 new DebugMenuItem("VK API playground", typeof(Pages.APICall)),
                 new DebugMenuItem("LongPoll tests", typeof(Pages.LongPollTest)),
                 new DebugMenuItem("Message UI rendering test", typeof(Pages.MessageUITest)),
+                new DebugMenuItem("XAML playground", typeof(Pages.XAMLTest)),
                 new DebugMenuItem("File uploader", typeof(Pages.FileUploader)),
                 new DebugMenuItem("Audio recorder tests", typeof(Pages.AudioRecorderTest)),
                 new DebugMenuItem("Check sessions", null, async () => await CheckSessionsAsync()),
@@ -67,7 +68,8 @@ namespace Elorucov.Laney.PreviewDebug {
         private async Task ResetHintsAsync() {
             AppParameters.HintMessageSendFlyout = false;
             AppParameters.HintChatDescriptionFlyout = false;
-            AppParameters.SpecialEventTooltips = string.Empty;
+            AppParameters.LegoOnboardingViewed = false;
+            AppParameters.SpecialEventTooltips = String.Empty;
             await new MessageDialog("Ok!").ShowAsync();
         }
 

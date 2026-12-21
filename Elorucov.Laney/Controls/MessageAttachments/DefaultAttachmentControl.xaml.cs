@@ -31,29 +31,12 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
         }
 
         public DefaultAttachmentControl() {
-            this.InitializeComponent();
-            itp = RegisterPropertyChangedCallback(IconTemplateProperty, (o, p) => SetIcon(p));
-            tp = RegisterPropertyChangedCallback(TitleProperty, (o, p) => SetTitle(p));
-            dp = RegisterPropertyChangedCallback(DescriptionProperty, (o, p) => SetDescription(p));
-
-            Unloaded += (a, b) => {
-                UnregisterPropertyChangedCallback(IconTemplateProperty, itp);
-                UnregisterPropertyChangedCallback(TitleProperty, tp);
-                UnregisterPropertyChangedCallback(DescriptionProperty, dp);
-            };
-        }
-
-        private void SetIcon(DependencyProperty p) {
-            DataTemplate dt = (DataTemplate)GetValue(p);
-            IconPresenter.ContentTemplate = dt;
-        }
-
-        private void SetTitle(DependencyProperty p) {
-            TitleString.Text = GetValue(p).ToString();
-        }
-
-        private void SetDescription(DependencyProperty p) {
-            DescString.Text = GetValue(p).ToString();
+            InitializeComponent();
+            if (App.LegoStyleEnabled) {
+                FindName(nameof(IconContainerLego));
+            } else {
+                FindName(nameof(IconContainer));
+            }
         }
 
         private void HandleClick(object sender, RoutedEventArgs e) {

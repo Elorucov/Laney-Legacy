@@ -23,7 +23,7 @@
         </Storyboard>
     </UserControl.Resources>
 
-    <HyperlinkButton Padding="0" Margin="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Click="ButtonClick">
+    <HyperlinkButton x:Name="Root" Padding="0" Margin="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Click="ButtonClick">
         <Grid Background="{ThemeResource SystemControlBackgroundBaseLowBrush}">
             <Image x:Name="PreviewImage" Opacity="0" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Image.Source>

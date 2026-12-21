@@ -55,6 +55,12 @@
                 </Grid>
 
                 <wuix:SettingsGroup x:Name="SettingItems" Margin="24,0">
+                    <wuix:SettingsCard x:Name="lego" x:Uid="sa_lego">
+                        <wuix:SettingsCard.HeaderIcon>
+                            <ctrls:FixedFontIcon Glyph=""/>
+                        </wuix:SettingsCard.HeaderIcon>
+                        <ToggleSwitch x:Name="p12"/>
+                    </wuix:SettingsCard>
                     <wuix:SettingsCard x:Name="theme" x:Uid="sa_theme">
                         <wuix:SettingsCard.HeaderIcon>
                             <ctrls:FixedFontIcon Glyph=""/>
@@ -91,6 +97,20 @@
                         </wuix:SettingsExpander.ItemsHeader>
                     </wuix:SettingsExpander>
                     <wuix:SettingsExpander x:Name="ColorsExpander" x:Uid="sa_color" Visibility="Collapsed" IsExpanded="True" HorizontalAlignment="Stretch">
+                        <Button x:Name="ColorChooser" Visibility="Collapsed" Grid.Column="1">
+                            <StackPanel Orientation="Horizontal">
+                                <ctrls:FixedFontIcon Glyph="" Margin="0,0,5,0"/>
+                                <TextBlock x:Uid="sa_color_custom"/>
+                            </StackPanel>
+                            <Button.Flyout>
+                                <Flyout>
+                                    <StackPanel Margin="12">
+                                        <muxc:ColorPicker x:Name="CustomColorPicker" Color="{ThemeResource SystemAccentColor}" IsMoreButtonVisible="True" IsColorSliderVisible="True" IsColorChannelTextInputVisible="True" IsHexInputVisible="True" ColorSpectrumShape="Ring"/>
+                                        <Button Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Click="ChooseCustomColor" x:Uid="apply"/>
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
                         <wuix:SettingsExpander.ItemsHeader>
                             <GridView x:Name="ColorsList" SelectionMode="Single" Margin="16,16,0,0">
                                 <GridView.ItemTemplate>
@@ -108,6 +128,12 @@
                     </wuix:SettingsCard>
                 </wuix:SettingsGroup>
                 <wuix:SettingsGroup x:Uid="sa_messages_ui" Margin="24,0">
+                    <wuix:SettingsCard x:Name="LegoBlurParameter" x:Uid="sa_lego_blur" Visibility="Collapsed">
+                        <ToggleSwitch x:Name="p13"/>
+                    </wuix:SettingsCard>
+                    <wuix:SettingsCard x:Name="LegoProgressiveBlurParameter" x:Uid="sa_lego_progressive_blur" Visibility="Collapsed">
+                        <ToggleSwitch x:Name="p14"/>
+                    </wuix:SettingsCard>
                     <wuix:SettingsCard x:Uid="sa_previews_position">
                         <ComboBox x:Name="p11" Grid.Column="1" HorizontalAlignment="Stretch">
                             <ComboBoxItem x:Uid="sa_previews_position_below"/>

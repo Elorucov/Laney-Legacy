@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Elorucov.Laney.Controls.MessageAttachments"
+    xmlns:prim="using:Elorucov.Laney.Controls.Primitives"
     xmlns:vkui="using:VK.VKUI.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -19,9 +20,15 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <HyperlinkButton BorderThickness="0" Padding="0" Click="PlayPauseButtonClicked">
-                <Border Height="40" Width="40" CornerRadius="20" BorderThickness="2" BorderBrush="{ThemeResource AlternativeMessageControlForegroundAccentBrush}">
-                    <ContentPresenter x:Name="IconPresenter" Height="24" Width="24" Foreground="{ThemeResource AlternativeMessageControlForegroundAccentBrush}" ContentTemplate="{StaticResource Icon24Play}"/>
-                </Border>
+                <Grid>
+                    <Border x:Name="IconRootLegacy" x:DeferLoadStrategy="Lazy" Height="40" Width="40" CornerRadius="20" BorderThickness="2" BorderBrush="{ThemeResource AlternativeMessageControlForegroundAccentBrush}">
+                        <ContentPresenter x:Name="IconPresenterLegacy" Height="24" Width="24" Foreground="{ThemeResource AlternativeMessageControlForegroundAccentBrush}" ContentTemplate="{StaticResource Icon24Play}"/>
+                    </Border>
+                    <Grid x:Name="IconRootLego" x:DeferLoadStrategy="Lazy" Height="40" Width="40">
+                        <prim:OuterBorder Background="{StaticResource LegoButtonBackgroundBrush}" BorderBrush="{ThemeResource LegoBorderAlphaBrush}" BorderThickness="1" ShapeRadius="8"/>
+                        <ContentPresenter x:Name="IconPresenterLego" Height="24" Width="24" Foreground="{ThemeResource LegoButtonForegroundBrush}" ContentTemplate="{StaticResource Icon24Play}"/>
+                    </Grid>
+                </Grid>
             </HyperlinkButton>
             <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
                 <Grid x:Name="WaveContainer" Height="26">

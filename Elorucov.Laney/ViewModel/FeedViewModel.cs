@@ -81,7 +81,7 @@ namespace Elorucov.Laney.ViewModel {
                     }
                     response = await Newsfeed.Get("post", sourceIds, startFrom, 20);
                 } else if (Id.IsUser() || Id.IsGroup()) {
-                    response = await Wall.Get(Id, Posts.Count, 20, "all");
+                    response = await Wall.Get(Id, startFrom, 20, "all");
                 } else {
                     Log.Error($"FeedViewModel > LoadPosts: unknown wall/feed type! Id: {Id}");
                     return;
@@ -91,65 +91,61 @@ namespace Elorucov.Laney.ViewModel {
                     AppSession.AddUsersToCache(nresp.Profiles);
                     AppSession.AddGroupsToCache(nresp.Groups);
 
+                    if (!IsNewsfeed) {
+
+                        if (Composer == null) {
+                            bool canPost = false;
+                            bool canSuggest = false;
+                            GroupType? groupType = null;
+                            bool donutAvailable = false;
+                            bool canPostOnGroupWallAsUser = false;
+                            if (Id.IsUser()) {
+                                var user = nresp.Profiles.Where(u => u.Id == Id).FirstOrDefault();
+                                if (user == null) user = AppSession.GetCachedUser(Id);
+
+                                if (user == null) {
+                                    var uresp = await Users.Get(Id);
+                                    if (uresp is List<User> users) {
+                                        user = users.FirstOrDefault();
+                                        AppSession.AddUsersToCache(new List<User> { user });
+                                    }
+                                }
+
+                                canPost = user != null && user.CanPost;
+                            } else if (Id.IsGroup()) {
+                                var group = nresp.Groups.Where(g => g.Id == -Id).FirstOrDefault();
+                                if (group == null) group = AppSession.GetCachedGroup(Id);
+
+                                if (group == null) {
+                                    var gresp = await Groups.GetById(-Id);
+                                    if (gresp is VKList<object> groups) {
+                                        group = groups.Groups[0];
+                                        AppSession.AddGroupsToCache(new List<Group> { group });
+                                    }
+                                }
+
+                                if (group != null) {
+                                    canPost = group.CanPost;
+                                    canPostOnGroupWallAsUser = group.IsAdmin && group.Wall == 1;
+                                    canSuggest = group.CanSuggest;
+                                    donutAvailable = group.Donut != null;
+                                    groupType = group.Type;
+                                }
+                            }
+
+                            if (canPost || canSuggest) {
+                                Composer = new PostComposerViewModel(Id, groupType, canPostOnGroupWallAsUser, canSuggest, donutAvailable, async () => await RefreshFeedAsync());
+                            }
+                        }
+
+                        SearchAvailable = true;
+                    }
+
                     foreach (var post in nresp.Items) {
                         if (!post.MarkedAsAds && post.Type == "post") Posts.Add(post);
                     }
 
                     startFrom = nresp.NextFrom;
-                } else if (response is VKList<WallPost> presp) {
-                    AppSession.AddUsersToCache(presp.Profiles);
-                    AppSession.AddGroupsToCache(presp.Groups);
-
-                    if (Composer == null) {
-                        bool canPost = false;
-                        bool canSuggest = false;
-                        GroupType? groupType = null;
-                        bool donutAvailable = false;
-                        bool canPostOnGroupWallAsUser = false;
-                        if (Id.IsUser()) {
-                            var user = presp.Profiles.Where(u => u.Id == Id).FirstOrDefault();
-                            if (user == null) user = AppSession.GetCachedUser(Id);
-
-                            if (user == null) {
-                                var uresp = await Users.Get(Id);
-                                if (uresp is List<User> users) {
-                                    user = users.FirstOrDefault();
-                                    AppSession.AddUsersToCache(new List<User> { user });
-                                }
-                            }
-
-                            canPost = user != null && user.CanPost;
-                        } else if (Id.IsGroup()) {
-                            var group = presp.Groups.Where(g => g.Id == -Id).FirstOrDefault();
-                            if (group == null) group = AppSession.GetCachedGroup(Id);
-
-                            if (group == null) {
-                                var gresp = await Groups.GetById(-Id);
-                                if (gresp is VKList<object> groups) {
-                                    group = groups.Groups[0];
-                                    AppSession.AddGroupsToCache(new List<Group> { group });
-                                }
-                            }
-
-                            if (group != null) {
-                                canPost = group.CanPost;
-                                canPostOnGroupWallAsUser = group.IsAdmin && group.Wall == 1;
-                                canSuggest = group.CanSuggest;
-                                donutAvailable = group.Donut != null;
-                                groupType = group.Type;
-                            }
-                        }
-
-                        if (canPost || canSuggest) {
-                            Composer = new PostComposerViewModel(Id, groupType, canPostOnGroupWallAsUser, canSuggest, donutAvailable, async () => await RefreshFeedAsync());
-                        }
-                    }
-
-                    SearchAvailable = !IsNewsfeed;
-
-                    foreach (var post in presp.Items) {
-                        if (!post.MarkedAsAds && post.Type == "post") Posts.Add(post);
-                    }
                 } else {
                     Placeholder = PlaceholderViewModel.GetForHandledError(response);
                 }

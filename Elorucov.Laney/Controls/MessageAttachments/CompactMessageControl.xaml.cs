@@ -14,17 +14,11 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
     public sealed partial class CompactMessageControl : UserControl {
         public CompactMessageControl() {
             this.InitializeComponent();
-            long mpId = RegisterPropertyChangedCallback(MessageProperty, async (a, b) => await RenderMessageAsync((LMessage)a.GetValue(b)));
-            long pdId = RegisterPropertyChangedCallback(PaddingProperty, (a, b) => ChangePadding((Thickness)a.GetValue(b)));
-            long bdId = RegisterPropertyChangedCallback(BorderThicknessProperty, (a, b) => ChangeLeftStripWidth((Thickness)a.GetValue(b)));
-            long hfId = RegisterPropertyChangedCallback(UseHeaderForegroundColorProperty, (a, b) => ChangeSenderNameColor((bool)a.GetValue(b)));
+            RegisterPropertyChangedCallback(MessageProperty, async (a, b) => await RenderMessageAsync((LMessage)a.GetValue(b)));
+            RegisterPropertyChangedCallback(PaddingProperty, (a, b) => ChangePadding((Thickness)a.GetValue(b)));
+            RegisterPropertyChangedCallback(BorderThicknessProperty, (a, b) => ChangeLeftStripWidth((Thickness)a.GetValue(b)));
+            RegisterPropertyChangedCallback(UseHeaderForegroundColorProperty, (a, b) => ChangeSenderNameColor((bool)a.GetValue(b)));
 
-            Unloaded += (a, b) => {
-                if (mpId != 0) UnregisterPropertyChangedCallback(MessageProperty, mpId);
-                if (pdId != 0) UnregisterPropertyChangedCallback(PaddingProperty, pdId);
-                if (bdId != 0) UnregisterPropertyChangedCallback(BorderThicknessProperty, bdId);
-                if (hfId != 0) UnregisterPropertyChangedCallback(UseHeaderForegroundColorProperty, bdId);
-            };
             Loaded += async (a, b) => {
                 ChangeSenderNameColor(UseHeaderForegroundColor);
                 await RenderMessageAsync(Message);
@@ -74,7 +68,7 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
             }
             string msgs = msg.ToString();
             Sender.Text = msg.SenderName;
-            if (!string.IsNullOrEmpty(msgs)) MessageText.Text = msgs;
+            if (!String.IsNullOrEmpty(msgs)) MessageText.Text = msgs;
 
             Uri uri = null;
             Size size = new Size(128, 128);

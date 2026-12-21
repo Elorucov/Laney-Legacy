@@ -6,6 +6,7 @@ using Elorucov.VkAPI.Objects;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 
 namespace Elorucov.Laney.Services {
@@ -40,9 +41,15 @@ namespace Elorucov.Laney.Services {
         public static Stack<long> ChatNavigationHistory { get { return _chatNavHistory; } }
 
         public static void AddUsersToCache(List<User> users) {
+            bool hasGeneratedAva = App.LegoStyleEnabled;
             if (users != null) {
                 foreach (User u in users) {
                     if (u == null) continue;
+                    if (!hasGeneratedAva && !u.HasPhoto) {
+                        u.Photo50 = null;
+                        u.Photo100 = null;
+                        u.Photo200 = null;
+                    }
                     if (CachedUsers.ContainsKey(u.Id)) {
                         CachedUsers[u.Id] = u;
                     } else {
@@ -150,7 +157,7 @@ namespace Elorucov.Laney.Services {
                 if (u == null) return null;
 
                 string lastName = u.LastName;
-                if (oneLetterForLastName && !string.IsNullOrEmpty(lastName) && lastName.Length > 1) {
+                if (oneLetterForLastName && !String.IsNullOrEmpty(lastName) && lastName.Length > 1) {
                     if (lastName.Length > 1) lastName = lastName[0].ToString();
                     lastName = lastName + ".";
                 }
@@ -169,7 +176,7 @@ namespace Elorucov.Laney.Services {
                 if (u == null) return null;
 
                 string lastName = u.LastName;
-                if (oneLetterForLastName && !string.IsNullOrEmpty(lastName) && lastName.Length > 1) {
+                if (oneLetterForLastName && !String.IsNullOrEmpty(lastName) && lastName.Length > 1) {
                     if (lastName.Length > 1) lastName = lastName[0].ToString();
                     lastName = lastName + ".";
                 }
@@ -189,7 +196,7 @@ namespace Elorucov.Laney.Services {
             List<int> sorted = new List<int>();
             foreach (string ids in splitted) {
                 int rid = 0;
-                if (!int.TryParse(ids, out rid)) return AvailableReactions;
+                if (!Int32.TryParse(ids, out rid)) return AvailableReactions;
                 if (!AvailableReactions.Contains(rid)) continue;
                 sorted.Add(rid);
             }
@@ -216,6 +223,19 @@ namespace Elorucov.Laney.Services {
             VideoMessageShapes = null;
             _chatNavHistory.Clear();
             OpenedWallsAndFeeds.Clear();
+        }
+
+        // User features
+
+        private static ReadOnlyCollection<int> Features;
+
+        public static void InitFeatures(List<int> features) {
+            if (features == null) return;
+            Features = new ReadOnlyCollection<int>(features);
+        }
+
+        public static bool IsFeatureAvailable(int feature) {
+            return Features != null && Features.Contains(feature);
         }
     }
 }

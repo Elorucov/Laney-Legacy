@@ -19,6 +19,7 @@ using Windows.Storage.Streams;
 using Windows.System;
 using Windows.UI.Core;
 using Windows.UI.ViewManagement;
+using Windows.UI.ViewManagement.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
@@ -114,6 +115,8 @@ namespace Elorucov.Laney.Controls {
         }
 
         private void FocusToForm() {
+            if (UIViewSettings.GetForCurrentView().UserInteractionMode == UserInteractionMode.Touch) return;
+
             new System.Action(async () => {
                 await Task.Delay(100);
                 IMessageRichEditBox mform = MyMessage as IMessageRichEditBox;
@@ -181,11 +184,11 @@ namespace Elorucov.Laney.Controls {
                     }
                 } else if (e.Key == VirtualKey.Tab) {
                     ViewModel?.ShowStickersAndGraffitiFlyoutCommand.Execute(stckBtn);
-                } else if (e.Key == VirtualKey.Up && string.IsNullOrEmpty(ViewModel.MessageText)) {
+                } else if (e.Key == VirtualKey.Up && String.IsNullOrEmpty(ViewModel.MessageText)) {
                     ViewModel?.InvokeEditLastMessageRequested();
                 } else if (e.Key == VirtualKey.Up && isStickersSuggestionsShowing) {
                     Pages.ConversationView.Current?.FocusToStickersSuggestions();
-                } else if (e.Key == VirtualKey.Down && string.IsNullOrEmpty(ViewModel.MessageText)) {
+                } else if (e.Key == VirtualKey.Down && String.IsNullOrEmpty(ViewModel.MessageText)) {
                     ViewModel?.InvokeReplyLastMessageRequested();
                 } else {
                     await ViewModel?.SendTypingActivity();
@@ -266,7 +269,7 @@ namespace Elorucov.Laney.Controls {
 
         private void SendSelfDestructMessage(object sender, RoutedEventArgs e) {
             new System.Action(async () => {
-                int sec = int.Parse((sender as FrameworkElement).Tag.ToString());
+                int sec = Int32.Parse((sender as FrameworkElement).Tag.ToString());
                 await ViewModel.SendMessage(ttl: sec);
             })();
         }

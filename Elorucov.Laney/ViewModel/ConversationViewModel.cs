@@ -97,7 +97,7 @@ namespace Elorucov.Laney.ViewModel {
         public Uri Photo { get { return _photo; } set { _photo = value; OnPropertyChanged(); } }
         public bool HasUnreadMessageFromCurrentUser { get { return _hasUnreadMessageFromCurrentUser; } set { _hasUnreadMessageFromCurrentUser = value; OnPropertyChanged(); } }
         public bool IsLastMessageOutgoing { get { return _isLastMessageOutgoing; } set { _isLastMessageOutgoing = value; OnPropertyChanged(); } }
-        public bool IsPinned { get { return SortId.MajorId > 0 && SortId.MajorId % 16 == 0; } }
+        public bool IsPinned { get { return SortId?.MajorId > 0 && SortId?.MajorId % 16 == 0; } }
         public bool UICanDisplayReadIndicator { get { return IsLastMessageOutgoing && !HasUnreadMessageFromCurrentUser; } }
         public int UnreadMessagesCount { get { return _unreadMessagesCount; } private set { _unreadMessagesCount = value; OnPropertyChanged(); } }
         public SortId SortId { get { return _sortId; } private set { _sortId = value; OnPropertyChanged(); } }
@@ -141,6 +141,10 @@ namespace Elorucov.Laney.ViewModel {
         public string ErrorInfo { get { return _errorInfo; } set { _errorInfo = value; OnPropertyChanged(); } }
         public LMessage FirstVisibleMessage { get { return _firstVisibleMessage; } set { _firstVisibleMessage = value; OnPropertyChanged(); } }
         public LMessage LastVisibleMessage { get { return _lastVisibleMessage; } set { _lastVisibleMessage = value; OnPropertyChanged(); } }
+        // Позиция скролла. Заполняется ChatListView.
+        public int ScrollAnchorMessageId { get; set; }
+        public double ScrollAnchorOffset { get; set; }
+        public bool IsScrolledToBottom { get; set; }
         public ObservableCollection<LMessage> ReceivedMessages { get { return _receivedMessages; } private set { _receivedMessages = value; OnPropertyChanged(); } }
         public LMessage LastMessage { get { return ReceivedMessages.LastOrDefault(); } }
         public RelayCommand TitlebarCommand { get { return _titlebarCommand; } }
@@ -251,10 +255,10 @@ namespace Elorucov.Laney.ViewModel {
                     Log.Error($"Something went wrong with loadng messages in {ConversationId}, start: {startMessageId}!");
                 }
 
-                SetUpMembers(mhr);
-                SetUpViewModel(mhr.Conversation, mhr.OnlineInfo);
                 IsMessagesFromGroupAllowed = mhr.IsMessagesAllowed;
                 IsEmptyDialog = mhr.Count == 0;
+                SetUpMembers(mhr);
+                SetUpViewModel(mhr.Conversation, mhr.OnlineInfo);
 
                 mhr.Messages?.Reverse();
                 MessagesCollection mc = new MessagesCollection(mhr.Messages);
@@ -263,6 +267,7 @@ namespace Elorucov.Laney.ViewModel {
                 }
                 TryAddLastMessageToReceived(new LMessage(mhr.LastMessage));
                 Messages = mc;
+                UpdateNewMessagesSeparator();
                 if (startMessageId > 0) ScrollToMessageCallback?.Invoke(startMessageId, true, false);
                 if (startMessageId == -1) {
                     ScrollToMessageCallback?.Invoke(InRead, false, false);
@@ -294,6 +299,67 @@ namespace Elorucov.Laney.ViewModel {
 
         int firstConvMessageId = 0;
 
+        #region "New messages" separator
+
+        private int _unreadBoundary = -1; // InRead на момент первой загрузки непрочитанного
+        private int _readInActiveChatId; // до этого ID сообщения пришли в открытый чат
+        private bool _isSeparatorSeen;
+        private bool _isSeparatorDismissed;
+
+        // ID сообщения, над которым стоит разделитель. 0 — пока не определён.
+        public int NewMessagesSeparatorId { get; private set; }
+
+        public bool ShouldShowNewMessagesSeparator(LMessage message) {
+            return !_isSeparatorDismissed && NewMessagesSeparatorId > 0
+                && message.PeerId == ConversationId && message.ConversationMessageId == NewMessagesSeparatorId;
+        }
+
+        public void MarkNewMessagesSeparatorSeen() {
+            _isSeparatorSeen = true;
+        }
+
+        // Разделитель убран с экрана. Если пользователь его видел, больше не показываем.
+        public void DismissNewMessagesSeparator() {
+            if (_isSeparatorSeen) _isSeparatorDismissed = true;
+        }
+
+        private void UpdateNewMessagesSeparator() {
+            if (NewMessagesSeparatorId > 0 || Messages == null || Messages.Count == 0) return;
+
+            if (_unreadBoundary < 0) {
+                int read = Math.Max(InRead, _readInActiveChatId);
+                if (!Messages.Any(m => IsUnread(m, read))) return;
+                _unreadBoundary = read; // дальнейшие изменения InRead не "двигают" разделитель
+            }
+
+            // Пока не загружена сама граница прочитанного, самое раннее непрочитанное неизвестно.
+            int firstLoaded = Messages.First().ConversationMessageId;
+            if (firstLoaded > _unreadBoundary + 1 && firstLoaded != firstConvMessageId) return;
+
+            var firstUnread = Messages.FirstOrDefault(m => IsUnread(m, _unreadBoundary));
+            if (firstUnread == null) return;
+
+            NewMessagesSeparatorId = firstUnread.ConversationMessageId;
+            OnPropertyChanged(nameof(NewMessagesSeparatorId));
+        }
+
+        // Вызывается для нового сообщения до того, как оно станет LastMessage.
+        private void SkipSeparatorIfChatIsActive(LMessage message) {
+            if (AppSession.CurrentConversationVM != this) return;
+
+            // Если до этого сообщения уже были непрочитанные, разделитель нужен над ними.
+            var previous = LastMessage;
+            bool allReadBefore = previous == null || previous.SenderId == AppParameters.UserID
+                || previous.ConversationMessageId <= Math.Max(InRead, _readInActiveChatId);
+            if (allReadBefore) _readInActiveChatId = message.ConversationMessageId;
+        }
+
+        private static bool IsUnread(LMessage message, int inRead) {
+            return message.ConversationMessageId > inRead && message.SenderId != AppParameters.UserID;
+        }
+
+        #endregion
+
         public async Task LoadPreviousMessagesAsync() {
             if (Messages.Count == 0 || IsLoading || incrementalLoadingTimeout) return;
             if (Messages.Count > 0 && Messages.FirstOrDefault().ConversationMessageId == firstConvMessageId) return;
@@ -316,6 +382,7 @@ namespace Elorucov.Laney.ViewModel {
                         FixState(msg);
                         Messages.Insert(msg);
                     }
+                    UpdateNewMessagesSeparator();
                 }
             } else {
                 Functions.ShowHandledErrorDialog(resp);
@@ -341,6 +408,7 @@ namespace Elorucov.Laney.ViewModel {
                     FixState(msg);
                     Messages.Insert(msg);
                 }
+                UpdateNewMessagesSeparator();
             } else {
                 Functions.ShowHandledErrorDialog(resp);
             }
@@ -442,7 +510,7 @@ namespace Elorucov.Laney.ViewModel {
                         } else {
                             User u = AppSession.GetCachedUser(_id);
                             Subtitle = VKClientsHelper.GetOnlineInfoString(u.OnlineInfo, u.Sex, onlineInfo?.AppName);
-                            IsEmptyDialogStubVisible = u.CanWritePrivateMessage == 1;
+                            IsEmptyDialogStubVisible = c.CanWrite.Allowed;
                             string suffix = u.Sex == Sex.Female ? "f" : "m";
                             EmptyDialogStubText = Locale.Get($"empty_dialog_stub_text_{suffix}");
                             CanAddToFriend = u.CanSendFriendRequest == 1 && (u.FriendStatus == FriendStatus.None || u.FriendStatus == FriendStatus.InboundRequest);
@@ -728,6 +796,7 @@ namespace Elorucov.Laney.ViewModel {
                             }
                         }
 
+                        SkipSeparatorIfChatIsActive(message);
                         TryAddLastMessageToReceived(message);
 
                         if (insert) {
@@ -735,6 +804,7 @@ namespace Elorucov.Laney.ViewModel {
                             if (message.SenderId != AppParameters.UserID) UnreadMessagesCount++;
                             if (!msg.IsPartial) message.UISentMessageState = SentMessageState.Unread;
                             if (isFirstTimeOpened) Messages.Insert(message);
+                            UpdateNewMessagesSeparator(); // до отметки прочтения, пока InRead старый
                             ScrollToMessageCallback?.Invoke(message.ConversationMessageId, true, true);
                         }
 

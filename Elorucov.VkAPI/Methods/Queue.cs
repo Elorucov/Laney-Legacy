@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class Queue {
+    public static class Queue {
         public static async Task<object> Subscribe(string queueIds) {
             Dictionary<string, string> req = new Dictionary<string, string> {
                 { "queue_ids", queueIds }

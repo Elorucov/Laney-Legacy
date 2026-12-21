@@ -49,6 +49,9 @@ namespace Elorucov.Laney.Pages.SettingsPages {
             pi03.IsOn = AppParameters.ForceAcrylicBackgroundOnWin11;
             pi03.Toggled += (a, b) => AppParameters.ForceAcrylicBackgroundOnWin11 = (a as ToggleSwitch).IsOn;
 
+            pi04.IsOn = AppParameters.StickyAvatars;
+            pi04.Toggled += (a, b) => AppParameters.StickyAvatars = (a as ToggleSwitch).IsOn;
+
             cn01.SelectedIndex = AppParameters.FileUploaderProvider;
             cn01.SelectionChanged += (a, b) => AppParameters.FileUploaderProvider = (a as ComboBox).SelectedIndex;
         }

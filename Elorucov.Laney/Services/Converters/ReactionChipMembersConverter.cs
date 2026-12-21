@@ -52,4 +52,17 @@ namespace Elorucov.Laney.Services.Converters {
             return DependencyProperty.UnsetValue;
         }
     }
+
+    public class ReactionChipCounterVisibilityConverter : IValueConverter {
+        public object Convert(object value, Type targetType, object parameter, string language) {
+            if (value is int count) {
+                return count > 1 ? Visibility.Visible : Visibility.Collapsed;
+            }
+            return DependencyProperty.UnsetValue;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, string language) {
+            return DependencyProperty.UnsetValue;
+        }
+    }
 }

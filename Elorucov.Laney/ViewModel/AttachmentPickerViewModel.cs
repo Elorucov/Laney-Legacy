@@ -148,9 +148,17 @@ namespace Elorucov.Laney.ViewModel {
             VideosPlaceholder = null;
             IsVideosLoading = true;
 
-            object resp = await Execute.GetVideoAlbums(AppParameters.UserID);
-            if (resp is List<AlbumLite> albums) {
-                VideoAlbums = new ObservableCollection<AlbumLite>(albums);
+            object resp = await VkAPI.Methods.Videos.GetAlbums(AppParameters.UserID);
+            if (resp is VKList<VideoAlbum> albums) {
+                VideoAlbums = new ObservableCollection<AlbumLite>();
+                foreach (var item in albums.Items) {
+                    VideoAlbums.Add(new AlbumLite { 
+                        Id = item.Id,
+                        Title = item.Title,
+                        Size = item.Count,
+                        Thumb = item.Image.LastOrDefault().Uri.ToString()
+                    });
+                }
                 if (VideoAlbums.Count > 0) SelectedVideoAlbum = VideoAlbums.First();
             } else {
                 VideosPlaceholder = PlaceholderViewModel.GetForHandledError(resp, async () => await LoadVideoAlbumsAsync());

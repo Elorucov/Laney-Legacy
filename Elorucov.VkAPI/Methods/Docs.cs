@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class Docs {
+    public static class Docs {
         public static async Task<object> Add(long ownerId, long id, string accessKey) {
             var reqs = new Dictionary<string, string> {
                 { "owner_id", ownerId.ToString() },

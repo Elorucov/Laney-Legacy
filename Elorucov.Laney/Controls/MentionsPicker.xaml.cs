@@ -28,6 +28,14 @@ namespace Elorucov.Laney.Controls {
 
         public MentionsPicker() {
             this.InitializeComponent();
+
+            if (App.LegoStyleEnabled) {
+                PanelRoot.BorderThickness = new Thickness(0);
+                PanelRoot.Background = null;
+                FindName(nameof(PanelBackgroundLego));
+                mentionslist.RequestedTheme = ElementTheme.Dark;
+            }
+
             id = RegisterPropertyChangedCallback(MentionsProperty, (a, b) => ShowMentions());
             Unloaded += (a, b) => UnregisterPropertyChangedCallback(MentionsProperty, id);
             Loaded += (a, b) => ShowMentions();

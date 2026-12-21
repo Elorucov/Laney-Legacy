@@ -25,7 +25,6 @@ namespace Elorucov.Laney.Pages.Dialogs {
         public ChatInvite(ChatPreviewResponse cpr, string link) {
             this.InitializeComponent();
             Log.Info($"Init {GetType().GetTypeInfo().BaseType.Name} {GetType()}");
-            CornersRadius = 18;
             chatLink = link;
             previewResponse = cpr;
         }
@@ -36,36 +35,34 @@ namespace Elorucov.Laney.Pages.Dialogs {
 
             Name.Text = preview.Title;
 
-            new System.Action(async () => {
-                BitmapImage cphoto = new BitmapImage() {
-                    DecodePixelType = DecodePixelType.Logical,
-                    DecodePixelHeight = 80
-                };
-                await cphoto.SetUriSourceAsync(preview.Photo != null ? preview.Photo.Photo200 : new Uri("https://vk.ru/images/icons/im_multichat_200.png"));
+            BitmapImage cphoto = new BitmapImage() {
+                DecodePixelType = DecodePixelType.Logical,
+                DecodePixelHeight = 80
+            };
+            new System.Action(async () => { await cphoto.SetUriSourceAsync(preview.Photo != null ? preview.Photo.Photo200 : new Uri("https://vk.ru/images/icons/im_multichat_200.png")); })();
 
-                ChatPhoto.Fill = new ImageBrush {
-                    ImageSource = cphoto
-                };
+            ChatPhoto.Fill = new ImageBrush {
+                ImageSource = cphoto
+            };
 
-                MainView.Visibility = Visibility.Visible;
-                if (!preview.IsGroupChannel) {
-                    Subtitle.Text = Locale.Get("chat_invitation");
-                    JoinBtn.Content = Locale.Get("chat_join");
-                    await SetMembersNamesAndAvatarsAsync(previewResponse);
-                } else {
-                    Subtitle.Text = Locale.Get("channel_invitation");
-                    JoinBtn.Content = Locale.Get("channel_join");
-                    MembersAvatars.Visibility = Visibility.Collapsed;
-                    MembersNames.Text = $"{preview.MembersCount} {Locale.GetDeclension(preview.MembersCount, "chatinvitedlg_more")}";
-                }
-            })();
+            MainView.Visibility = Visibility.Visible;
+            if (!preview.IsGroupChannel) {
+                Subtitle.Text = Locale.Get("chat_invitation");
+                JoinBtn.Content = Locale.Get("chat_join");
+                SetMembersNamesAndAvatars(previewResponse);
+            } else {
+                Subtitle.Text = Locale.Get("channel_invitation");
+                JoinBtn.Content = Locale.Get("channel_join");
+                MembersAvatars.Visibility = Visibility.Collapsed;
+                MembersNames.Text = $"{preview.MembersCount} {Locale.GetDeclension(preview.MembersCount, "chatinvitedlg_more")}";
+            }
 
             if (preview.Button != null) {
                 JoinBtn.Content = preview.Button.Title;
             }
         }
 
-        private async Task SetMembersNamesAndAvatarsAsync(ChatPreviewResponse cpr) {
+        private void SetMembersNamesAndAvatars(ChatPreviewResponse cpr) {
             ObservableCollection<UserAvatarItem> avatars = new ObservableCollection<UserAvatarItem>();
             List<string> names = new List<string>();
 
@@ -77,7 +74,7 @@ namespace Elorucov.Laney.Pages.Dialogs {
                     User u = (from z in cpr.Profiles where z.Id == id select z).FirstOrDefault();
                     if (u != null) {
                         BitmapImage ava = new BitmapImage();
-                        await ava.SetUriSourceAsync(u.Photo);
+                        new System.Action(async () => { await ava.SetUriSourceAsync(u.Photo); })();
                         avatars.Add(new UserAvatarItem { Name = u.FullName, Image = ava });
                         names.Add(u.FirstName);
                     }
@@ -85,7 +82,7 @@ namespace Elorucov.Laney.Pages.Dialogs {
                     Group g = (from z in cpr.Groups where z.Id == id * -1 select z).FirstOrDefault();
                     if (g != null) {
                         BitmapImage ava = new BitmapImage();
-                        await ava.SetUriSourceAsync(g.Photo);
+                        new System.Action(async () => { await ava.SetUriSourceAsync(g.Photo); })();
                         avatars.Add(new UserAvatarItem { Name = g.Name, Image = ava });
                         names.Add(g.Name);
                     }

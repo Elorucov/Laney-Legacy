@@ -47,6 +47,7 @@ resp.longpoll = lpres;
 resp.users = uids;
 resp.messages_translation_language_pairs = acc.messages_translation_language_pairs;
 resp.ctl_source = "https://elorucov.github.io/laney/v2/chat_styles.json";
+resp.ctl_source_lego = "https://elorucov.github.io/laney/v2/chat_styles_lego.json";
 resp.alt_emoji_source = "https://elorucov.github.io/laney/v1/emoji_fonts/apple.ttf";
 resp.special_events = [];
 resp.reactions_assets = ra.assets;

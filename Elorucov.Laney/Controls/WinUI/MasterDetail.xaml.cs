@@ -14,6 +14,8 @@ using Windows.UI.Xaml.Controls;
 
 namespace Elorucov.Laney.Controls.WinUI {
     public sealed partial class MasterDetail : UserControl {
+        private long _cutbId = 0;
+
         public MasterDetail() {
             this.InitializeComponent();
         }
@@ -66,6 +68,14 @@ namespace Elorucov.Laney.Controls.WinUI {
             set { SetValue(IsLayerVisibleProperty, value); ToggleLayerVisibility(value); }
         }
 
+        public static readonly DependencyProperty IsContentUnderTitleBarProperty = DependencyProperty.Register(
+            nameof(IsContentUnderTitleBar), typeof(bool), typeof(MasterDetail), new PropertyMetadata(false));
+
+        public bool IsContentUnderTitleBar {
+            get { return (bool)GetValue(IsContentUnderTitleBarProperty); }
+            set { SetValue(IsContentUnderTitleBarProperty, value); ToggleLayerVisibility(value); }
+        }
+
         public bool IsWideMode { get { return ActualWidth >= 720; } }
         public double RightContentWidth { get { return ActualWidth >= 720 ? RightContentContainer.ActualWidth : ActualWidth; } }
 
@@ -75,17 +85,20 @@ namespace Elorucov.Laney.Controls.WinUI {
 
         private void UserControl_Loaded(object sender, RoutedEventArgs e) {
             ToggleLayerVisibility(IsLayerVisible);
+            CheckContentUnderTitleBar();
             SetUpStatusBar();
             SetUpView();
             oldWidth = ActualWidth;
             CoreApplication.GetCurrentView().CoreWindow.KeyUp += CoreWindow_KeyUpDown;
             CoreApplication.GetCurrentView().CoreWindow.KeyDown += CoreWindow_KeyUpDown;
+            _cutbId = RegisterPropertyChangedCallback(IsContentUnderTitleBarProperty, (a, b) => CheckContentUnderTitleBar());
         }
 
         private void UserControl_Unloaded(object sender, RoutedEventArgs e) {
             SizeChanged -= UserControl_SizeChanged;
             Loaded -= UserControl_Loaded;
             Unloaded -= UserControl_Unloaded;
+            UnregisterPropertyChangedCallback(IsContentUnderTitleBarProperty, _cutbId);
         }
 
         private void UserControl_SizeChanged(object sender, SizeChangedEventArgs e) {
@@ -96,6 +109,20 @@ namespace Elorucov.Laney.Controls.WinUI {
             FooterContainer.Visibility = Footer == null ? Visibility.Collapsed : Visibility.Visible;
         }
 
+        private void CheckContentUnderTitleBar() {
+            int row = IsContentUnderTitleBar ? 0 : 1;
+            int span = IsContentUnderTitleBar ? 2 : 3;
+
+            Grid.SetRow(LayerBackgroundRight, row);
+            Grid.SetRowSpan(LayerBackgroundRight, span);
+            Grid.SetRow(RightContentContainer, row);
+            Grid.SetRowSpan(RightContentContainer, IsWideMode ? span : span - 1);
+            Grid.SetRow(Splitter, row);
+            Grid.SetRowSpan(Splitter, span);
+
+            int radius = !IsContentUnderTitleBar && IsWideMode ? 7 : 0;
+            RightContentContainer.CornerRadius = new CornerRadius(radius, 0, 0, 0);
+        }
 
         private void SetUpStatusBar() {
             UpdateLayoutDueNavBar(ApplicationView.GetForCurrentView().VisibleBounds);
@@ -150,7 +177,7 @@ namespace Elorucov.Laney.Controls.WinUI {
 
                 Grid.SetColumnSpan(LeftContentContainer, 1);
                 Grid.SetColumn(RightContentContainer, 1);
-                Grid.SetRowSpan(RightContentContainer, 2);
+                Grid.SetRowSpan(RightContentContainer, IsContentUnderTitleBar ? 3 : 2);
                 Grid.SetColumnSpan(FooterContainer, 1);
                 Grid.SetColumnSpan(FooterDivider, 1);
                 if (LeftPaneIsCompact) {
@@ -168,7 +195,7 @@ namespace Elorucov.Laney.Controls.WinUI {
                 LayerBackgroundRight.Opacity = 1;
                 LeftContentContainer.Visibility = Visibility.Visible;
                 RightContentContainer.Visibility = Visibility.Visible;
-                RightContentContainer.CornerRadius = new CornerRadius(7, 0, 0, 0);
+                RightContentContainer.CornerRadius = new CornerRadius(IsContentUnderTitleBar ? 0 : 7, 0, 0, 0);
                 Splitter.Visibility = LeftPaneIsCompact ? Visibility.Collapsed : Visibility.Visible;
                 if ((!forceTriggerCompactEvent && oldWidth != 0 && oldWidth < 720) || forceTriggerCompactEvent) LeftPaneIsCompactChanged?.Invoke(this, LeftPaneIsCompact);
             } else {
@@ -178,7 +205,7 @@ namespace Elorucov.Laney.Controls.WinUI {
 
                 Grid.SetColumnSpan(LeftContentContainer, 2);
                 Grid.SetColumn(RightContentContainer, 0);
-                Grid.SetRowSpan(RightContentContainer, 1);
+                Grid.SetRowSpan(RightContentContainer, IsContentUnderTitleBar ? 2 : 1);
                 Grid.SetColumnSpan(FooterContainer, 2);
                 Grid.SetColumnSpan(FooterDivider, 2);
 

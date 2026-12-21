@@ -1,10 +1,11 @@
 ﻿using Windows.Storage;
+using Windows.UI;
 
 namespace Elorucov.Laney.Services.Common {
     public class AppParameters {
-        public static int ApplicationID { get => 51453752; }
-        public static string ApplicationSecret { get => "4UyuCUsdK8pVCNoeQuGi"; }
-        public static int Scope { get => 471126; }
+        public static int ApplicationID => 51453752;
+        public static string ApplicationSecret => "4UyuCUsdK8pVCNoeQuGi";
+        public static int Scope => 471126;
 
         //
 
@@ -27,7 +28,7 @@ namespace Elorucov.Laney.Services.Common {
         const string pushLog = "pushlog";
         const string alternativeUpload = "file_uploader_provider";
         const string uisTheme = "uis_theme";
-        const string uisAccent = "uis_accent";
+        const string uisOverlayColor = "uis_overlay_color";
         const string uisMsgFontSize = "uis_msg_font_size";
         const string showAppId = "show_app_id";
         const string msgAdvInfo = "msg_adv_info";
@@ -55,12 +56,12 @@ namespace Elorucov.Laney.Services.Common {
         const string chatBackground = "chat_background";
         const string cteAccent = "cte_accent";
         const string cteIgnoreChatTheme = "cte_ignore_chat_theme";
+        const string lego = "lego";
         const string cteForceSolidColor = "cte_force_solid_color";
         const string nechitalka = "nechitalka";
         const string nepisalka = "nepisalka";
         const string webTokenSupport = "web_token_support";
         const string specEventTooltips = "special_event_tooltips";
-        const string msgRenderingPhase = "msg_rendering_phase";
         const string privacyAll = "privacy_all";
         const string forceAudioPlayerModal = "force_audio_player_modal";
         const string contactPanelWin11 = "my_people_win11";
@@ -88,7 +89,11 @@ namespace Elorucov.Laney.Services.Common {
         const string fdbg = "fdbg";
         const string nomica = "nomica";
         const string messageRichEditBoxImpl = "mreb_impl";
-        const string modernPhotoLayout = "modern_photo_layout";
+        const string bubbleGradientDebug = "bgd";
+        const string blurUnderMessages = "msg_blur";
+        const string progressiveBlur = "progressive_blur";
+        const string stickyAvatars = "sticky_avatars";
+        const string legoOnboardingViewed = "lego_onboarding_viewed";
         #endregion
 
         private static ApplicationDataContainer adc = ApplicationData.Current.LocalSettings;
@@ -218,11 +223,11 @@ namespace Elorucov.Laney.Services.Common {
             set { adc.Values[uisTheme] = value; }
         }
 
-        // UI accent
-        //public static Color Accent {
-        //    get { return adc.Values[uisAccent] != null && adc.Values[uisAccent] is string ? UI.Theme.ParseColor((string)adc.Values[uisAccent]) : Color.FromArgb(0, 0, 0, 0); }
-        //    set { adc.Values[uisAccent] = $"{value.R},{value.G},{value.B}"; }
-        //}
+        // UI chat panels + outgoing message background color
+        public static Color? LegoOverlayColor {
+            get { return adc.Values[uisOverlayColor] != null && adc.Values[uisOverlayColor] is string ? UI.Theme.ParseColor((string)adc.Values[uisOverlayColor]) : (Color?)null; }
+            set { adc.Values[uisOverlayColor] = value.HasValue ? $"{value.Value.R},{value.Value.G},{value.Value.B}" : null; }
+        }
 
         // CTE: predefined style id
         public static string CTEStyle {
@@ -248,6 +253,11 @@ namespace Elorucov.Laney.Services.Common {
             set { adc.Values[cteIgnoreChatTheme] = value; }
         }
 
+        public static bool LegoStyle {
+            get { return adc.Values[lego] != null ? (bool)adc.Values[lego] : false; }
+            set { adc.Values[lego] = value; }
+        }
+
         // Lines in chats list item (true — 3, false — 2)
         public static bool ChatsListLines {
             get { return adc.Values[chatsListLines] != null ? (bool)adc.Values[chatsListLines] : false; }
@@ -268,7 +278,7 @@ namespace Elorucov.Laney.Services.Common {
 
         // UI message font size
         public static double MessageFontSize {
-            get { return adc.Values[uisMsgFontSize] != null && adc.Values[uisMsgFontSize] is double ? (double)adc.Values[uisMsgFontSize] : 16; }
+            get { return adc.Values[uisMsgFontSize] != null && adc.Values[uisMsgFontSize] is double ? (double)adc.Values[uisMsgFontSize] : 15; }
             set { adc.Values[uisMsgFontSize] = value; }
         }
 
@@ -294,6 +304,18 @@ namespace Elorucov.Laney.Services.Common {
         public static bool AlternativeEmojiFont {
             get { return adc.Values[altEmojiFont] != null ? (bool)adc.Values[altEmojiFont] : false; }
             set { adc.Values[altEmojiFont] = value; }
+        }
+
+        // Blur for messages + message form.
+        public static bool BlurUnderMessages {
+            get { return adc.Values[blurUnderMessages] != null ? (bool)adc.Values[blurUnderMessages] : false; }
+            set { adc.Values[blurUnderMessages] = value; }
+        }
+
+        // Progressive blur
+        public static bool ProgressiveBlurUnderTitleBar {
+            get { return adc.Values[progressiveBlur] != null ? (bool)adc.Values[progressiveBlur] : false; }
+            set { adc.Values[progressiveBlur] = value; }
         }
 
         // Notifications
@@ -413,11 +435,6 @@ namespace Elorucov.Laney.Services.Common {
             set { adc.Values[webTokenSupport] = value; }
         }
 
-        public static bool MessageRenderingPhase {
-            get { return adc.Values[msgRenderingPhase] != null ? (bool)adc.Values[msgRenderingPhase] : false; }
-            set { adc.Values[msgRenderingPhase] = value; }
-        }
-
         public static bool ShowAllPrivacySettings {
             get { return adc.Values[privacyAll] != null ? (bool)adc.Values[privacyAll] : false; }
             set { adc.Values[privacyAll] = value; }
@@ -439,7 +456,7 @@ namespace Elorucov.Laney.Services.Common {
         }
 
         public static string ChatThemesListSource {
-            get { return adc.Values[ctlsrc] != null && adc.Values[ctlsrc] is string s ? s : "https://elorucov.github.io/laney/v1/chat_themes.json"; }
+            get { return adc.Values[ctlsrc] != null && adc.Values[ctlsrc] is string s ? s : "https://elorucov.github.io/laney/v2/chat_styles.json"; }
             set { adc.Values[ctlsrc] = value; }
         }
 
@@ -493,9 +510,14 @@ namespace Elorucov.Laney.Services.Common {
             set { adc.Values[messageRichEditBoxImpl] = value; }
         }
 
-        public static bool ModernPhotoLayout {
-            get { return adc.Values[modernPhotoLayout] != null ? (bool)adc.Values[modernPhotoLayout] : true; }
-            set { adc.Values[modernPhotoLayout] = value; }
+        public static bool CTEBubbleGradientDebug {
+            get { return adc.Values[bubbleGradientDebug] != null ? (bool)adc.Values[bubbleGradientDebug] : false; }
+            set { adc.Values[bubbleGradientDebug] = value; }
+        }
+
+        public static bool StickyAvatars {
+            get { return adc.Values[stickyAvatars] != null ? (bool)adc.Values[stickyAvatars] : false; }
+            set { adc.Values[stickyAvatars] = value; }
         }
 
         // Hints
@@ -508,6 +530,10 @@ namespace Elorucov.Laney.Services.Common {
         public static bool HintChatDescriptionFlyout {
             get { return adc.Values[hintChatDescFlyout] != null ? (bool)adc.Values[hintChatDescFlyout] : false; }
             set { adc.Values[hintChatDescFlyout] = value; }
+        }
+        public static bool LegoOnboardingViewed {
+            get { return adc.Values[legoOnboardingViewed] != null ? (bool)adc.Values[legoOnboardingViewed] : false; }
+            set { adc.Values[legoOnboardingViewed] = value; }
         }
 
         public static string SpecialEventTooltips {

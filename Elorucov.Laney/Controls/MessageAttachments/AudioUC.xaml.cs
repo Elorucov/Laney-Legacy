@@ -64,7 +64,7 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
         private async Task SetUpAsync(Audio a) {
             SongName.Text = a.Title;
             SongArtist.Text = a.Artist;
-            SongSubtitle.Text = !string.IsNullOrEmpty(a.Subtitle) ? a.Subtitle : string.Empty;
+            SongSubtitle.Text = !String.IsNullOrEmpty(a.Subtitle) ? a.Subtitle : String.Empty;
             duration.Text = a.Duration >= 3600 ? a.DurationTime.ToString("c") : a.DurationTime.ToString(@"m\:ss");
 
             AudioAlbumThumb thumb = a.Thumb;
@@ -76,7 +76,7 @@ namespace Elorucov.Laney.Controls.MessageAttachments {
                     DecodePixelType = DecodePixelType.Logical,
                 };
                 await bi.SetUriSourceAsync(new Uri(thumb.Photo135));
-                Cover.Fill = new ImageBrush {
+                Cover.Background = new ImageBrush {
                     ImageSource = bi,
                 };
             }

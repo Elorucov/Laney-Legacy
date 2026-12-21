@@ -30,7 +30,7 @@
             </StackPanel>
         </Border>
         <Grid x:Name="special" Grid.Row="1">
-            <StackPanel x:Name="sp2" Height="200" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12" Orientation="Horizontal">
+            <StackPanel x:Name="sp2" Height="200" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="34" Orientation="Horizontal">
                 <Canvas Width="239" Height="200">
                     <Path Fill="#ffb66b" Data="m88.3505 27.5316-7.6979-11.9845c-.2072-.3238-.4905-.5919-.825-.781-.3346-.1892-.7103-.2936-1.0945-.3043-.3841-.0106-.7651.0729-1.1096.2433s-.6421.4224-.8668.7342c-3.6414 5.1286-6.6924 10.6518-9.0951 16.4648-.483 1.1644-.9209 2.3913-1.3901 3.6426 9.0568.6013 22.079-8.0151 22.079-8.0151z"/>
                     <Path Fill="#ec7f45" Data="m72.7673 29.1303 4.3859-8.6234c.073-.1412.1817-.2608.3154-.3467.1337-.086.2876-.1353.4463-.143.1587-.0078.3167.0263.4581.0989.1414.0725.2613.1809.3476.3143l3.6492 5.6968c.083.1238.1341.2661.1488.4144.0146.1482-.0076.2978-.0647.4354-.0571.1377-.1473.259-.2626.3533-.1154.0943-.2522.1586-.3984.1872-2.69.5179-5.0845 1.4946-7.837 2.8398-.1703.0795-.3612.104-.546.0699-.1849-.034-.3546-.1249-.4854-.2599-.1307-.135-.2162-.3075-.2444-.4934-.0281-.1858.0023-.3759.0872-.5436z"/>
@@ -84,7 +84,7 @@
                     <Path Fill="#fff" Opacity="0.4" Data="m87.5132 119.727c1.0426-4.373-4.7994-5.454-3.6665-9.413.6951-2.433 5.0219-4.824 3.1522-8.126 3.6074 2.28 1.8454 5.714 1.8697 8.822 0 2.433 4.0662 3.924 3.2634 7.57-.3858 1.759-1.623 2.391-3.9376 3.854-.6951.435-.5561 1.957-1.3033.522-.5491-1.053.3858-2.249.6221-3.229z"/>
 
                     <Rectangle Canvas.Left="5" Canvas.Top="113" Fill="#fff" Stroke="#3f000000" StrokeThickness="1" Width="78" Height="78" RadiusX="20" RadiusY="20"/>
-                    <Viewbox RequestedTheme="Light" Canvas.Left="14" Canvas.Top="122" Width="60" Height="60" Stretch="UniformToFill">
+                    <Viewbox RequestedTheme="Light" Canvas.Left="22" Canvas.Top="124" Width="44" Height="56" Stretch="UniformToFill">
                         <ContentPresenter HorizontalAlignment="Center" ContentTemplate="{StaticResource LogoTemplate}"/>
                     </Viewbox>
                 </Canvas>

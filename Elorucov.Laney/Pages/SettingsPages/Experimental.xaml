@@ -58,6 +58,13 @@
                         </wuix:SettingsCard.HeaderIcon>
                         <ToggleSwitch x:Name="pi03"/>
                     </wuix:SettingsCard>
+
+                    <wuix:SettingsCard x:Name="sci04" Header="Sticky avatars" Description="Pin sender avatars in chat above composer">
+                        <wuix:SettingsCard.HeaderIcon>
+                            <ctrls:FixedFontIcon Glyph=""/>
+                        </wuix:SettingsCard.HeaderIcon>
+                        <ToggleSwitch x:Name="pi04"/>
+                    </wuix:SettingsCard>
                 </wuix:SettingsGroup>
 
                 <wuix:SettingsGroup Header="Network">

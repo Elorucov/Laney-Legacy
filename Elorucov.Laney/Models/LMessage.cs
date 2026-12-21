@@ -293,7 +293,7 @@ namespace Elorucov.Laney.Models {
                 PeerId = 2000999999,
                 SenderId = isOutgoing ? AppParameters.UserID : 3,
                 SenderName = isOutgoing ? "Продвинутый пользователь ЭВМ" : "Elchin Orujov",
-                SenderAvatar = new Uri("https://sun91-2.userapi.com/s/v1/ig2/73U16T9XhAN1QxGBZVtU-RRRKOTbR8J1557k3iA6D3Nqh_4NrAbH75_sFwJfA0-QWGGmxTWEEvxtvkxDtUinxgO8.jpg?size=100x100&quality=96&crop=240,0,1182,1182&ava=1"),
+                SenderAvatar = new Uri("https://elor.top/elorexpressive/res/elor_232.jpg"), // первоначально указывал на фотку из ВК, но они про**али её после известных событий)))
                 Text = message,
                 ParsedTextInfo = VKTextParser.ParseText(message, null),
                 Date = DateTime.Now.Date.AddHours(8).AddMinutes(30).AddSeconds(id),

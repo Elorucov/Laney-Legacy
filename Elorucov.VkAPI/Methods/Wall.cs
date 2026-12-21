@@ -9,11 +9,11 @@ namespace Elorucov.VkAPI.Methods {
         Grid, Carousel
     }
 
-    public class Wall {
-        public static async Task<object> Get(long ownerId, int offset, int count, string filter, string accessToken = null) {
+    public static class Wall {
+        public static async Task<object> Get(long ownerId, string startFrom, int count, string filter, string accessToken = null) {
             Dictionary<string, string> p = new Dictionary<string, string> {
                 { "owner_id", ownerId.ToString() },
-                { "offset", offset.ToString() },
+                { "start_from", startFrom },
                 { "count", count.ToString() },
                 { "filter", filter },
                 { "extended", "1" },
@@ -22,7 +22,7 @@ namespace Elorucov.VkAPI.Methods {
             if (!String.IsNullOrEmpty(accessToken)) p.Add("access_token", accessToken);
 
             var res = await API.SendRequestAsync("wall.get", p);
-            return VKResponseHelper.ParseResponse<VKList<WallPost>>(res);
+            return VKResponseHelper.ParseResponse<NewsfeedResponse>(res);
         }
 
         public static async Task<object> GetById(long ownerId, long id, string accessKey = null, string accessToken = null) {

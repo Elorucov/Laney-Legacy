@@ -80,7 +80,7 @@
 
             <msgatch:CompactMessageControl Grid.Column="1" Margin="10,0,0,0" Message="{Binding ReplyMessage}"/>
 
-            <HyperlinkButton Grid.Column="2" Padding="0" Height="36" Width="36" FontSize="16" FontFamily="{StaticResource SymbolThemeFontFamily}" Content="" Foreground="#7f7f7f" Command="{Binding RemoveReplyMessageCommand}"/>
+            <HyperlinkButton Grid.Column="2" Padding="0" Height="36" Width="36" FontSize="16" FontFamily="{StaticResource SymbolThemeFontFamily}" Content="" Command="{Binding RemoveReplyMessageCommand}"/>
         </Grid>
 
         <GridView x:Name="OutboundAttachments" Grid.Row="2" Grid.ColumnSpan="3" Margin="4,4,4,0" SelectionMode="None" ItemsSource="{Binding Attachments, Mode=OneWay}" MaxHeight="130" Visibility="{Binding HasAttachments, TargetNullValue=Collapsed, FallbackValue=Collapsed}">

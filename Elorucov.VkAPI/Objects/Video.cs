@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Windows.Foundation;
 
 namespace Elorucov.VkAPI.Objects {
+
     public class VideoRestrictionButton {
         [JsonProperty("title")]
         public string Title { get; set; }
@@ -31,6 +32,23 @@ namespace Elorucov.VkAPI.Objects {
 
         [JsonProperty("can_preview")]
         public bool CanPreview { get; set; }
+    }
+
+    public sealed class VideoAlbum {
+        [JsonProperty("id")]
+        public long Id { get; set; }
+
+        [JsonProperty("owner_id")]
+        public long OwnerId { get; set; }
+
+        [JsonProperty("title")]
+        public string Title { get; set; }
+
+        [JsonProperty("count")]
+        public int Count { get; set; }
+
+        [JsonProperty("image")]
+        public List<PhotoSizes> Image { get; set; }
     }
 
     public class Video : AttachmentBase, IPreview {

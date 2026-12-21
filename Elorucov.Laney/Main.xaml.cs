@@ -1,7 +1,9 @@
 ﻿using Elorucov.Laney.Controls;
+using Elorucov.Laney.Controls.WinUI;
 using Elorucov.Laney.Models;
 using Elorucov.Laney.Pages;
 using Elorucov.Laney.Pages.Dialogs;
+using Elorucov.Laney.Pages.SettingsPages;
 using Elorucov.Laney.Services;
 using Elorucov.Laney.Services.Common;
 using Elorucov.Laney.Services.Execute;
@@ -38,6 +40,7 @@ using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Controls.Primitives;
+using Windows.UI.Xaml.Documents;
 using Windows.UI.Xaml.Markup;
 using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Media.Animation;
@@ -60,6 +63,20 @@ namespace Elorucov.Laney {
         public Main() {
             this.InitializeComponent();
             Log.Info($"Init {GetType().GetTypeInfo().BaseType.Name} {GetType()}");
+
+            if (App.LegoStyleEnabled) {
+                MainLayout.IsContentUnderTitleBar = true;
+                MainLayout.IsLayerVisible = false;
+                SetUpStatusBar();
+
+                MainLayout.RegisterPropertyChangedCallback(MasterDetail.IsRightPaneShowingProperty, (s, p) => UpdateTitleBarOverlay());
+                RightFrame.RegisterPropertyChangedCallback(VisibilityProperty, (s, p) => UpdateTitleBarOverlay());
+                RightFrame.RegisterPropertyChangedCallback(DataContextProperty, (s, p) => UpdateTitleBarOverlay());
+                MainLayout.SizeChanged += (a, b) => UpdateTitleBarOverlay();
+                Theme.ThemeChanged += (a, b) => UpdateTitleBarOverlay();
+                Loaded += (a, b) => UpdateTitleBarOverlay();
+                Unloaded += async (a, b) => await TitleAndStatusBar.SetTitleBarOverlay(false, false);
+            }
 
             MainLayout.LeftPaneIsCompactChanged += (a, b) => LeftPaneCompactModeChanged?.Invoke(this, b);
 
@@ -119,6 +136,39 @@ namespace Elorucov.Laney {
                 API.InvalidSessionErrorReceived -= API_InvalidSessionErrorReceived;
             };
         }
+
+        #region Title/status bar
+
+        private void SetUpStatusBar() {
+            if (AnalyticsInfo.VersionInfo.DeviceFamily == "Windows.Mobile") {
+                DisplayInformation di = DisplayInformation.GetForCurrentView();
+                SetUpStatusBar(di.CurrentOrientation);
+                di.OrientationChanged += (a, b) => {
+                    SetUpStatusBar(a.CurrentOrientation);
+                };
+            } else if (AnalyticsInfo.VersionInfo.DeviceFamily == "Windows.Desktop") {
+                var tb = CoreApplication.GetCurrentView().TitleBar;
+                TitleBarPadding.Height = 32; // чтобы не прыгало
+                tb.LayoutMetricsChanged += TitleBar_LayoutMetricsChanged;
+            }
+        }
+
+        private void TitleBar_LayoutMetricsChanged(CoreApplicationViewTitleBar sender, object args) {
+            TitleBarPadding.Height = sender.Height;
+        }
+
+        private void SetUpStatusBar(DisplayOrientations currentOrientation) {
+            StatusBar sb = StatusBar.GetForCurrentView();
+            if (currentOrientation == DisplayOrientations.Portrait || currentOrientation == DisplayOrientations.PortraitFlipped) {
+                ApplicationView.GetForCurrentView().ExitFullScreenMode();
+                TitleBarPadding.Height = sb.OccludedRect.Height;
+            } else {
+                ApplicationView.GetForCurrentView().TryEnterFullScreenMode();
+                TitleBarPadding.Height = 0;
+            }
+        }
+
+        #endregion
 
         private void API_InvalidSessionErrorReceived(object sender, EventArgs e) {
             if (AppParameters.DisableAutoLogoff) return;
@@ -425,7 +475,7 @@ namespace Elorucov.Laney {
                 object st = await Execute.Startup();
                 if (st is StartupInfo inf) {
                     AppParameters.ExchangeToken = inf.ExchangeToken;
-                    AppParameters.ChatThemesListSource = inf.ChatThemesListSource;
+                    AppParameters.ChatThemesListSource = App.LegoStyleEnabled ? inf.LegoChatThemesListSource : inf.ChatThemesListSource;
                     AppSession.MessagesTranslationLanguagePairs = inf.MessagesTranslationLanguagePairs;
                     AppSession.PushSettings = inf.PushSettings;
                     AppSession.ReactionsAssets = inf.ReactionsAssets;
@@ -470,6 +520,7 @@ namespace Elorucov.Laney {
                     Log.Info($"{GetType().Name} > StartupTasks: User have {inf.StickerProductIds.Count} active sticker packs.");
 
                     AddFeedEntryPointInMenu();
+                    ShowNewDesignInfo();
 
                     if (inf.SpecialEvents.Count > 0) {
                         List<SpecialEvent> withTooltips = new List<SpecialEvent>();
@@ -494,21 +545,20 @@ namespace Elorucov.Laney {
                     InitLongPoll(inf.LongPoll);
                     if (!VKQueue.IsInitialized) {
                         if (inf.QueueConfig != null) {
-                            await VKQueue.InitAsync(inf.QueueConfig, SynchronizationContext.Current);
+                            VKQueue.Init(inf.QueueConfig, SynchronizationContext.Current);
                         } else { // Unknown method passed from execute
                             var qc = await VkAPI.Methods.Queue.Subscribe($"onlfriends_{AppParameters.UserID}");
                             if (qc is QueueSubscribeResponse qsr) {
-                                await VKQueue.InitAsync(qsr, SynchronizationContext.Current);
+                                VKQueue.Init(qsr, SynchronizationContext.Current);
                             }
                         }
                     }
                 } else {
                     Functions.ShowHandledErrorTip(st);
                 }
-            })();
 
-            startupTasksCompleted = true;
-            new System.Action(async () => {
+                startupTasksCompleted = true;
+
                 await ChatThemeService.InitThemes();
                 await StickersKeywords.InitAsync();
             })();
@@ -561,6 +611,39 @@ namespace Elorucov.Laney {
                 };
                 tt.IsOpen = true;
             }
+        }
+
+        private void ShowNewDesignInfo() {
+            if (AppParameters.LegoOnboardingViewed) return;
+
+            TeachingTip tt = new TeachingTip {
+                Title = Locale.Get("lego_intro_title"),
+                Subtitle = Locale.Get("lego_intro"),
+                ActionButtonContent = Locale.Get("lego_intro_more"),
+                ActionButtonCommand = new RelayCommand(OpenLegoInfoPage),
+                CloseButtonContent = Locale.Get("lego_intro_go_to_ui_settings"),
+                CloseButtonCommand = new RelayCommand(OpenUISettings),
+                IconSource = new Microsoft.UI.Xaml.Controls.FontIconSource {
+                    Glyph = ""
+                },
+            };
+            if (MenuButton != null) tt.Target = MenuButton;
+            tt.ActionButtonCommandParameter = tt;
+            Tips.FixUI(tt);
+            LayoutRoot.Children.Add(tt);
+            tt.IsOpen = true;
+            AppParameters.LegoOnboardingViewed = true;
+        }
+
+        private void OpenLegoInfoPage(object obj) {
+            TeachingTip tt = obj as TeachingTip;
+            tt.IsOpen = false;
+            new System.Action(async () => await Launcher.LaunchUriAsync(new Uri("https://elor.top/laney/lego")))();
+        }
+
+        private void OpenUISettings(object obj) {
+            Main.GetCurrent().ToggleContentLayerVisibility(false);
+            Main.GetCurrent().NavigateToPage(typeof(Interface), null, true);
         }
 
         private void InitLongPoll(LongPollServerInfo info = null) {
@@ -626,14 +709,16 @@ namespace Elorucov.Laney {
                 // WindowTitleBar.Height = tb.Height;
                 WindowTitleBar.Height = 32; // чтобы не прыгало
 
-                await Theme.UpdateTitleBarColors(App.UISettings);
+                if (!App.LegoStyleEnabled) await Theme.UpdateTitleBarColors(App.UISettings);
+
                 App.UISettings.ColorValuesChanged += async (a, b) => {
                     Log.Info($"{GetType().Name} > UISettings.ColorValuesChanged.");
                     await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, async () => {
-                        await Theme.UpdateTitleBarColors(a);
+                        if (!App.LegoStyleEnabled) await Theme.UpdateTitleBarColors(a);
                         ChatThemeService.UpdateTheme();
                     });
                 };
+
             } else if (AnalyticsInfo.VersionInfo.DeviceFamily == "Windows.Mobile") {
                 double a = Math.Min(Window.Current.Bounds.Width, Window.Current.Bounds.Height);
                 DisplayInformation di = DisplayInformation.GetForCurrentView();
@@ -800,7 +885,9 @@ namespace Elorucov.Laney {
             NavFrame.Content = null;
 
             RightFrame.DataContext = AppSession.CurrentConversationVM;
-            if (forceLoad) {
+            // Без конкретного сообщения (-1) не перезагружаем уже открытый чат,
+            // иначе теряется позиция скролла. OnOpened сам загрузит новый чат.
+            if (forceLoad && messageId >= 0) {
                 AppSession.CurrentConversationVM.GoToMessage(messageId);
             } else {
                 AppSession.CurrentConversationVM.OnOpened(messageId);
@@ -917,7 +1004,11 @@ namespace Elorucov.Laney {
         }
 
         public void ToggleContentLayerVisibility(bool visible) {
-            MainLayout.IsLayerVisible = visible;
+            // visible = true always after navigating into chats,
+            // so we check it only if new design is not enabled.
+            if (!App.LegoStyleEnabled) {
+                MainLayout.IsLayerVisible = visible;
+            }
         }
 
         bool f1InfoModalOpened = false;
@@ -1036,5 +1127,20 @@ namespace Elorucov.Laney {
                 PaneResizerButton.Visibility = Visibility.Collapsed;
             }
         }
+
+        #region New title/status bar color change logic
+
+        public async void UpdateTitleBarOverlay() {
+            if (!App.LegoStyleEnabled) return;
+
+            bool chat = RightFrame.Visibility == Visibility.Visible &&
+                (IsWideMode
+                    ? RightFrame.Visibility == Visibility.Visible
+                    : MainLayout.IsRightPaneShowing);
+
+            await TitleAndStatusBar.SetTitleBarOverlay(chat, chat && !IsWideMode);
+        }
+
+        #endregion
     }
 }

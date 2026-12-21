@@ -1,4 +1,5 @@
 ﻿using Elorucov.Laney.Controls.MessageAttachments;
+using Elorucov.Laney.Controls.Primitives;
 using Elorucov.Laney.Models;
 using Elorucov.Laney.Services;
 using Elorucov.Laney.Services.Common;
@@ -10,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using Windows.UI.Text;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Data;
@@ -27,6 +29,8 @@ namespace Elorucov.Laney.Controls {
         public const string PhotosContainerControlName = "Container";
         public const string LocationControlName = "Location";
         public const string ForwardedMessageControlName = "ForwardedMessage";
+        public const string ForwardedMessageHeaderControlName = "ForwardedMessageHeader";
+        public const string ForwardedMessageMoreButtonControlName = "ForwardedMessageMoreButton";
         public const string WallPostControlName = "Wallpost";
         public const string WallReplyControlName = "Wallreply";
         public const string LinkControlName = "Link";
@@ -38,9 +42,10 @@ namespace Elorucov.Laney.Controls {
         public const string DocumentAttachmentControlName = "Document";
         public const string AudioAttachmentControlName = "Audio";
         public const string StandartAttachmentControlName = "StandartAttachment";
+        public const double MaxWidth = 1280;
     }
 
-    public class BubbleMessageUI : Grid {
+    public sealed class BubbleMessageUI : Grid {
         LMessage msg;
 
         private double BubbleFixedWidth { get { return GetBubbleFixedWidth(); } }
@@ -49,27 +54,65 @@ namespace Elorucov.Laney.Controls {
             return Window.Current.Bounds.Width >= 420 ? 356 : 296;
         }
 
-        bool isChat;
-        bool isOutgoing;
-        bool containsOnlyImage;
-        bool containsOnlyEmojis;
-        bool hasGift;
-        bool hasSticker;
-        bool hasAttachments;
-        double bubbleWidth = 0;
+        readonly bool legoEnabled;
+        readonly bool legoBlurEnabled;
+        readonly bool isChat;
+        readonly bool isOutgoing;
+        readonly bool containsOnlyImage;
+        readonly bool containsOnlyEmojis;
+        readonly bool hasGift;
+        readonly bool hasSticker;
+        readonly bool hasAttachments;
+        readonly double bubbleWidth = 0;
+        readonly double sideMargin = 16;
+        readonly double bubbleRadius = 0;
+        readonly double photoLayoutSideMargin = 0;
+        readonly double messageElementsSideMargin = 0;
+        readonly string timeTemplateForImage;
+        readonly int forwardedMessagesMaxCountMilkshake = 3;
+        readonly int forwardedMessagesMaxCountLego = 5;
 
         // UI elements with events.
         // При Unloaded надо отписываться от событий
         Avatar ava;
+        bool isAvatarLoaded;
+        bool isAvatarHidden;
         StoryUC sc;
         HyperlinkButton rb;
-        ContentPresenter stsb;
         ContentPresenter strb;
+        FrameworkElement bubbleBackground;
 
-        public BubbleMessageUI(LMessage msg, ScrollViewer parentScroll, bool hideAvatar = false) {
+        public bool IsNameHidden { get; }
+
+        public bool IsAvatarHidden {
+            get { return isAvatarHidden; }
+            set {
+                isAvatarHidden = value;
+                UpdateAvatar();
+            }
+        }
+
+        private void UpdateAvatar() {
+            if (ava == null) return;
+            ava.Opacity = isAvatarHidden ? 0 : 1;
+            ava.IsHitTestVisible = !isAvatarHidden;
+            if (!isAvatarHidden && !isAvatarLoaded) {
+                isAvatarLoaded = true;
+                new System.Action(async () => { await ava.SetUriSourceAsync(msg.SenderAvatar); })();
+            }
+        }
+
+        public BubbleMessageUI(LMessage msg, ScrollViewer parentScroll, bool hideAvatar = false, bool hideName = false, bool stickyAvatar = false) {
             this.msg = msg;
-            Margin = new Thickness(0, 4, 0, 4);
-            MaxWidth = 1280;
+            IsNameHidden = hideName;
+            legoEnabled = App.LegoStyleEnabled;
+            legoBlurEnabled = AppParameters.BlurUnderMessages;
+
+            double verticalMargin = legoEnabled ? 2 : 4;
+
+            Margin = new Thickness(0, verticalMargin, 0, verticalMargin);
+            MaxWidth = MessageUIConstants.MaxWidth;
+            Loaded += BubbleMessageUI_Loaded;
             Unloaded += BubbleMessageUI_Unloaded;
 
             isChat = msg.PeerId.IsChat();
@@ -85,6 +128,12 @@ namespace Elorucov.Laney.Controls {
             if (hasSticker) bubbleWidth = 168;
             bool useFixedWidth = bubbleWidth > 0;
 
+            bubbleRadius = legoEnabled ? 18 : 16;
+            photoLayoutSideMargin = legoEnabled ? 1 : 2;
+            messageElementsSideMargin = legoEnabled ? 16 : 12;
+
+            timeTemplateForImage = legoEnabled ? "TimeInBubbleImageLegoTemplate" : "TimeInBubbleImageTemplate";
+
             if (!isOutgoing) {
                 ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MaxWidth = 40 });
                 ColumnDefinitions.Add(new ColumnDefinition());
@@ -95,28 +144,31 @@ namespace Elorucov.Laney.Controls {
             RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
             // Show avatar in chats
-            if (isChat && !isOutgoing) {
+            bool hasAvatarColumn = isChat && !isOutgoing;
+            if (hasAvatarColumn && stickyAvatar) {
+                // Оставляем место под аватарку, т. к. их будет рендерить StickerAvatarLayer
+                Children.Add(new Border { Width = 32, Height = 32, Margin = new Thickness(sideMargin, 0, 0, 0), VerticalAlignment = VerticalAlignment.Bottom });
+            } else if (hasAvatarColumn) {
                 ava = new Avatar {
-                    Margin = new Thickness(12, 0, 0, 0), Width = 32, Height = 32,
-                    VerticalAlignment = VerticalAlignment.Top, DisplayName = msg.SenderName
+                    Margin = new Thickness(sideMargin, 0, 0, 0), Width = 32, Height = 32,
+                    VerticalAlignment = VerticalAlignment.Bottom, DisplayName = msg.SenderName
                 };
 
-                new System.Action(async () => { await ava.SetUriSourceAsync(msg.SenderAvatar); })();
-                ava.Opacity = hideAvatar ? 0 : 1;
+                IsAvatarHidden = hideAvatar;
                 ToolTipService.SetToolTip(ava, msg.SenderName);
-                if (msg.PeerId != long.MaxValue) ava.Click += OnAvatarClicked;
+                if (msg.PeerId != Int64.MaxValue) ava.Click += OnAvatarClicked;
                 Children.Add(ava);
             }
 
             // Bubble container
             Grid bubblecontainer = new Grid {
-                Margin = new Thickness(ava != null ? 8 : 12, 0, 12, 0),
-                MinHeight = 32, MinWidth = 64,
+                Margin = new Thickness(hasAvatarColumn ? 8 : sideMargin, 0, sideMargin, 0),
+                MinHeight = legoEnabled ? 44 : 32, MinWidth = 64,
                 HorizontalAlignment = !isOutgoing ? HorizontalAlignment.Left : HorizontalAlignment.Right,
             };
 
             if (msg.IsPossibleToShowStoryControl()) { // Story
-                Story s = msg.Attachments.Where(q => q.Type == AttachmentType.Story).First().Story;
+                Story s = msg.Attachments.First(q => q.Type == AttachmentType.Story).Story;
                 sc = new StoryUC {
                     Story = s,
                     HorizontalAlignment = isOutgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left
@@ -127,12 +179,13 @@ namespace Elorucov.Laney.Controls {
 
                 // Sticker
                 Sticker ssticker = msg.Attachments.Count == 2 ?
-                    msg.Attachments.Where(q => q.Type == AttachmentType.Sticker).First().Sticker : null;
+                    msg.Attachments.First(q => q.Type == AttachmentType.Sticker).Sticker : null;
                 if (ssticker != null) {
-                    bubblecontainer.Margin = new Thickness(12, 0, 12, bubbleWidth / 2);
+                    bubblecontainer.Margin = new Thickness(sideMargin, 0, sideMargin, bubbleWidth / 2);
 
-                    StickerPresenter img = new StickerPresenter();
-                    img.IsDarkThemeForced = true;
+                    StickerPresenter img = new StickerPresenter {
+                        IsDarkThemeForced = true
+                    };
                     img.Width = img.Height = 128;
                     img.Sticker = ssticker;
                     img.VerticalAlignment = VerticalAlignment.Bottom;
@@ -142,39 +195,22 @@ namespace Elorucov.Laney.Controls {
                 }
 
                 ContentControl sstime = isOutgoing ?
-                GetTimeAndStatusElement(msg, "TimeInBubbleImageTemplate") :
-                GetSentTimeControl(msg.Date, "TimeInBubbleImageTemplate", msg.UpdateTime);
+                GetTimeAndStatusElement(msg, timeTemplateForImage) :
+                GetSentTimeControl(msg.Date, timeTemplateForImage, msg.UpdateTime);
 
                 if (ssticker != null) sstime.RenderTransform = new CompositeTransform { TranslateY = 64 };
-                sstime.Margin = new Thickness(4, 0, 4, 4);
-                sstime.HorizontalAlignment = !isOutgoing ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+
+                double stmargin = legoEnabled ? 12 : 4;
+
+                sstime.Margin = new Thickness(stmargin, 0, stmargin, stmargin);
+                sstime.HorizontalAlignment = isOutgoing ? HorizontalAlignment.Left : HorizontalAlignment.Right;
                 bubblecontainer.Children.Add(sstime);
 
                 // Reactions
-                if (msg.Reactions.Count > 0) {
-                    bubblecontainer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                    bubblecontainer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                    double rightInlineMargin = msg.UpdateTime != null ? 96 : 64;
-                    double rightMargin = isOutgoing ? 12 : rightInlineMargin;
-                    ReactionsChips rc = new ReactionsChips(msg.PeerId, msg.ConversationMessageId) {
-                        IsOutgoing = isOutgoing,
-                        IsDarkAppearance = true,
-                        HorizontalAlignment = isOutgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left,
-                        Margin = new Thickness(0, 4, 0, 0),
-                        Reactions = msg.Reactions,
-                        SelectedReactionId = msg.SelectedReactionId,
-                        VerticalAlignment = VerticalAlignment.Bottom,
-                        RenderTransform = new CompositeTransform { TranslateY = 64 }
-                    };
-
-                    Binding binding = new Binding() {
-                        Path = new PropertyPath(nameof(LMessage.SelectedReactionId)),
-                        Mode = BindingMode.OneWay
-                    };
-                    rc.SetBinding(ReactionsChips.SelectedReactionIdProperty, binding);
-
-                    SetRow(rc, 1);
-                    bubblecontainer.Children.Add(rc);
+                if (legoEnabled) {
+                    AddReactionsLego(bubblecontainer);
+                } else {
+                    AddReactions(bubblecontainer, true, 64);
                 }
 
                 // Star and unread/delete icon
@@ -185,8 +221,8 @@ namespace Elorucov.Laney.Controls {
                 Children.Add(bubblecontainer);
                 return;
             } else if (msg.ContainsWidgets()) { // Widgets
-                Rectangle background = (Rectangle)(Application.Current.Resources["DefaultIncomingBubbleTemplate"] as DataTemplate).LoadContent();
-                bubblecontainer.Children.Insert(0, background);
+                bubbleBackground = (FrameworkElement)(Application.Current.Resources[legoEnabled ? "LegoIncomingBubbleTemplate" : "DefaultIncomingBubbleTemplate"] as DataTemplate).LoadContent();
+                bubblecontainer.Children.Insert(0, bubbleBackground);
 
                 StackPanel widgetsContainer = new StackPanel();
                 var widgets = msg.Attachments.Where(a => a.Type == AttachmentType.Widget).Select(a => a.Widget);
@@ -197,29 +233,10 @@ namespace Elorucov.Laney.Controls {
                 bubblecontainer.Children.Add(widgetsContainer);
 
                 // Reactions
-                if (msg.Reactions.Count > 0) {
-                    bubblecontainer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                    bubblecontainer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                    double rightInlineMargin = msg.UpdateTime != null ? 96 : 64;
-                    double rightMargin = isOutgoing ? 12 : rightInlineMargin;
-                    ReactionsChips rc = new ReactionsChips(msg.PeerId, msg.ConversationMessageId) {
-                        IsOutgoing = isOutgoing,
-                        IsDarkAppearance = true,
-                        HorizontalAlignment = isOutgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left,
-                        Margin = new Thickness(0, 4, 0, 0),
-                        Reactions = msg.Reactions,
-                        SelectedReactionId = msg.SelectedReactionId,
-                        VerticalAlignment = VerticalAlignment.Bottom
-                    };
-
-                    Binding binding = new Binding() {
-                        Path = new PropertyPath(nameof(LMessage.SelectedReactionId)),
-                        Mode = BindingMode.OneWay
-                    };
-                    rc.SetBinding(ReactionsChips.SelectedReactionIdProperty, binding);
-
-                    SetRow(rc, 1);
-                    bubblecontainer.Children.Add(rc);
+                if (legoEnabled) {
+                    AddReactionsLego(bubblecontainer, (Control)bubbleBackground);
+                } else {
+                    AddReactions(bubblecontainer, false);
                 }
 
                 // Return formed UI for widgets
@@ -239,7 +256,7 @@ namespace Elorucov.Laney.Controls {
             }
 
             StackPanel sp = new StackPanel {
-                CornerRadius = new CornerRadius(16),
+                CornerRadius = new CornerRadius(bubbleRadius),
             };
 
             bool transparentBubble = (msg.HasSticker() || msg.HasOnlyGraffiti()) && msg.ReplyMessage != null;
@@ -247,25 +264,36 @@ namespace Elorucov.Laney.Controls {
             if (!containsOnlyImage && !containsOnlyEmojis) {
                 string template = isOutgoing ? "DefaultOutgoingBubbleTemplate" : "DefaultIncomingBubbleTemplate";
                 if (msg.HasGift()) template = "GiftBubbleTemplate";
-                if (transparentBubble) template = "TransparentWithBorderBubbleTemplate";
-                Rectangle background = (Rectangle)(Application.Current.Resources[template] as DataTemplate).LoadContent();
-                bubblecontainer.Children.Insert(0, background);
+
+                if (legoEnabled) {
+                    if (legoBlurEnabled) {
+                        template = isOutgoing ? "LegoOutgoingBubbleBlurTemplate" : "LegoIncomingBubbleBlurTemplate";
+                    } else {
+                        template = isOutgoing ? "LegoOutgoingBubbleTemplate" : "LegoIncomingBubbleTemplate";
+                    }
+                    bubbleBackground = (OuterBorder)(Application.Current.Resources[template] as DataTemplate).LoadContent();
+                } else {
+                    if (transparentBubble) template = "TransparentWithBorderBubbleTemplate";
+                    bubbleBackground = (Rectangle)(Application.Current.Resources[template] as DataTemplate).LoadContent();
+                }
+
+                bubblecontainer.Children.Insert(0, bubbleBackground);
 
                 // CTE
                 if (isOutgoing) {
                     bubblecontainer.DataContext = msg;
-                    ChatThemeService.RegisterOutgoingBubbleUI(bubblecontainer);
-                    if (parentScroll != null) ChatThemeService.RegisterForGradientBackground(background, parentScroll);
+                    ChatThemeService.RegisterOutgoingBubbleUI(bubblecontainer, legoEnabled ? bubbleBackground : null);
+                    if (!legoEnabled && parentScroll != null) ChatThemeService.RegisterForGradientBackground(bubbleBackground as Rectangle, parentScroll);
                 }
             }
 
             // Show sender name in chats
             bool senderNameDisplayed = false;
-            if (isChat && !isOutgoing && !hideAvatar && !containsOnlyImage && !containsOnlyEmojis) {
+            if (isChat && !isOutgoing && !hideName && !containsOnlyImage && !containsOnlyEmojis) {
                 ContentControl ncc = new ContentControl {
                     Name = MessageUIConstants.SenderNameCC,
                     Template = (ControlTemplate)Application.Current.Resources["SenderNameInBubbleTemplate"],
-                    Margin = new Thickness(12, 7, 12, 0),
+                    Margin = new Thickness(messageElementsSideMargin, legoEnabled ? 11 : 7, messageElementsSideMargin, 1),
                     Content = msg.SenderName
                 };
                 sp.Children.Insert(0, ncc);
@@ -280,14 +308,15 @@ namespace Elorucov.Laney.Controls {
                     Padding = new Thickness(10, 0, 0, 0),
                 };
 
-                rb = new HyperlinkButton();
-                rb.Name = MessageUIConstants.ReplyMessageButton;
-                rb.HorizontalAlignment = HorizontalAlignment.Left;
-                rb.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-                rb.Padding = new Thickness(0);
-                rb.Margin = new Thickness(12, 12, 12, 0);
-                rb.MaxWidth = 512;
-                rb.Content = cmc;
+                rb = new HyperlinkButton {
+                    Name = MessageUIConstants.ReplyMessageButton,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                    Padding = new Thickness(0),
+                    Margin = new Thickness(messageElementsSideMargin, 6, messageElementsSideMargin, 0),
+                    MaxWidth = 480,
+                    Content = cmc
+                };
                 rb.Click += OnReplyMessageClick;
 
                 sp.Children.Add(rb);
@@ -310,16 +339,16 @@ namespace Elorucov.Laney.Controls {
                 if (previews.Count > 0) {
                     Grid tg = MessageUIHelper.AddThumbnailsGrid(previews, BubbleFixedWidth - 4, msg.ConversationMessageId);
                     tg.HorizontalAlignment = HorizontalAlignment.Left;
-                    tg.Margin = new Thickness(2, senderNameDisplayed && msg.ReplyMessage == null ? 6 : 2, 2, 2);
+                    tg.Margin = new Thickness(photoLayoutSideMargin, 8, photoLayoutSideMargin, 0);
                     sp.Children.Add(tg);
 
                     // Fix bubble width
-                    bubblecontainer.MaxWidth = double.IsNaN(tg.Width) ? BubbleFixedWidth : tg.Width + 4;
+                    bubblecontainer.MaxWidth = double.IsNaN(tg.Width) ? BubbleFixedWidth : tg.Width + (photoLayoutSideMargin * 2);
                 }
             }
 
             // Text
-            if (!string.IsNullOrEmpty(msg.Text)) {
+            if (!String.IsNullOrEmpty(msg.Text)) {
                 if (containsOnlyEmojis) {
                     TextBlock tb = new TextBlock {
                         Name = MessageUIConstants.MsgTextBlockControlName,
@@ -330,8 +359,9 @@ namespace Elorucov.Laney.Controls {
                     };
                     sp.Children.Add(tb);
                 } else {
-                    RichTextBlock rtb = MessageUIHelper.BuildTextBlock(msg.ParsedTextInfo, !msg.HasAttachments(true) && msg.Reactions.Count == 0, msg.UpdateTime != null, isOutgoing);
-                    rtb.Margin = new Thickness(12, 7, 12, 9);
+                    bool isTimeInline = !msg.HasAttachments(true, true) && (legoEnabled || msg.Reactions.Count == 0);
+                    RichTextBlock rtb = MessageUIHelper.BuildTextBlock(msg.ParsedTextInfo, isTimeInline, msg.UpdateTime != null, isOutgoing);
+                    rtb.Margin = new Thickness(messageElementsSideMargin, 5, messageElementsSideMargin, 9);
                     rtb.MaxWidth = 576;
                     sp.Children.Add(rtb);
                 }
@@ -353,19 +383,19 @@ namespace Elorucov.Laney.Controls {
                 if (previews.Count > 0) {
                     Grid tg = MessageUIHelper.AddThumbnailsGrid(previews, containsOnlyImage ? BubbleFixedWidth : BubbleFixedWidth - 4, msg.ConversationMessageId);
                     tg.HorizontalAlignment = HorizontalAlignment.Left;
-                    tg.Margin = new Thickness(2);
+                    tg.Margin = new Thickness(photoLayoutSideMargin, !String.IsNullOrEmpty(msg.Text) ? 2 : 8, photoLayoutSideMargin, 0);
                     sp.Children.Add(tg);
 
                     // Fix bubble width
-                    bubblecontainer.MaxWidth = double.IsNaN(tg.Width) ? BubbleFixedWidth : tg.Width + 4;
+                    bubblecontainer.MaxWidth = double.IsNaN(tg.Width) ? BubbleFixedWidth : tg.Width + (photoLayoutSideMargin * 2);
                 }
             }
 
             // Attachments
             double smargin = containsOnlyImage ? 0 : 16;
             MessageUIHelper.AddAttachmentsToPanel(msg.ConversationMessageId, sp, msg.Attachments,
-                    containsOnlyImage ? BubbleFixedWidth : BubbleFixedWidth - 4,
-                    containsOnlyImage ? new Thickness(0) : new Thickness(2),
+                    containsOnlyImage ? BubbleFixedWidth : BubbleFixedWidth - (photoLayoutSideMargin * 2),
+                    containsOnlyImage ? new Thickness(0) : new Thickness(photoLayoutSideMargin),
                     bubbleWidth - 8, new Thickness(4),
                     bubbleWidth - smargin, new Thickness(smargin / 2),
                     BubbleFixedWidth - 16, new Thickness(8),
@@ -374,27 +404,50 @@ namespace Elorucov.Laney.Controls {
 
             // Forwarded messages 
             if (msg.ForwardedMessages.Count > 0) {
-                if (msg.ForwardedMessages.Count <= 3) {
-                    for (int i = 0; i < Math.Min(msg.ForwardedMessages.Count, 3); i++) {
-                        LMessage fmsg = msg.ForwardedMessages[i];
-                        ContentControl fwdc = new ContentControl {
-                            Name = MessageUIConstants.ForwardedMessageControlName,
-                            Template = Application.Current.Resources["ForwardedMessagesInBubbleTemplate"] as ControlTemplate,
-                            Content = new LegacyMessageUI(fmsg, true, 1, isOutgoing),
-                        };
-                        sp.Children.Add(fwdc);
-                    }
-                } else {
+                string fwdCount = msg.ForwardedMessages.Count > 1 ?
+                        $"{msg.ForwardedMessages.Count} {Locale.GetDeclension(msg.ForwardedMessages.Count, "forwarded_msgs_link").ToLower()}" :
+                        Locale.Get("forwarded_msgs_link_nom");
+
+                if (legoEnabled) {
+                    FrameworkElement fwdHeader = ((DataTemplate)App.Current.Resources["ForwardedMessagesInBubbleHeaderTemplate"]).LoadContent() as FrameworkElement;
+                    fwdHeader.Margin = new Thickness(messageElementsSideMargin, 6, messageElementsSideMargin, 5);
+                    ((TextBlock)fwdHeader.FindName("FWDHeaderText")).Text = fwdCount;
+                    sp.Children.Add(fwdHeader);
+                }
+
+                for (int i = 0; i < Math.Min(msg.ForwardedMessages.Count, forwardedMessagesMaxCountLego); i++) {
+                    if (!legoEnabled && i >= forwardedMessagesMaxCountMilkshake) break;
+
+                    LMessage fmsg = msg.ForwardedMessages[i];
+                    ContentControl fwdc = new ContentControl {
+                        Name = MessageUIConstants.ForwardedMessageControlName,
+                        Template = legoEnabled ? null : Application.Current.Resources["ForwardedMessagesInBubbleTemplate"] as ControlTemplate,
+                        Content = new LegacyMessageUI(fmsg, true, 1, isOutgoing, legoEnabled, !legoEnabled, legoEnabled ? (messageElementsSideMargin - photoLayoutSideMargin) * -1 : 0),
+                    };
+                    sp.Children.Add(fwdc);
+                }
+
+                if (!legoEnabled && msg.ForwardedMessages.Count >= forwardedMessagesMaxCountMilkshake) {
                     HyperlinkButton fwdlink = new HyperlinkButton {
                         Style = Application.Current.Resources["AccentHyperlinkStyle"] as Style,
-                        Margin = new Thickness(12, 7, 12, 5),
+                        Margin = new Thickness(messageElementsSideMargin, 7, messageElementsSideMargin, 5),
                         Padding = new Thickness(0),
-                        Content = msg.ForwardedMessages.Count > 1 ?
-                        $"{msg.ForwardedMessages.Count} {Locale.GetDeclension(msg.ForwardedMessages.Count, "forwarded_msgs_link").ToLower()}" :
-                        Locale.Get("forwarded_msgs_link_nom"),
+                        Content = fwdCount
                     };
                     fwdlink.Click += (a, b) => MessageUIHelper.ShowForwardedMessages(msg.ForwardedMessages);
                     sp.Children.Add(fwdlink);
+                }
+
+                if (legoEnabled && msg.ForwardedMessages.Count > forwardedMessagesMaxCountLego) {
+                    Button fwdbtn = new Button {
+                        Name = MessageUIConstants.ForwardedMessageMoreButtonControlName,
+                        HorizontalAlignment = HorizontalAlignment.Stretch,
+                        Margin = new Thickness(messageElementsSideMargin, 6, messageElementsSideMargin, 6),
+                        Content = Locale.Get("show_more")
+                    };
+                    CursorHelper.Register(fwdbtn, CursorHelper.HandCursor);
+                    fwdbtn.Click += (a, b) => MessageUIHelper.ShowForwardedMessages(msg.ForwardedMessages);
+                    sp.Children.Add(fwdbtn);
                 }
             }
 
@@ -415,7 +468,7 @@ namespace Elorucov.Laney.Controls {
                 (sp.Children.Count == 2 && sp.Children[0] is ContentControl snccc && snccc.Name == MessageUIConstants.SenderNameCC &&
                 sp.Children[1] is Button rbc && rbc.Name == MessageUIConstants.ReplyMessageButton)) {
                 TextBlock tb = new TextBlock { Text = Locale.Get(msg.UISentMessageState == SentMessageState.Loading ? "loading" : "empty_message"), FontStyle = Windows.UI.Text.FontStyle.Italic, Opacity = 0.7 };
-                tb.Margin = new Thickness(12, 7, 48, 9);
+                tb.Margin = new Thickness(messageElementsSideMargin, 7, 48, 9);
                 sp.Children.Add(tb);
             }
 
@@ -427,10 +480,11 @@ namespace Elorucov.Laney.Controls {
                 (sp.Children.Last() is VideoMessageControl vms) ||
                 (sp.Children.Last() is FrameworkElement gs && gs.Name == MessageUIConstants.StickerOrGraffitiControlName && msg.ReplyMessage == null);
 
-            string stemp = "TimeInBubbleImageTemplate";
+            string stemp = timeTemplateForImage;
             if (!forImages && !transparentBubble) {
                 stemp = isOutgoing ? "TimeInBubbleOutgoingTemplate" : "TimeInBubbleIncomingTemplate";
                 if (msg.HasGift()) stemp = "TimeInBubbleGiftTemplate";
+                if (legoEnabled) stemp = "TimeInBubbleLegoTemplate";
             }
 
             ContentControl stime = isOutgoing ?
@@ -438,7 +492,7 @@ namespace Elorucov.Laney.Controls {
                 GetSentTimeControl(msg.Date, stemp, msg.UpdateTime);
 
             double tmargin = 0;
-            if (forImages) tmargin = containsOnlyImage ? 4 : 8;
+            if (forImages) tmargin = legoEnabled ? 12 : (containsOnlyImage ? 4 : 8);
             if (transparentBubble) tmargin = 8;
             stime.Margin = new Thickness(0, 0, tmargin, tmargin);
             bubblecontainer.Children.Add(stime);
@@ -450,14 +504,7 @@ namespace Elorucov.Laney.Controls {
             if (msg.Keyboard != null && msg.Keyboard.Inline) {
                 bubblecontainer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
                 sp.CornerRadius = new CornerRadius(16, 16, 0, 0);
-                Rectangle background = bubblecontainer.Children[0] as Rectangle;
-                if (background != null) {
-                    SetRowSpan(background, bubblecontainer.RowDefinitions.Count);
-                } else {
-                    background = (Rectangle)(Application.Current.Resources["DefaultIncomingBubbleTemplate"] as DataTemplate).LoadContent();
-                    SetRowSpan(background, bubblecontainer.RowDefinitions.Count);
-                    bubblecontainer.Children.Insert(0, background);
-                }
+                SetRowSpan(bubbleBackground, bubblecontainer.RowDefinitions.Count);
 
                 ContentControl cc = new ContentControl {
                     Content = MessageUIHelper.BuildInlineKeyboard(msg.ConversationMessageId, msg.Keyboard),
@@ -469,42 +516,10 @@ namespace Elorucov.Laney.Controls {
             }
 
             // Reactions
-            if (msg.Reactions.Count > 0) {
-                bubblecontainer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                int rowForReaction = bubblecontainer.RowDefinitions.Count - 1;
-                double rightInlineMargin = msg.UpdateTime != null ? 96 : 64;
-                bool isLastElementIsPreviews = sp.Children.LastOrDefault() is Grid pcg && pcg?.Name == MessageUIConstants.PhotosContainerControlName;
-
-                ReactionsChips rc = new ReactionsChips(msg.PeerId, msg.ConversationMessageId) {
-                    IsDarkAppearance = containsOnlyEmojis || containsOnlyImage,
-                    HorizontalAlignment = HorizontalAlignment.Left,
-                    Margin = containsOnlyEmojis || containsOnlyImage ? new Thickness(0, 4, 0, 0) : new Thickness(12, isLastElementIsPreviews ? 6 : 0, rightInlineMargin, 8),
-                    Reactions = msg.Reactions,
-                    SelectedReactionId = msg.SelectedReactionId
-                };
-
-                Binding binding = new Binding() {
-                    Path = new PropertyPath(nameof(LMessage.SelectedReactionId)),
-                    Mode = BindingMode.OneWay
-                };
-                rc.SetBinding(ReactionsChips.SelectedReactionIdProperty, binding);
-
-                SetRow(rc, rowForReaction);
-                if (!containsOnlyEmojis && !containsOnlyImage) { // Fix time
-                    string nstemp = isOutgoing ? "TimeInBubbleOutgoingTemplate" : "TimeInBubbleIncomingTemplate";
-                    stime.Template = Application.Current.Resources[nstemp] as ControlTemplate;
-                    stime.Margin = new Thickness(0);
-                    SetRow(stime, rowForReaction);
-                }
-                bubblecontainer.Children.Add(rc);
-
-                Rectangle background = bubblecontainer.Children[0] as Rectangle;
-                if (background != null) {
-                    SetRowSpan(background, bubblecontainer.RowDefinitions.Count);
-                }
-
-                // Fix sent time row.
-                if (!forImages) SetRow(stime, rowForReaction);
+            if (legoEnabled) {
+                AddReactionsLego(bubblecontainer, (Control)bubbleBackground);
+            } else {
+                AddReactions(bubblecontainer, true, messageContentPanel: sp, timeUI: stime, forImages: forImages);
             }
 
             // Carousel
@@ -544,7 +559,8 @@ namespace Elorucov.Laney.Controls {
                         timer.Stop();
                     }
                 };
-                timer.Start();
+                sdc.Loaded += (a, z) => timer.Start();
+                sdc.Unloaded += (a, z) => timer.Stop();
             }
 
             // Finish
@@ -562,23 +578,19 @@ namespace Elorucov.Laney.Controls {
             VKLinks.ShowPeerInfoModal(msg.SenderId);
         }
 
+        private void BubbleMessageUI_Loaded(object sender, RoutedEventArgs e) {
+            if (strb == null) return;
+            msg.PropertyChanged -= OnMessagePropertyChanged;
+            msg.PropertyChanged += OnMessagePropertyChanged;
+            strb.Visibility = msg.IsImportant ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         private void BubbleMessageUI_Unloaded(object sender, RoutedEventArgs e) {
-            if (ava != null && msg.PeerId != long.MaxValue) ava.Click -= OnAvatarClicked;
-            if (sc != null) sc.Click -= StoryClicked;
-            if (rb != null) rb.Click -= OnReplyMessageClick;
+            // Отписываемся только от долгоживущей модели.
             msg.PropertyChanged -= OnMessagePropertyChanged;
         }
 
         #endregion
-
-        private DataTemplate GetIconByMessageState(SentMessageState state) {
-            switch (state) {
-                case SentMessageState.Loading: return (DataTemplate)Application.Current.Resources["LoadingMessageIconTemplate"];
-                case SentMessageState.Unread: return (DataTemplate)Application.Current.Resources["UnreadMessageIconTemplate"];
-                case SentMessageState.Deleted: return (DataTemplate)Application.Current.Resources["DeletedMessageIconTemplate"];
-            }
-            return null;
-        }
 
         private DataTemplate GetIconByMessageStateNew(SentMessageState state) {
             switch (state) {
@@ -598,6 +610,7 @@ namespace Elorucov.Laney.Controls {
             TextBlock stx = new TextBlock { FontSize = 12 };
             if (updateTime != null) stx.Inlines.Add(new Run { Text = $"{Locale.Get("edited")} · " });
             stx.Inlines.Add(new Run { Text = dateTime.ToShortTimeString() });
+            if (legoEnabled) stx.FontWeight = FontWeights.SemiBold;
             sp.Children.Add(stx);
 
             if (msg.SenderId == AppParameters.UserID) {
@@ -607,23 +620,25 @@ namespace Elorucov.Laney.Controls {
                 };
                 statusIcon.ContentTemplate = GetIconByMessageStateNew(msg.UISentMessageState);
                 sp.Children.Add(statusIcon);
-                msg.PropertyChanged += (a, b) => {
-                    switch (b.PropertyName) {
-                        case nameof(msg.UISentMessageState):
-                            statusIcon.ContentTemplate = GetIconByMessageStateNew(msg.UISentMessageState);
-                            break;
-                    }
+                PropertyChangedEventHandler onStateChanged = (a, b) => {
+                    if (b.PropertyName == nameof(msg.UISentMessageState))
+                        statusIcon.ContentTemplate = GetIconByMessageStateNew(msg.UISentMessageState);
                 };
+                statusIcon.Loaded += (a, b) => {
+                    msg.PropertyChanged -= onStateChanged;
+                    msg.PropertyChanged += onStateChanged;
+                    statusIcon.ContentTemplate = GetIconByMessageStateNew(msg.UISentMessageState);
+                };
+                statusIcon.Unloaded += (a, b) => msg.PropertyChanged -= onStateChanged;
             }
 
             ContentControl stime = new ContentControl {
                 Name = "SentTime",
                 HorizontalAlignment = HorizontalAlignment.Right,
-                VerticalAlignment = VerticalAlignment.Bottom
+                VerticalAlignment = VerticalAlignment.Bottom,
+                Template = Application.Current.Resources[template] as ControlTemplate,
+                Content = sp
             };
-
-            stime.Template = Application.Current.Resources[template] as ControlTemplate;
-            stime.Content = sp;
 
             if (updateTime != null) ToolTipService.SetToolTip(stime, updateTime.Value.ToTimeAndDate());
 
@@ -634,14 +649,15 @@ namespace Elorucov.Laney.Controls {
             TextBlock stx = new TextBlock { FontSize = 12 };
             if (updateTime != null) stx.Inlines.Add(new Run { Text = $"{Locale.Get("edited")} · " });
             stx.Inlines.Add(new Run { Text = dateTime.ToShortTimeString() });
+            if (legoEnabled) stx.FontWeight = FontWeights.SemiBold;
 
             ContentControl stime = new ContentControl {
                 Name = "SentTime",
                 HorizontalAlignment = HorizontalAlignment.Right,
-                VerticalAlignment = VerticalAlignment.Bottom
+                VerticalAlignment = VerticalAlignment.Bottom,
+                Template = Application.Current.Resources[template] as ControlTemplate,
+                Content = stx
             };
-            stime.Template = Application.Current.Resources[template] as ControlTemplate;
-            stime.Content = stx;
 
             if (updateTime != null) ToolTipService.SetToolTip(stime, updateTime.Value.ToTimeAndDate());
 
@@ -661,31 +677,103 @@ namespace Elorucov.Laney.Controls {
             };
             bubblecontainer.Children.Add(strb);
 
-            bool legacyReadIndicator = !isOutgoing;
-
-            if (legacyReadIndicator) {
-                stsb = new ContentPresenter {
-                    Width = 12,
-                    Height = 12,
-                    HorizontalAlignment = !isOutgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left,
-                    VerticalAlignment = VerticalAlignment.Bottom,
-                    RenderTransform = new CompositeTransform { TranslateX = !isOutgoing ? 12 : -12 },
-                    ContentTemplate = GetIconByMessageState(msg.UISentMessageState)
-                };
-                SetRow(stsb, 3);
-                bubblecontainer.Children.Add(stsb);
-            }
-
             // Update some UI when changed property in message
             msg.PropertyChanged += OnMessagePropertyChanged;
         }
 
+        private void AddReactions(Grid bubblecontainer, bool isDefaultMessageUI, double translateY = 0,
+                          StackPanel messageContentPanel = null, ContentControl timeUI = null, bool forImages = false) {
+            if (msg.Reactions.Count == 0) return;
+
+            int rowForReaction;
+            ReactionsChips rc;
+
+            if (!isDefaultMessageUI) {
+                bubblecontainer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                bubblecontainer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                rowForReaction = 1;
+
+                rc = new ReactionsChips(msg.PeerId, msg.ConversationMessageId) {
+                    IsOutgoing = isOutgoing,
+                    IsDarkAppearance = true,
+                    HorizontalAlignment = isOutgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+                    Margin = new Thickness(0, 4, 0, 0),
+                    Reactions = msg.Reactions,
+                    SelectedReactionId = msg.SelectedReactionId,
+                    VerticalAlignment = VerticalAlignment.Bottom
+                };
+                if (translateY != 0) rc.RenderTransform = new CompositeTransform { TranslateY = translateY };
+            } else {
+                bubblecontainer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                rowForReaction = bubblecontainer.RowDefinitions.Count - 1;
+                double rightInlineMargin = msg.UpdateTime != null ? 96 : 64;
+                bool isLastElementIsPreviews = messageContentPanel.Children.LastOrDefault() is Grid pcg && pcg?.Name == MessageUIConstants.PhotosContainerControlName;
+
+                rc = new ReactionsChips(msg.PeerId, msg.ConversationMessageId) {
+                    IsDarkAppearance = containsOnlyEmojis || containsOnlyImage,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    Margin = containsOnlyEmojis || containsOnlyImage ? new Thickness(0, 4, 0, 0) : new Thickness(messageElementsSideMargin, isLastElementIsPreviews ? 6 : 0, rightInlineMargin, 8),
+                    Reactions = msg.Reactions,
+                    SelectedReactionId = msg.SelectedReactionId
+                };
+            }
+
+            Binding binding = new Binding() {
+                Path = new PropertyPath(nameof(LMessage.SelectedReactionId)),
+                Mode = BindingMode.OneWay
+            };
+            rc.SetBinding(ReactionsChips.SelectedReactionIdProperty, binding);
+
+            SetRow(rc, rowForReaction);
+
+            // Fix time
+            if (isDefaultMessageUI && !containsOnlyEmojis && !containsOnlyImage) {
+                string nstemp = isOutgoing ? "TimeInBubbleOutgoingTemplate" : "TimeInBubbleIncomingTemplate";
+                timeUI.Template = Application.Current.Resources[nstemp] as ControlTemplate;
+                timeUI.Margin = new Thickness(0);
+                SetRow(timeUI, rowForReaction);
+            }
+            bubblecontainer.Children.Add(rc);
+
+            if (isDefaultMessageUI) {
+                if (bubbleBackground != null) {
+                    SetRowSpan(bubbleBackground, bubblecontainer.RowDefinitions.Count);
+                }
+
+                // Fix sent time row
+                if (!forImages) SetRow(timeUI, rowForReaction);
+            }
+        }
+
+        private void AddReactionsLego(Grid container, Control background = null) {
+            if (msg.Reactions.Count == 0) return;
+
+            container.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            if (container.RowDefinitions.Count == 1) {
+                container.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            }
+
+            ReactionsChipsLego rc = new ReactionsChipsLego(msg.PeerId, msg.ConversationMessageId) {
+                HorizontalAlignment = isOutgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+                Margin = new Thickness(8, -10, 8, 0),
+                ButtonsStyle = Application.Current.Resources[isOutgoing ? "LegoOutgoingReactionButtonStyle" : "LegoIncomingReactionButtonStyle"] as Style,
+                Reactions = msg.Reactions,
+                SelectedReactionId = msg.SelectedReactionId,
+                VerticalAlignment = VerticalAlignment.Top
+            };
+
+            Binding binding = new Binding() {
+                Path = new PropertyPath(nameof(LMessage.SelectedReactionId)),
+                Mode = BindingMode.OneWay
+            };
+            rc.SetBinding(ReactionsChipsLego.SelectedReactionIdProperty, binding);
+
+            SetRow(rc, container.RowDefinitions.Count - 1);
+            container.Children.Add(rc);
+        }
+
         private void OnMessagePropertyChanged(object sender, PropertyChangedEventArgs e) {
             switch (e.PropertyName) {
-                case nameof(msg.UISentMessageState):
-                    if (isOutgoing) return;
-                    stsb.ContentTemplate = GetIconByMessageState(msg.UISentMessageState);
-                    break;
                 case nameof(msg.IsImportant):
                     strb.Visibility = msg.IsImportant ? Visibility.Visible : Visibility.Collapsed;
                     break;
@@ -708,49 +796,69 @@ namespace Elorucov.Laney.Controls {
 
         private void FixElements(UIElementCollection elements, bool isInBubble) {
             int i = 0;
+            double innerCornerRadius = bubbleRadius - photoLayoutSideMargin;
+            double imagesSmallRadius = legoEnabled ? 0 : 4;
+
             foreach (UIElement el in elements) {
                 bool isFirst = i == 0;
                 bool isLast = i == elements.Count - 1;
 
                 if (el is RichTextBlock tb && tb.Name == MessageUIConstants.MsgTextBlockControlName) {
-                    tb.Margin = isLast ? new Thickness(12, 7, 12, 9) : new Thickness(12, 7, 12, 5);
-                    tb.Margin = new Thickness(12, isFirst ? 7 : 3, 12, isLast ? 9 : 5);
+                    double firstTop = legoEnabled ? 11 : 7;
+                    double lastBottom = legoEnabled ? 13 : 9;
+                    tb.Margin = new Thickness(messageElementsSideMargin, isFirst ? firstTop : 5, messageElementsSideMargin, isLast ? lastBottom : 5);
                 }
                 if (el is Grid pc && pc.Name == MessageUIConstants.PhotosContainerControlName) {
-                    double mb = isInBubble ? 2 : 0;
-                    pc.Margin = new Thickness(pc.Margin.Left, pc.Margin.Top, pc.Margin.Right, isLast ? mb : 6);
-                    pc.CornerRadius = new CornerRadius(14);
+                    double mb = isInBubble ? photoLayoutSideMargin : 0;
+                    pc.Margin = new Thickness(pc.Margin.Left, isFirst ? mb : 6, pc.Margin.Right, isLast ? mb : 6);
+                    pc.CornerRadius = new CornerRadius(isFirst ? bubbleRadius - 2 : 0,
+                        isFirst ? bubbleRadius - 2 : 0,
+                        isLast ? bubbleRadius - 2 : 0,
+                        isLast ? bubbleRadius - 2 : 0);
                 }
                 if (el is Border map && map.Name == MessageUIConstants.LocationControlName) {
                     map.Margin = new Thickness(map.Margin.Left, map.Margin.Top, map.Margin.Right, isLast ? 2 : 6);
-                    map.CornerRadius = new CornerRadius(isFirst ? 14 : 4, isFirst ? 14 : 4, isLast ? 14 : 4, isLast ? 14 : 4);
+                    map.CornerRadius = new CornerRadius(isFirst ? innerCornerRadius : imagesSmallRadius,
+                        isFirst ? innerCornerRadius : imagesSmallRadius,
+                        isLast ? innerCornerRadius : imagesSmallRadius,
+                        isLast ? innerCornerRadius : imagesSmallRadius);
                 }
+
+                double topPaddingFirst = legoEnabled ? 16 : 12;
+                double bottomPaddingLast = legoEnabled ? 16 : 12;
+                double bottomPaddingLastReserved = legoEnabled ? 34 : 28;
                 if (el is DefaultAttachmentControl uc) {
-                    uc.Margin = new Thickness(12, isFirst ? 12 : 6, 12, isLast ? 12 : 6);
+                    uc.Margin = new Thickness(messageElementsSideMargin, isFirst ? topPaddingFirst : 6, messageElementsSideMargin, isLast ? bottomPaddingLast : 6);
                 }
                 if (el is ExtendedAttachmentControl eac) {
-                    eac.Margin = new Thickness(12, isFirst ? 12 : 6, 12, isLast ? 12 : 6);
+                    eac.Margin = new Thickness(messageElementsSideMargin, isFirst ? topPaddingFirst : 6, messageElementsSideMargin, isLast ? bottomPaddingLast : 6);
                 }
                 if (el is ArticlePreview ap) {
-                    ap.Margin = new Thickness(4, isFirst ? 4 : 6, 4, isLast ? 4 : 6);
+                    ap.Margin = new Thickness(photoLayoutSideMargin, isFirst ? photoLayoutSideMargin : 6, photoLayoutSideMargin, isLast ? photoLayoutSideMargin : 6);
                 }
                 if (el is VideoMessageControl vms) {
                     vms.Margin = new Thickness(isFirst && isLast ? 0 : 4, isFirst ? 0 : 6, isFirst && isLast ? 0 : 4, isLast ? 4 : 6);
                 }
                 if (el is VoiceMessageControl vmc) {
-                    vmc.Margin = new Thickness(12, isFirst ? 12 : 6, 12, isLast ? 12 : 6);
+                    vmc.Margin = new Thickness(messageElementsSideMargin, isFirst ? topPaddingFirst : 6, messageElementsSideMargin, isLast ? bottomPaddingLast : 6);
                 }
                 if (el is AudioUC auc) {
-                    auc.Margin = new Thickness(12, isFirst ? 12 : 6, 12, isLast ? 12 : 6);
+                    auc.Margin = new Thickness(messageElementsSideMargin, isFirst ? topPaddingFirst : 6, messageElementsSideMargin, isLast ? bottomPaddingLast : 6);
                 }
                 if (el is ContentControl cc && cc.Name == MessageUIConstants.ForwardedMessageControlName) {
-                    cc.Margin = new Thickness(12, isFirst ? 12 : 6, 12, isLast ? 28 : 6);
+                    cc.Margin = new Thickness(messageElementsSideMargin, isFirst ? topPaddingFirst : 6, messageElementsSideMargin, isLast ? bottomPaddingLastReserved : 6);
+                }
+                if (el is FrameworkElement fwdh && fwdh.Name == MessageUIConstants.ForwardedMessageHeaderControlName) {
+                    fwdh.Margin = new Thickness(messageElementsSideMargin, isFirst ? 12 : fwdh.Margin.Top, messageElementsSideMargin, fwdh.Margin.Bottom);
                 }
                 if (el is HyperlinkButton rb && rb.Name == MessageUIConstants.ReplyMessageButton) {
-                    rb.Margin = new Thickness(rb.Margin.Left, isFirst ? 12 : 4, rb.Margin.Right, rb.Margin.Bottom);
+                    rb.Margin = new Thickness(rb.Margin.Left, isFirst ? 12 : rb.Margin.Top, rb.Margin.Right, rb.Margin.Bottom);
                 }
                 if (el is HyperlinkButton hbtn && hbtn.Name != MessageUIConstants.ReplyMessageButton) {
-                    hbtn.Margin = new Thickness(12, isFirst ? 7 : 0, 12, isLast ? 9 : 5);
+                    hbtn.Margin = new Thickness(messageElementsSideMargin, isFirst ? 7 : 0, messageElementsSideMargin, isLast ? 9 : 5);
+                }
+                if (el is Button btn && btn.Name == MessageUIConstants.ForwardedMessageMoreButtonControlName) {
+                    btn.Margin = new Thickness(btn.Margin.Left, btn.Margin.Top, btn.Margin.Right, isLast ? bottomPaddingLastReserved : 6);
                 }
                 i++;
             }
@@ -758,7 +866,7 @@ namespace Elorucov.Laney.Controls {
     }
 
     public class LegacyMessageUI : Grid {
-        public LegacyMessageUI(LMessage msg, bool showSentDay, int recursive = 0, bool isInOutgoingBubble = false) {
+        public LegacyMessageUI(LMessage msg, bool showSentDay, int recursive = 0, bool isInOutgoingBubble = false, bool compact = false, bool showForwardedMessages = true, double photosSideMargin = 0) {
             MaxWidth = 1280;
             RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -768,7 +876,8 @@ namespace Elorucov.Laney.Controls {
 
             // Avatar
             Avatar ava = new Avatar {
-                Margin = new Thickness(0, 0, 8, 0), Width = 32, Height = 32,
+                Margin = new Thickness(0, 0, compact ? 6 : 8, 0),
+                Width = compact ? 16 : 32, Height = compact ? 16 : 32,
                 VerticalAlignment = VerticalAlignment.Top, DisplayName = msg.SenderName
             };
 
@@ -779,7 +888,7 @@ namespace Elorucov.Laney.Controls {
             Children.Add(ava);
 
             // Sender info and sent time
-            StackPanel sinfo = new StackPanel { Visibility = Visibility.Visible };
+            StackPanel sinfo = new StackPanel { Visibility = Visibility.Visible, VerticalAlignment = VerticalAlignment.Center };
             HyperlinkButton hbtn = new HyperlinkButton {
                 FontWeight = new Windows.UI.Text.FontWeight { Weight = 600 },
                 Padding = new Thickness(0),
@@ -790,12 +899,14 @@ namespace Elorucov.Laney.Controls {
             hbtn.RightTapped += (a, b) => b.Handled = false;
             hbtn.Click += (a, b) => VKLinks.ShowPeerInfoModal(msg.SenderId);
             sinfo.Children.Add(hbtn);
-            sinfo.Children.Add(new TextBlock {
-                FontWeight = new Windows.UI.Text.FontWeight { Weight = 300 },
-                FontSize = 13,
-                Opacity = 0.8,
-                Text = !showSentDay ? msg.Date.ToShortTimeString() : msg.Date.ToTimeAndDate(),
-            });
+            if (!compact) {
+                sinfo.Children.Add(new TextBlock {
+                    FontWeight = new Windows.UI.Text.FontWeight { Weight = 300 },
+                    FontSize = 13,
+                    Opacity = 0.8,
+                    Text = !showSentDay ? msg.Date.ToShortTimeString() : msg.Date.ToTimeAndDate(),
+                });
+            }
             sinfo.Margin = new Thickness(0, -3, 0, 0);
             SetColumn(sinfo, 1);
             Children.Add(sinfo);
@@ -841,16 +952,19 @@ namespace Elorucov.Laney.Controls {
             }
 
             // Text
-            if (!string.IsNullOrEmpty(msg.Text)) {
+            if (!String.IsNullOrEmpty(msg.Text)) {
                 RichTextBlock rtb = MessageUIHelper.BuildTextBlock(msg.ParsedTextInfo, isForOutgoingBubble: isInOutgoingBubble);
                 rtb.Name = MessageUIConstants.MsgTextBlockControlName;
                 rtb.Margin = new Thickness(0, 6, 0, 6);
                 sp.Children.Add(rtb);
             }
 
+            double photosContainerWidth = 296;
+            photosContainerWidth = photosSideMargin != 0 ? photosContainerWidth - (photosSideMargin * 2) : photosContainerWidth;
+
             // Attachments
             MessageUIHelper.AddAttachmentsToPanel(msg.ConversationMessageId, sp, msg.Attachments,
-                    296, new Thickness(0, 6, 0, 6),
+                    photosContainerWidth, new Thickness(photosSideMargin, 6, photosSideMargin, 6),
                     176, new Thickness(0, 6, 0, 6),
                     168, new Thickness(0, 6, 0, 6),
                     168, new Thickness(0, 6, 0, 6),
@@ -860,7 +974,7 @@ namespace Elorucov.Laney.Controls {
             // Forwarded messages 
             if (msg.ForwardedMessages.Count > 0) {
                 System.Diagnostics.Debug.WriteLine($"BuildNonBubbleMessage > Recursive: {recursive}");
-                if (msg.ForwardedMessages.Count <= 1 && recursive < 3) {
+                if (showForwardedMessages && msg.ForwardedMessages.Count <= 1 && recursive < 3) {
                     for (int i = 0; i < Math.Min(msg.ForwardedMessages.Count, 1); i++) {
                         LMessage fmsg = msg.ForwardedMessages[i];
                         ContentControl fwdc = new ContentControl {
@@ -874,7 +988,7 @@ namespace Elorucov.Laney.Controls {
                 } else {
                     HyperlinkButton fwdlink = new HyperlinkButton {
                         Style = Application.Current.Resources["AccentHyperlinkStyle"] as Style,
-                        Margin = new Thickness(0, 7, 0, 5),
+                        Margin = new Thickness(0, 3, 0, 5),
                         Padding = new Thickness(0),
                         Content = msg.ForwardedMessages.Count > 1 ?
                         $"{msg.ForwardedMessages.Count} {Locale.GetDeclension(msg.ForwardedMessages.Count, "forwarded_msgs_link").ToLower()}" :

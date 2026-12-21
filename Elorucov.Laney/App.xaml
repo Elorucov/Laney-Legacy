@@ -3,10 +3,12 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:msm="using:Microsoft.UI.Xaml.Media"
+    xmlns:br="using:Elorucov.Laney.Brushes"
     xmlns:elor="using:Elorucov.Toolkit.UWP.Controls"
     xmlns:controls="using:Microsoft.UI.Xaml.Controls"
     xmlns:gconv="using:Elorucov.Laney.Services.Converters"
     xmlns:ctrls="using:Elorucov.Laney.Controls"
+    xmlns:prim="using:Elorucov.Laney.Controls.Primitives"
     xmlns:vkui="using:VK.VKUI.Controls"
     xmlns:contract7Present="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract,7)"
     xmlns:contract14Present="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract,14)"
@@ -35,7 +37,7 @@
             <!-- Non-vector images -->
             <ImageSource x:Key="StickerKeywordBotIcon">ms-appx:///Assets/NonVector/StickerKeywordBot.png</ImageSource>
 
-            <!-- New message bubble -->
+            <!-- Milkshake message bubble -->
             <DataTemplate x:Key="DefaultIncomingBubbleTemplate">
                 <Rectangle RadiusX="16" RadiusY="16" Fill="{ThemeResource VKImBubbleIncomingBrush}"/>
             </DataTemplate>
@@ -48,17 +50,26 @@
             <DataTemplate x:Key="TransparentWithBorderBubbleTemplate">
                 <Rectangle RadiusX="16" RadiusY="16" Fill="{ThemeResource TransparentBubbleBrush}"  Stroke="{ThemeResource VKSeparatorAlphaBrush}" StrokeThickness="1"/>
             </DataTemplate>
+            
+            <!-- Lego message bubble -->
+            <DataTemplate x:Key="LegoIncomingBubbleTemplate">
+                <prim:OuterBorder ShapeRadius="18" Background="{ThemeResource LegoIncomingMessageOverlayBrush}" BorderBrush="{StaticResource LegoBorderAlphaBrush}" BorderThickness="1"/>
+            </DataTemplate>
+            <DataTemplate x:Key="LegoOutgoingBubbleTemplate">
+                <prim:OuterBorder ShapeRadius="18" Background="{ThemeResource LegoOutgoingMessageOverlayBrush}" BorderBrush="{StaticResource LegoBorderAlphaBrush}" BorderThickness="1"/>
+            </DataTemplate>
+            <DataTemplate x:Key="LegoIncomingBubbleBlurTemplate">
+                <prim:OuterBorder ShapeRadius="18" Background="{ThemeResource LegoIncomingMessageBubbleBrush}" BorderBrush="{StaticResource LegoBorderAlphaBrush}" BorderThickness="1"/>
+            </DataTemplate>
+            <DataTemplate x:Key="LegoOutgoingBubbleBlurTemplate">
+                <prim:OuterBorder ShapeRadius="18" Background="{ThemeResource LegoOutgoingMessageBubbleBrush}" BorderBrush="{StaticResource LegoBorderAlphaBrush}" BorderThickness="1"/>
+            </DataTemplate>
 
             <DataTemplate x:Key="TextLikeHyperlinkBtnTemplate">
                 <TextBlock Foreground="{ThemeResource AlternativeAccentBrush}" IsHitTestVisible="False" Text="{Binding}"/>
             </DataTemplate>
 
-            <!-- Service message and bubble time templates -->
-            <ControlTemplate x:Key="ServiceMessageTemplate" TargetType="ContentControl">
-                <Border Margin="0,4" CornerRadius="12" HorizontalAlignment="Center" Background="{ThemeResource VKBackgroundContentBrush}">
-                    <ContentPresenter FontSize="12" Margin="8,3,8,5" Content="{TemplateBinding Content}"/>
-                </Border>
-            </ControlTemplate>
+            <!-- Bubble time templates -->
             <ControlTemplate x:Key="TimeInBubbleImageTemplate" TargetType="ContentControl">
                 <Border CornerRadius="11" HorizontalAlignment="Center" Background="#80000000" RequestedTheme="Dark">
                     <Border.Resources>
@@ -73,23 +84,58 @@
                             </ResourceDictionary.ThemeDictionaries>
                         </ResourceDictionary>
                     </Border.Resources>
-                    <ContentPresenter Foreground="{ThemeResource VKTextSubheadBrush}" FontSize="11" Margin="8,2,8,4" Content="{TemplateBinding Content}"/>
+                    <ContentPresenter Foreground="{ThemeResource VKTextSubheadBrush}" Margin="8,2,8,4" Content="{TemplateBinding Content}"/>
                 </Border>
             </ControlTemplate>
             <ControlTemplate x:Key="TimeInBubbleIncomingTemplate" TargetType="ContentControl">
                 <Border CornerRadius="11,8,16,11" HorizontalAlignment="Center" Background="Transparent">
-                    <ContentPresenter FontSize="11" Margin="8,2,8,4" Foreground="{ThemeResource VKTextSubheadBrush}" Content="{TemplateBinding Content}"/>
+                    <ContentPresenter Margin="8,2,8,4" Foreground="{ThemeResource VKTextSubheadBrush}" Content="{TemplateBinding Content}"/>
                 </Border>
             </ControlTemplate>
             <ControlTemplate x:Key="TimeInBubbleOutgoingTemplate" TargetType="ContentControl">
                 <Border CornerRadius="11,8,16,11" HorizontalAlignment="Center" Background="Transparent">
-                    <ContentPresenter FontSize="11" Margin="8,2,8,4" Foreground="{ThemeResource VKTextSubheadBrush}" Content="{TemplateBinding Content}"/>
+                    <ContentPresenter Margin="8,2,8,4" Foreground="{ThemeResource VKTextSubheadBrush}" Content="{TemplateBinding Content}"/>
                 </Border>
             </ControlTemplate>
             <ControlTemplate x:Key="TimeInBubbleGiftTemplate" TargetType="ContentControl">
                 <Border CornerRadius="11,8,16,11" HorizontalAlignment="Center" Background="Transparent">
-                    <ContentPresenter FontSize="11" Margin="8,2,8,4" Foreground="{ThemeResource VKTextSubheadBrush}" Content="{TemplateBinding Content}"/>
+                    <ContentPresenter Margin="8,2,8,4" Foreground="{ThemeResource VKTextSubheadBrush}" Content="{TemplateBinding Content}"/>
                 </Border>
+            </ControlTemplate>
+
+            <ControlTemplate x:Key="TimeInBubbleImageLegoTemplate" TargetType="ContentControl">
+                <Grid HorizontalAlignment="Center" RequestedTheme="Dark">
+                    <Grid.Resources>
+                        <ResourceDictionary>
+                            <ResourceDictionary.ThemeDictionaries>
+                                <ResourceDictionary x:Key="Default">
+                                    <SolidColorBrush x:Key="VKTextSubheadBrush" Color="White"/>
+                                </ResourceDictionary>
+                                <ResourceDictionary x:Key="Light">
+                                    <SolidColorBrush x:Key="VKTextSubheadBrush" Color="White"/>
+                                </ResourceDictionary>
+                            </ResourceDictionary.ThemeDictionaries>
+                        </ResourceDictionary>
+                    </Grid.Resources>
+                    <prim:OuterBorder ShapeRadius="8" Background="#80000000" BorderBrush="#1FFFFFFF" BorderThickness="1"/>
+                    <ContentPresenter Foreground="{ThemeResource VKTextSubheadBrush}" Margin="8,3,8,5" Content="{TemplateBinding Content}"/>
+                </Grid>
+            </ControlTemplate>
+            <ControlTemplate x:Key="TimeInBubbleLegoTemplate" TargetType="ContentControl">
+                <ContentPresenter Margin="0,0,16,12" Foreground="{ThemeResource AlternativeAccentBrush}" Content="{TemplateBinding Content}">
+                    <ContentPresenter.Resources>
+                        <ResourceDictionary>
+                            <ResourceDictionary.ThemeDictionaries>
+                                <ResourceDictionary x:Key="Default">
+                                    <StaticResource x:Key="VKIconMediumAlphaBrush" ResourceKey="AlternativeAccentBrush"/>
+                                </ResourceDictionary>
+                                <ResourceDictionary x:Key="Light">
+                                    <StaticResource x:Key="VKIconMediumAlphaBrush" ResourceKey="AlternativeAccentBrush"/>
+                                </ResourceDictionary>
+                            </ResourceDictionary.ThemeDictionaries>
+                        </ResourceDictionary>
+                    </ContentPresenter.Resources>
+                </ContentPresenter>
             </ControlTemplate>
 
             <!-- Dissapeared message info -->
@@ -99,6 +145,14 @@
                         <ContentPresenter Width="20" Height="20" Margin="0,0,6,0" VerticalAlignment="Center" ContentTemplate="{StaticResource Icon28BombOutline}" Foreground="{ThemeResource VKTextSecondaryBrush}"/>
                         <TextBlock FontSize="13" Margin="0,-2,0,0" VerticalAlignment="Center" Foreground="{ThemeResource VKTextSecondaryBrush}" x:Uid="msg_disappeared"/>
                     </StackPanel>
+                </HyperlinkButton>
+            </DataTemplate>
+            <DataTemplate x:Key="DisappearedMessageLegoTemplate">
+                <HyperlinkButton HorizontalAlignment="Center" Padding="0" Margin="4,2,4,2">
+                    <Grid Margin="0" HorizontalAlignment="Center">
+                        <prim:OuterBorder x:Name="OverlayBackground" ShapeRadius="6" Background="{ThemeResource LegoOverlayBackgroundBrush}" BorderBrush="{StaticResource LegoBorderAlphaBrush}" BorderThickness="1"/>
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Margin="8,3,8,5" Foreground="White" x:Uid="msg_disappeared"/>
+                    </Grid>
                 </HyperlinkButton>
             </DataTemplate>
 
@@ -622,6 +676,14 @@
                 </StackPanel>
             </DataTemplate>
 
+            <msm:RadialGradientBrush x:Key="LegoButtonBackgroundBrush" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5" GradientOrigin="0.5,0.5" SpreadMethod="Pad">
+                <GradientStop Color="#FFF" Offset="0"/>
+                <GradientStop Color="#EFEFEF" Offset="1"/>
+            </msm:RadialGradientBrush>
+            
+            <SolidColorBrush x:Key="LegoButtonForegroundBrush" Color="#3B3B3B"/>
+            <SolidColorBrush x:Key="LegoBorderAlphaBrush" Color="#1FFFFFFF"/>
+
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Default">
                     <Color x:Key="LegacyPageBackgroundColor">#000</Color>
@@ -642,6 +704,24 @@
                     <SolidColorBrush x:Key="ConvViewHeaderForegroundBrush" Color="{ThemeResource SystemAccentColorLight2}"/>
                     <SolidColorBrush x:Key="ConvViewHeaderTextForegroundBrush" Color="#FFF"/>
                     <SolidColorBrush x:Key="WriteBarIconBrush" Color="#FFF"/>
+                    <SolidColorBrush x:Key="LegoOverlayBackgroundBrush" Color="#292929"/>
+                    <SolidColorBrush x:Key="LegoOverlayBlurBackgroundBrush" Color="#292929"/>
+                    <br:BackdropBrush x:Key="LegoIncomingMessageBubbleBrush" FallbackColor="#A41D1D1D" TintColor="#1D1D1D" TintOpacity="0.65" BlurAmount="12"/>
+                    <br:BackdropBrush x:Key="LegoOutgoingMessageBubbleBrush" FallbackColor="#A87F7F7F" TintColor="#7F7F7F" TintOpacity="0.66" BlurAmount="12"/>
+                    <SolidColorBrush x:Key="LegoIncomingMessageOverlayBrush" Color="#A41D1D1D"/>
+                    <SolidColorBrush x:Key="LegoOutgoingMessageOverlayBrush" Color="#A87F7F7F"/>
+                    <LinearGradientBrush x:Key="LegoHeaderGradientBrush" StartPoint="0,0" EndPoint="0,1">
+                        <LinearGradientBrush.GradientStops>
+                            <GradientStop Offset="0" Color="#64808080"/>
+                            <GradientStop Offset="1" Color="#00808080"/>
+                        </LinearGradientBrush.GradientStops>
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="LegoHeaderFallbackGradientBrush" StartPoint="0,0" EndPoint="0,1">
+                        <LinearGradientBrush.GradientStops>
+                            <GradientStop Offset="0" Color="#EF808080"/>
+                            <GradientStop Offset="1" Color="#00808080"/>
+                        </LinearGradientBrush.GradientStops>
+                    </LinearGradientBrush>
 
                     <!-- Colors for buttons in messages -->
                     <SolidColorBrush x:Key="VKLinkIconBackgroundBrush" Color="#1fffffff" />
@@ -714,7 +794,25 @@
                     <SolidColorBrush x:Key="ConvViewHeaderForegroundBrush" Color="{ThemeResource SystemAccentColorDark2}"/>
                     <SolidColorBrush x:Key="ConvViewHeaderTextForegroundBrush" Color="#000"/>
                     <SolidColorBrush x:Key="WriteBarIconBrush" Color="#000"/>
-
+                    <SolidColorBrush x:Key="LegoOverlayBackgroundBrush" Color="#FFF"/>
+                    <SolidColorBrush x:Key="LegoOverlayBlurBackgroundBrush" Color="#FFF"/>
+                    <br:BackdropBrush x:Key="LegoIncomingMessageBubbleBrush" FallbackColor="#D6F2F2F2" TintColor="#F2F2F2" TintOpacity="0.84" BlurAmount="12"/>
+                    <br:BackdropBrush x:Key="LegoOutgoingMessageBubbleBrush" FallbackColor="#DB7F7F7F" TintColor="#7F7F7F" TintOpacity="0.86" BlurAmount="12"/>
+                    <SolidColorBrush x:Key="LegoIncomingMessageOverlayBrush" Color="#D6F2F2F2"/>
+                    <SolidColorBrush x:Key="LegoOutgoingMessageOverlayBrush" Color="#DB7F7F7F"/>
+                    <LinearGradientBrush x:Key="LegoHeaderGradientBrush" StartPoint="0,0" EndPoint="0,1">
+                        <LinearGradientBrush.GradientStops>
+                            <GradientStop Offset="0" Color="#64808080"/>
+                            <GradientStop Offset="1" Color="#00808080"/>
+                        </LinearGradientBrush.GradientStops>
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="LegoHeaderFallbackGradientBrush" StartPoint="0,0" EndPoint="0,1">
+                        <LinearGradientBrush.GradientStops>
+                            <GradientStop Offset="0" Color="#EF808080"/>
+                            <GradientStop Offset="1" Color="#00808080"/>
+                        </LinearGradientBrush.GradientStops>
+                    </LinearGradientBrush>
+                    
                     <!-- Colors for buttons in messages -->
                     <SolidColorBrush x:Key="VKLinkIconBackgroundBrush" Color="#1f000000" />
 

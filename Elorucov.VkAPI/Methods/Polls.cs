@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Elorucov.VkAPI.Methods {
-    public class Polls {
+    public static class Polls {
         public static async Task<object> Create(string question, List<string> answers, int backgroundId, bool isAnonymous, bool isMultiple, bool disableUnvote, long endDate) {
             Dictionary<string, string> req = new Dictionary<string, string> {
                 { "question", question },
