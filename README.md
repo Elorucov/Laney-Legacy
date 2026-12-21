@@ -6,19 +6,23 @@
 
 Это репозиторий первой, оригинальной версии Laney — мессенджера ВКонтакте для Windows 10/11 UWP. Если вы ищете _новую кросс-платформенную_ версию, вам [сюда](https://github.com/Elorucov/Laney-Avalonia). 
 
+##### *Новый дизайн*
+
 <picture align="center">
   <source media="(prefers-color-scheme: dark)" srcset="Screenshots/lego_dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="Screenshots/lego_light.webp">
   <img alt="Новый дизайн" src="Screenshots/lego_light.png">
 </picture>
-*Новый дизайн*
+
+##### *Старый дизайн*
 
 <picture align="center">
   <source media="(prefers-color-scheme: dark)" srcset="Screenshots/milkshake_dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="Screenshots/milkshake_light.webp">
   <img alt="Старый дизайн" src="Screenshots/milkshake_light.png">
 </picture>
-*Старый дизайн*
+
+#####
 
 > [!WARNING]
 > __Обновлено в декабре 2025-го__: отныне приложение использует только APP ID официальных клиентов, в данном случае это APP ID десктопной версии VK Мессенджера. С мая 2026-го все старые Standalone-приложения, возможно, перестанут работать из-за отключении со стороны ВК старого способа авторизации (OAuth). Несмотря на это, рекомендуется авторизоваться с помощью QR-кода, либо включить 2FA с помощью приложения-генератора кодов.
