@@ -236,10 +236,10 @@ namespace Elorucov.Laney.Pages {
             if (currentOrientation == DisplayOrientations.Portrait || currentOrientation == DisplayOrientations.PortraitFlipped) {
                 ApplicationView.GetForCurrentView().ExitFullScreenMode();
                 TitleBarPadding.Height = sb.OccludedRect.Height;
-                LegoTitleBarHeaderOverlay.Height = sb.OccludedRect.Height + HeaderInner.Height;
+                LegoTitleBarHeaderOverlay.Height = sb.OccludedRect.Height + 48;
             } else {
                 ApplicationView.GetForCurrentView().TryEnterFullScreenMode();
-                TitleBarPadding.Height = HeaderInner.Height;
+                TitleBarPadding.Height = 48;
             }
         }
 
